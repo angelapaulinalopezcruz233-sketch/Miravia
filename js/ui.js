@@ -634,6 +634,9 @@ document.addEventListener('DOMContentLoaded', () => {
           region: datos.region,
           lat: datos.lat,
           lon: datos.lon,
+          imagen: datos.imagen || '',
+          descripcion: datos.descripcion || '',
+          calificacion: datos.calificacion || '',
           esDestino: datos.esDestino
         });
       }

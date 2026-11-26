@@ -19,7 +19,7 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-            href="../../estilo/armar-viaje.css?v=miravia-ruta-8">
+            href="../../estilo/armar-viaje.css?v=miravia-planificador-9">
 
 </head>
 
@@ -29,12 +29,17 @@
 
         <header class="cabecera">
 
-            <button class="btn-volver" type="button"
-                onclick="history.length > 1 ? history.back() : (location.href = '../estados/estado.html?estado=' + encodeURIComponent(new URLSearchParams(location.search).get('estado') || ''))">
-                ← Volver
-            </button>
+            <div class="cabecera-superior">
+                <a class="marca" href="../../inicio.html" aria-label="MIRAVIA, inicio">MIRAVIA</a>
+                <div class="cabecera-acciones">
+                    <button class="btn-volver" type="button"
+                        onclick="history.length > 1 ? history.back() : (location.href = '../estados/estado.html?estado=' + encodeURIComponent(new URLSearchParams(location.search).get('estado') || ''))">
+                        ← Volver
+                    </button>
+                    <span class="etiqueta">🧭 ARMA TU VIAJE</span>
+                </div>
+            </div>
 
-            <span class="etiqueta">🧭 ARMA TU VIAJE</span>
             <h1>Planea tu visita paso a paso</h1>
             <p class="destino-elegido" id="destinoElegido">
                 Preparando tu viaje...
@@ -281,7 +286,7 @@
     <script src="../../lib/leaflet.js"></script>
     <script src="../js/datos-estados.js?v=miravia-mun-20"></script>
     <script src="../../js/chatbot.js"></script>
-    <script src="armar-viaje.js?v=miravia-ruta-15"></script>
+    <script src="armar-viaje.js?v=miravia-planificador-16"></script>
 
 </body>
 

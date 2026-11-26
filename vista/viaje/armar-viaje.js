@@ -115,6 +115,14 @@ document.addEventListener("DOMContentLoaded", () => {
     let nombreDestino = lugarInicial || valorMunicipio || regionSeleccionada || datos.nombre;
     const donde = lugarInicial || valorMunicipio || datos.nombre;
     destinoElegido.textContent = `📍 ${donde} · ${datos.nombre}`;
+    const imagenCabecera = (lugarSeleccionado && lugarSeleccionado.imagen) ||
+        datos.imagenPortada ||
+        ((datos.lugares || []).find((lugar) => lugar.imagen) || {}).imagen;
+    if (imagenCabecera) {
+        const urlImagenCabecera = new URL(imagenCabecera, document.baseURI).href;
+        document.querySelector(".cabecera").style.backgroundImage =
+            `linear-gradient(90deg, rgba(6, 47, 42, 0.9), rgba(6, 47, 42, 0.58) 58%, rgba(6, 47, 42, 0.2)), url("${urlImagenCabecera}")`;
+    }
 
     function coincideConZona(opcion, lugar, municipio = "") {
         const zonaSeleccionada = (lugar && lugar.region) || regionSeleccionada;
@@ -311,20 +319,27 @@ document.addEventListener("DOMContentLoaded", () => {
             tarjeta.setAttribute("role", "button");
             tarjeta.setAttribute("aria-pressed", String(plan.lugares.includes(lugar)));
             if (plan.lugares.includes(lugar)) tarjeta.classList.add("elegida");
+            const imagenLugar = lugar.imagen || datos.imagenPortada || "../../img/lugares/atractivo.png";
             tarjeta.innerHTML =
-                `<h3>${lugar.nombre}</h3>` +
+                `<div class="lugar-foto"><img src="${imagenLugar}" alt="" loading="lazy"></div>` +
+                `<div class="lugar-cuerpo"><h3>${lugar.nombre}</h3>` +
                 `<p class="descripcion">${lugar.descripcion || ""}</p>` +
-                `${lugar.region ? `<p class="ubicacion">Región ${lugar.region}</p>` : ""}`;
+                `<div class="lugar-meta">` +
+                `${lugar.region ? `<p class="ubicacion">Región ${lugar.region}</p>` : "<span></span>"}` +
+                `<span class="lugar-accion">${plan.lugares.includes(lugar) ? "✓ Seleccionado" : "+ Agregar a mi plan"}</span>` +
+                `</div></div>`;
             const alternarLugar = () => {
                 const indice = plan.lugares.indexOf(lugar);
                 if (indice >= 0) {
                     plan.lugares.splice(indice, 1);
                     tarjeta.classList.remove("elegida");
                     tarjeta.setAttribute("aria-pressed", "false");
+                    tarjeta.querySelector(".lugar-accion").textContent = "+ Agregar a mi plan";
                 } else {
                     plan.lugares.push(lugar);
                     tarjeta.classList.add("elegida");
                     tarjeta.setAttribute("aria-pressed", "true");
+                    tarjeta.querySelector(".lugar-accion").textContent = "✓ Seleccionado";
                 }
                 contadorLugares.textContent = `Lugares seleccionados: ${plan.lugares.length}`;
                 actualizarDestinoRuta();

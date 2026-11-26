@@ -8,6 +8,7 @@ body {
     font-family: "Segoe UI", Arial, sans-serif;
     background: #f4faf8;
     color: #1d3f3a;
+    overflow-x: hidden;
 }
 
 a { text-decoration: none; color: inherit; }
@@ -69,15 +70,56 @@ a { text-decoration: none; color: inherit; }
 /* HERO */
 
 .hero-estado {
-    padding: 18px 34px 20px;
+    min-height: 140px;
+    position: relative;
+    z-index: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 128px;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 20px;
     background: linear-gradient(135deg, #0c5a4d, #12b48f);
     color: #fff;
     text-align: center;
 }
 
+.hero-estado > .datos-mapa {
+    position: static;
+    width: 128px;
+    gap: 4px;
+    transform: none;
+}
+
+.hero-estado > .datos-mapa .dato-mapa {
+    min-height: 40px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.94);
+}
+
+.hero-estado > .datos-mapa .dato-mapa strong {
+    font-size: 15px;
+}
+
+.hero-estado > .datos-mapa .dato-mapa span {
+    margin-top: 1px;
+    font-size: 9.5px;
+}
+
 .hero-contenido {
-    max-width: 820px;
+    max-width: 860px;
+    width: 100%;
     margin: 0 auto;
+}
+
+.hero-contenido .buscador-mapa {
+    width: 360px;
+    margin: 4px auto 0;
+    z-index: 1;
+}
+
+
+.hero-contenido .buscador-mapa-estado {
+    display: none;
 }
 
 .hero-estado.con-imagen {
@@ -89,21 +131,21 @@ a { text-decoration: none; color: inherit; }
 .hero-estado .etiqueta {
     display: inline-block;
     background: rgba(255, 255, 255, 0.18);
-    padding: 6px 16px;
+    padding: 3px 12px;
     border-radius: 99px;
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.12em;
-    margin-bottom: 12px;
+    margin-bottom: 2px;
 }
 
-.hero-estado h1 { font-size: 36px; margin-bottom: 6px; }
+.hero-estado h1 { font-size: 25px; line-height: 1.1; margin: 0; }
 
-.hero-estado p { max-width: 720px; margin: 0 auto; opacity: 0.92; line-height: 1.5; }
+.hero-estado p { max-width: 720px; margin: 0 auto; opacity: 0.92; line-height: 1.2; font-size: 14px; }
 
 .btn-armar {
-    margin-top: 16px;
-    padding: 13px 30px;
+    margin-top: 6px;
+    padding: 7px 20px;
     border: none;
     border-radius: 99px;
     background: linear-gradient(135deg, #ffb347, #ff7043);
@@ -286,13 +328,18 @@ a { text-decoration: none; color: inherit; }
 
 .tarjeta-lugar {
     display: flex;
-    gap: 18px;
+    min-height: 410px;
+    gap: 28px;
     background: #ffffff;
     border: 2px solid #cfe8df;
     border-radius: 20px;
-    padding: 18px;
+    padding: 22px;
     box-shadow: 0 14px 34px rgba(10, 60, 50, 0.12);
     flex-wrap: wrap;
+}
+
+#seccionInfoLugar {
+    max-width: 1320px;
 }
 
 .foto-destino-turistico {
@@ -334,13 +381,14 @@ a { text-decoration: none; color: inherit; }
 }
 
 .tarjeta-imagen {
-    flex: 0 0 300px;
+    flex: 0 0 46%;
     max-width: 100%;
 }
 
 .tarjeta-imagen img {
     width: 100%;
-    height: 200px;
+    height: 100%;
+    min-height: 360px;
     object-fit: cover;
     border-radius: 16px;
     display: block;
@@ -348,31 +396,72 @@ a { text-decoration: none; color: inherit; }
 
 .tarjeta-contenido {
     flex: 1;
-    min-width: 240px;
+    min-width: 280px;
+    align-self: center;
 }
 
 .tarjeta-contenido h3 {
-    font-size: 22px;
+    font-size: 30px;
     margin: 8px 0 10px;
     color: #0c3f36;
 }
 
 .tarjeta-contenido p {
-    font-size: 14.5px;
+    font-size: 17px;
     color: #43645e;
     margin-bottom: 8px;
+}
+
+.tarjeta-destino-region .precio-fila,
+.tarjeta-lugar .precio-fila {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tarjeta-lugar .btn-visitar-lugar,
+.tarjeta-lugar .btn-guardar-lugar {
+    min-height: 38px;
 }
 
 .tarjeta-contenido .enlace-mapa {
     margin-top: 10px;
 }
 
+@media (max-width: 900px) {
+    #seccionLugares .rejilla {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+}
+
 @media (max-width: 640px) {
+    .mapa-caja > .ayuda-ubicacion {
+        grid-column: 1;
+    }
+    .datos-mapa {
+        top: 12px;
+        right: 12px;
+        width: 96px;
+        gap: 5px;
+    }
+    .dato-mapa {
+        min-height: 50px;
+        border-radius: 12px;
+    }
+    .dato-mapa strong {
+        font-size: 16px;
+    }
     .tarjeta-lugar {
         flex-direction: column;
     }
     .tarjeta-imagen {
         flex: 1 1 auto;
+    }
+    .tarjeta-imagen img {
+        height: 280px;
+        min-height: 0;
     }
 }
 
@@ -444,17 +533,15 @@ a { text-decoration: none; color: inherit; }
 .mapa-caja {
     position: relative;
     max-width: 1440px;
-    margin: 24px auto 0;
+    margin: 16px auto 0;
     padding: 0 24px;
 }
 
 .buscador-mapa {
-    position: absolute;
-    top: 16px;
-    left: 40px;
-    z-index: 1100;
-    width: min(470px, calc(100% - 80px));
-    margin: 0;
+    position: relative;
+    z-index: 1;
+    width: min(360px, 100%);
+    margin: 8px 0 0;
     padding: 0;
     border-radius: 999px;
     background: #fff;
@@ -463,10 +550,10 @@ a { text-decoration: none; color: inherit; }
 
 .buscador-mapa-campos {
     display: flex;
-    min-height: 60px;
+    min-height: 48px;
     align-items: center;
-    gap: 14px;
-    padding: 0 12px 0 28px;
+    gap: 8px;
+    padding: 0 8px 0 16px;
     border: 1px solid rgba(17, 58, 64, 0.08);
     border-radius: inherit;
 }
@@ -484,12 +571,12 @@ a { text-decoration: none; color: inherit; }
 .buscador-mapa-campos input {
     flex: 1;
     min-width: 0;
-    padding: 12px 0;
+    padding: 8px 0;
     border: 0;
     outline: 0;
     background: transparent;
     color: #202124;
-    font: 16px/1.3 Arial, sans-serif;
+    font: 14px/1.3 Arial, sans-serif;
 }
 
 .buscador-mapa-campos input::placeholder {
@@ -533,9 +620,11 @@ a { text-decoration: none; color: inherit; }
 }
 
 .buscador-mapa-estado {
-    margin: 6px 0 0;
-    color: #113a40;
-    font-size: 13px;
+    display: none;
+}
+
+.buscador-mapa .resultados-busqueda-mapa:empty {
+    display: none;
 }
 
 .resultados-busqueda-mapa:not(:empty) {
@@ -545,7 +634,7 @@ a { text-decoration: none; color: inherit; }
 }
 
 .resultado-busqueda-mapa {
-    padding: 9px 11px;
+    padding: 7px 10px;
     border: 1px solid #dce9e3;
     border-radius: 8px;
     background: #fff;
@@ -556,7 +645,12 @@ a { text-decoration: none; color: inherit; }
 }
 
 .buscador-mapa .resultados-busqueda-mapa {
-    max-height: 220px;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1200;
+    width: 100%;
+    max-height: 196px;
     overflow-y: auto;
     padding: 8px;
     margin-top: 6px;
@@ -578,6 +672,9 @@ a { text-decoration: none; color: inherit; }
     width: 100%;
     height: min(68vh, 620px);
     min-height: 460px;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
     border: 1px solid #dce9e3;
     border-radius: 22px;
     box-shadow: 0 18px 42px rgba(0, 0, 0, 0.16);
@@ -585,7 +682,53 @@ a { text-decoration: none; color: inherit; }
 }
 
 #mapaEstado .leaflet-top.leaflet-left {
-    top: 92px;
+    top: 12px;
+}
+
+.datos-mapa {
+    position: absolute;
+    top: 18px;
+    right: 40px;
+    z-index: 450;
+    display: grid;
+    gap: 7px;
+    width: 112px;
+    pointer-events: none;
+}
+
+.datos-mapa[hidden] {
+    display: none;
+}
+
+.dato-mapa {
+    min-height: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.62);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 8px 22px rgba(15, 75, 64, 0.16);
+    backdrop-filter: blur(8px);
+    color: #123f3d;
+    text-align: center;
+    line-height: 1.05;
+}
+
+.dato-mapa strong {
+    font-size: 18px;
+}
+
+.dato-mapa strong:only-child {
+    max-width: 100%;
+}
+
+.dato-mapa span {
+    margin-top: 3px;
+    color: #4f756f;
+    font-size: 11.5px;
+    font-weight: 800;
 }
 
 .tooltip-municipio {
@@ -646,7 +789,14 @@ a { text-decoration: none; color: inherit; }
 
 /* SECCIONES */
 
-.seccion { max-width: 1050px; margin: 0 auto; padding: 44px 24px 8px; }
+.seccion {
+    width: calc(100% - 48px);
+    max-width: 1050px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 44px 24px 8px;
+    overflow: hidden;
+}
 
 .seccion-cabecera { display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
 
@@ -655,9 +805,50 @@ a { text-decoration: none; color: inherit; }
 .seccion-cabecera span { color: #5b7a76; font-weight: 600; font-size: 14px; }
 
 .rejilla {
+    width: 100%;
+    min-width: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+#seccionLugares {
+    max-width: 1050px;
+}
+
+#seccionLugares .rejilla {
+    width: 100%;
+}
+
+#seccionLugares .tarjeta {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    border: 1px solid #dfece7;
+}
+
+#seccionLugares .tarjeta-contenido {
+    min-width: 0;
+    padding: 16px 18px 18px;
+}
+
+#seccionLugares .tarjeta-contenido h3,
+#seccionLugares .tarjeta-contenido .descripcion {
+    overflow-wrap: anywhere;
+}
+
+#seccionLugares .precio-fila {
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+}
+
+#seccionLugares .btn-detalles {
+    flex: 0 0 auto;
+    max-width: 145px;
+    white-space: nowrap;
 }
 
 .etiqueta-region-mapa {
@@ -750,6 +941,14 @@ a { text-decoration: none; color: inherit; }
 }
 
 @media (max-width: 640px) {
+    .seccion {
+        width: 100%;
+    }
+
+    #seccionLugares .rejilla {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
     .barra { padding: 12px 18px; flex-wrap: wrap; gap: 10px; }
     .barra-marca { gap: 10px; }
     .barra .logo { font-size: 19px; }
@@ -766,16 +965,39 @@ a { text-decoration: none; color: inherit; }
         font-size: 13.5px;
     }
     .btn-usuario { order: 2; }
-    .hero-estado { padding: 16px 18px 18px; }
-    .hero-estado h1 { font-size: 30px; }
-    .mapa-caja { margin-top: 18px; padding: 0 14px; }
-    .buscador-mapa {
-        top: 12px;
-        left: 26px;
-        width: min(470px, calc(100% - 52px));
+    .hero-estado {
+        min-height: 0;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 6px 18px;
     }
-    .buscador-mapa-campos { min-height: 54px; gap: 10px; padding-left: 18px; }
-    #mapaEstado .leaflet-top.leaflet-left { top: 102px; }
+    .hero-estado h1 { font-size: 22px; }
+    .hero-estado p { font-size: 12.5px; line-height: 1.2; }
+    .hero-estado .etiqueta { margin-bottom: 2px; }
+    .btn-armar { margin-top: 5px; padding: 6px 16px; font-size: 13px; }
+    .hero-contenido .buscador-mapa {
+        width: min(340px, 100%);
+        margin: 4px auto 0;
+    }
+    .hero-estado > .datos-mapa {
+        position: static;
+        width: min(360px, 100%);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin: 0 auto;
+        transform: none;
+    }
+    .hero-estado > .datos-mapa .dato-mapa {
+        min-height: 40px;
+        border-radius: 10px;
+    }
+    .mapa-caja { margin-top: 12px; padding: 0 14px; }
+    .buscador-mapa {
+        width: 100%;
+        margin-bottom: 32px;
+    }
+    .buscador-mapa-campos { min-height: 48px; gap: 10px; padding-left: 18px; }
+    #mapaEstado .leaflet-top.leaflet-left { top: 12px; }
     #mapaEstado { height: 62vh; min-height: 380px; border-radius: 16px; }
     .foto-destino-turistico img { height: 170px; }
     #seccionLugares .seccion-cabecera { display: grid; gap: 6px; }
