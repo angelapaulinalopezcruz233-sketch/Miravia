@@ -115,6 +115,10 @@ document.addEventListener("DOMContentLoaded", () => {
     let nombreDestino = lugarInicial || valorMunicipio || regionSeleccionada || datos.nombre;
     const donde = lugarInicial || valorMunicipio || datos.nombre;
     destinoElegido.textContent = `📍 ${donde} · ${datos.nombre}`;
+    document.querySelector(".cabecera h1").textContent = `Mi viaje a ${datos.nombre}`;
+    document.getElementById("migaDestino").textContent = datos.nombre;
+    document.getElementById("migaDestino").href =
+        `../estados/estado.html?estado=${encodeURIComponent(valorEstado)}`;
 
     function coincideConZona(opcion, lugar, municipio = "") {
         const zonaSeleccionada = (lugar && lugar.region) || regionSeleccionada;
@@ -206,9 +210,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const TOTAL_PASOS = 5;
     let pasoActual = 1;
 
-    const indicadores = Array.from(document.querySelectorAll(".paso-ind"));
-    const pasos = indicadores.map((indicador) =>
-        document.getElementById(`paso${indicador.dataset.paso}`)
+    const indicadores = Array.from(document.querySelectorAll(".paso-ind[data-paso]"));
+    const pasos = Array.from({ length: TOTAL_PASOS }, (_, indice) =>
+        document.getElementById(`paso${indice + 1}`)
     );
     const btnAtras = document.getElementById("btnAtras");
     const btnSiguiente = document.getElementById("btnSiguiente");
@@ -409,29 +413,10 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("costoCalculadoTotal").textContent =
             dinero(costoHospedaje + costoComidas + costoTraslado);
 
-        const costoHotelResumen = document.getElementById("resumenCostoHotel");
-        if (costoHotelResumen && plan.hotel) {
-            costoHotelResumen.textContent =
-                `${dinero(numero(plan.hotel.precio))} × ${plan.noches} noches × ${plan.habitaciones} hab. = ${dinero(costoHospedaje)}`;
-        }
-        const costoComidasResumen = document.getElementById("resumenCostoComidas");
-        if (costoComidasResumen && plan.restaurante) {
-            costoComidasResumen.textContent =
-                `${dinero(numero(plan.restaurante.precio))} × ${plan.viajeros} viajeros × ${plan.comidas} comidas = ${dinero(costoComidas)}`;
-        }
-        const costoTotalResumen = document.getElementById("resumenCostoTotal");
-        if (costoTotalResumen) {
-            costoTotalResumen.textContent = dinero(costoHospedaje + costoComidas + costoTraslado);
-        }
-        const descripcionTotalResumen = document.getElementById("descripcionCostoTotal");
-        if (descripcionTotalResumen) {
-            descripcionTotalResumen.textContent =
-                `${plan.noches} ${plan.noches === 1 ? "noche" : "noches"} · ${plan.viajeros} ${plan.viajeros === 1 ? "viajero" : "viajeros"} · ${plan.comidas} ${plan.comidas === 1 ? "comida" : "comidas"} por persona`;
-        }
-
     }
 
     const aeropuertos = {
+        cdmx: { nombre: "Ciudad de México, CDMX", coords: [19.4326, -99.1332] },
         aicm: { nombre: "Ciudad de México · AICM", coords: [19.4361, -99.0719] },
         nlu: { nombre: "Santa Lucía · AIFA", coords: [19.7553, -99.0164] },
         pbc: { nombre: "Puebla · Hermanos Serdán", coords: [19.1581, -98.3714] },
@@ -479,9 +464,9 @@ document.addEventListener("DOMContentLoaded", () => {
             ? [Number(lugarSeleccionado.lat), Number(lugarSeleccionado.lon || lugarSeleccionado.lng)]
             : datos.coords;
     const planRuta = {
-        origen: null,
+        origen: aeropuertos.cdmx,
         puntoInicio: null,
-        modo: "urbano",
+        modo: "carro",
         distanciaKm: 0,
         duracionHoras: 0,
         calculada: false,
@@ -491,12 +476,24 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const botonUbicacion = document.getElementById("btnUsarUbicacion");
     const aeropuertoLlegada = document.getElementById("aeropuertoLlegada");
+    aeropuertoLlegada.value = "cdmx";
     const inicioRecorrido = document.getElementById("inicioRecorrido");
     const modoTransporte = document.getElementById("modoTransporte");
+    const botonesModoRuta = Array.from(document.querySelectorAll("[data-modo-ruta]"));
     const recomendacionTransporte = document.getElementById("recomendacionTransporte");
     const opcionesRuta = document.getElementById("opcionesRuta");
     const textoOrigen = document.getElementById("rutaOrigen");
+    textoOrigen.textContent = "Ciudad de México, CDMX · origen sugerido";
+    const textoDestinoRuta = document.getElementById("rutaDestino");
+    const rutaTituloDestino = document.getElementById("rutaTituloDestino");
+    textoDestinoRuta.textContent = plan.lugares.length
+        ? plan.lugares.map((lugar) => lugar.nombre).join(" · ")
+        : datos.nombre;
+    rutaTituloDestino.textContent = datos.nombre;
     const resultadoRuta = document.getElementById("rutaResultado");
+    const rutaTiempo = document.getElementById("rutaTiempo");
+    const rutaDistancia = document.getElementById("rutaDistancia");
+    const rutaModoElegido = document.getElementById("rutaModoElegido");
     const panelGasolina = document.getElementById("panelGasolina");
     const rendimientoVehiculo = document.getElementById("rendimientoVehiculo");
     const resultadoGasolina = document.getElementById("costoGasolina");
@@ -507,6 +504,97 @@ document.addEventListener("DOMContentLoaded", () => {
     let marcadorVehiculoRuta = null;
     let animacionRutaId = null;
     let marcadoresRuta = [];
+
+    function actualizarModoRutaUI() {
+        botonesModoRuta.forEach((boton) => {
+            const seleccionado = boton.dataset.modoRuta === modoTransporte.value;
+            boton.classList.toggle("elegido", seleccionado);
+            boton.setAttribute("aria-pressed", String(seleccionado));
+        });
+        const modoSeleccionado = modoTransporte.options[modoTransporte.selectedIndex];
+        rutaModoElegido.textContent = modoSeleccionado ? modoSeleccionado.textContent : "Ruta aproximada";
+    }
+
+    function actualizarResumenRuta() {
+        actualizarModoRutaUI();
+        rutaTiempo.textContent = planRuta.calculada ? formatearDuracion(planRuta.duracionHoras) : "—";
+        rutaDistancia.textContent = planRuta.calculada ? `${Math.round(planRuta.distanciaKm)} km` : "—";
+        const leyendaRuta = document.querySelector(".ruta-leyenda .leyenda-ruta").parentElement;
+        leyendaRuta.hidden = !planRuta.calculada;
+    }
+
+    function invalidarCalculoRuta() {
+        planRuta.calculada = false;
+        planRuta.distanciaKm = 0;
+        planRuta.duracionHoras = 0;
+        planRuta.descripcionTransporte = "";
+        planRuta.tramos = [];
+        planRuta.paradas = [];
+    }
+
+    function seleccionarModoRuta(modo) {
+        if (modoTransporte.value === modo) {
+            actualizarModoRutaUI();
+            return;
+        }
+        modoTransporte.value = modo;
+        modoTransporte.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    botonesModoRuta.forEach((boton) => {
+        boton.addEventListener("click", () => seleccionarModoRuta(boton.dataset.modoRuta));
+    });
+
+    function asegurarMapaRuta() {
+        const contenedorMapa = document.getElementById("miniMapa");
+        contenedorMapa.hidden = false;
+        if (!mapaRuta) {
+            mapaRuta = L.map("miniMapa", {
+                scrollWheelZoom: false,
+                dragging: true,
+                zoomControl: false
+            }).setView(destinoCoordenadas, 7);
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: "&copy; OpenStreetMap contributors"
+            }).addTo(mapaRuta);
+            L.control.zoom({ position: "topright" }).addTo(mapaRuta);
+        }
+        return mapaRuta;
+    }
+
+    function mostrarDestinosEnMapa() {
+        asegurarMapaRuta();
+        marcadoresRuta.forEach((marcador) => mapaRuta.removeLayer(marcador));
+        marcadoresRuta = [];
+        const origen = obtenerOrigenRecorrido();
+        const puntos = [
+            ...(origen ? [{ nombre: origen.nombre, coords: origen.coords, tipo: "origen" }] : []),
+            ...(plan.lugares.length
+                ? plan.lugares.map((lugar) => ({
+                    nombre: lugar.nombre,
+                    coords: coordenadasDeLugar(lugar),
+                    tipo: "destino"
+                }))
+                : [{ nombre: nombreDestino, coords: destinoCoordenadas, tipo: "destino" }])
+        ];
+        puntos.forEach((punto) => {
+            const marcador = L.circleMarker(punto.coords, {
+                radius: punto.tipo === "origen" ? 8 : 6,
+                color: "#fff",
+                weight: 2,
+                fillColor: punto.tipo === "origen" ? "#0e8e77" : "#df5a4b",
+                fillOpacity: 1
+            }).addTo(mapaRuta).bindPopup(punto.nombre);
+            marcadoresRuta.push(marcador);
+        });
+        if (puntos.length > 1) {
+            mapaRuta.fitBounds(L.latLngBounds(puntos.map((punto) => punto.coords)).pad(0.18), { maxZoom: 10 });
+        } else {
+            mapaRuta.setView(puntos[0].coords, 8);
+        }
+        window.setTimeout(() => mapaRuta.invalidateSize(), 100);
+    }
 
     function limpiarTrazoRuta() {
         if (!mapaRuta) return;
@@ -522,8 +610,10 @@ document.addEventListener("DOMContentLoaded", () => {
         lineaProgresoRuta = null;
         marcadorVehiculoRuta = null;
         marcadoresRuta = [];
-        document.getElementById("miniMapa").hidden = true;
         document.getElementById("animacionRuta").textContent = "";
+        if (!document.getElementById("paso4").hidden) {
+            mostrarDestinosEnMapa();
+        }
     }
 
     function actualizarDestinoRuta() {
@@ -540,16 +630,25 @@ document.addEventListener("DOMContentLoaded", () => {
             destinoCoordenadas = datos.coords;
         }
         destinoElegido.textContent = `📍 ${nombreDestino} · ${datos.nombre}`;
+        textoDestinoRuta.textContent = plan.lugares.length
+            ? plan.lugares.map((lugar) => lugar.nombre).join(" · ")
+            : datos.nombre;
+        rutaTituloDestino.textContent = datos.nombre;
         planRuta.calculada = false;
+        planRuta.distanciaKm = 0;
+        planRuta.duracionHoras = 0;
         planRuta.puntoInicio = null;
         planRuta.descripcionTransporte = "";
         planRuta.tramos = [];
         planRuta.paradas = [];
-        resultadoRuta.textContent = "";
+        resultadoRuta.textContent = plan.lugares.length
+            ? "Calcula de nuevo para incluir todas las paradas de tu itinerario."
+            : "Elige tu punto de salida y calcula el trayecto aproximado.";
         recomendacionTransporte.textContent = "";
         opcionesRuta.textContent = "";
         actualizarOpcionesInicio();
         limpiarTrazoRuta();
+        actualizarResumenRuta();
     }
 
     function actualizarOpcionesInicio() {
@@ -784,22 +883,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function dibujarRuta(origen, destino, coordenadasRuta, esAerea = false, nombreDestinoRuta = nombreDestino, paradasRuta = []) {
-        document.getElementById("miniMapa").hidden = false;
+        asegurarMapaRuta();
         const rutaSuavizada = coordenadasRuta.filter((_, indice) =>
             indice === 0 || indice === coordenadasRuta.length - 1 ||
             indice % Math.max(1, Math.ceil(coordenadasRuta.length / 300)) === 0
         );
-        if (!mapaRuta) {
-            mapaRuta = L.map("miniMapa", {
-                scrollWheelZoom: false,
-                dragging: true,
-                zoomControl: true
-            });
-            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-                maxZoom: 19,
-                attribution: "&copy; OpenStreetMap contributors"
-            }).addTo(mapaRuta);
-        }
         if (lineaRuta) mapaRuta.removeLayer(lineaRuta);
         if (lineaProgresoRuta) mapaRuta.removeLayer(lineaProgresoRuta);
         if (marcadorVehiculoRuta) mapaRuta.removeLayer(marcadorVehiculoRuta);
@@ -808,7 +896,8 @@ document.addEventListener("DOMContentLoaded", () => {
             animacionRutaId = null;
         }
         marcadoresRuta.forEach((marcador) => mapaRuta.removeLayer(marcador));
-        const colorRuta = esAerea ? "#3986c7" : "#0e8e77";
+        const coloresRuta = { carro: "#0e8e77", urbano: "#e89028", camion: "#2f7ecb", taxi: "#df6551", avion: "#3986c7" };
+        const colorRuta = coloresRuta[planRuta.modo] || "#0e8e77";
         lineaRuta = L.polyline(rutaSuavizada, {
             color: colorRuta,
             opacity: 0.25,
@@ -1042,6 +1131,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const origen = obtenerOrigenRecorrido();
         if (!origen) {
             resultadoRuta.textContent = "Elige dónde iniciar el recorrido o selecciona una llegada.";
+            actualizarResumenRuta();
             return;
         }
 
@@ -1057,9 +1147,10 @@ document.addEventListener("DOMContentLoaded", () => {
         };
         opcionesRuta.textContent = "";
         if (origen.esPuntoDeVisita && !destinosRuta.length) {
-            planRuta.calculada = false;
+            invalidarCalculoRuta();
             resultadoRuta.textContent = `Agrega otra parada para calcular el recorrido desde ${origen.nombre}.`;
             limpiarTrazoRuta();
+            actualizarResumenRuta();
             return;
         }
         if (origen.esUbicacionActual && planRuta.modo === "carro") {
@@ -1074,6 +1165,7 @@ document.addEventListener("DOMContentLoaded", () => {
             limpiarTrazoRuta();
             calcularCostoGasolina();
             actualizarTotal();
+            actualizarResumenRuta();
             return;
         }
         if (origen.esUbicacionActual && planRuta.modo !== "carro") {
@@ -1155,6 +1247,7 @@ document.addEventListener("DOMContentLoaded", () => {
         resultadoRuta.textContent =
             `${origen.nombre} → ${destinosRuta.map((lugar) => lugar.nombre).join(" → ") || etiquetaLlegada}${precisionDestino}: ${detalleRuta}. ` +
             `En ${modoDescripcion}: alrededor de ${duracion}.${notaTransporte}${detalleTramos}`;
+        actualizarResumenRuta();
         if (origen.esUbicacionActual) {
             limpiarTrazoRuta();
         } else {
@@ -1181,7 +1274,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 : "taxi";
         modoTransporte.value = recomendado;
         planRuta.modo = recomendado;
-        planRuta.calculada = false;
+        invalidarCalculoRuta();
+        actualizarModoRutaUI();
+        actualizarResumenRuta();
         calcularCostoGasolina();
         const nombreModo = modoTransporte.options[modoTransporte.selectedIndex].text;
         recomendacionTransporte.textContent = `Por la distancia, te recomendamos: ${nombreModo}. Puedes elegir otra opción.`;
@@ -1210,13 +1305,14 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             aeropuertoLlegada.value = "";
             planRuta.origen = { nombre: "Tu ubicación actual", coords, esUbicacionActual: true };
-            planRuta.calculada = false;
+            invalidarCalculoRuta();
             planRuta.puntoInicio = null;
             actualizarOpcionesInicio();
-            textoOrigen.textContent = "Usaremos tu ubicación solo para calcular esta ruta en este dispositivo.";
+            textoOrigen.textContent = "Tu ubicación actual · solo se usa en este dispositivo";
             resultadoRuta.textContent = "";
             limpiarTrazoRuta();
             recomendarTransporte();
+            actualizarResumenRuta();
         }, (error) => {
             botonUbicacion.disabled = false;
             console.warn("No se pudo obtener la ubicación del dispositivo.", error);
@@ -1231,38 +1327,35 @@ document.addEventListener("DOMContentLoaded", () => {
         planRuta.origen = aeropuerto
             ? { nombre: aeropuerto.nombre, coords: aeropuerto.coords }
             : null;
-        planRuta.calculada = false;
+        invalidarCalculoRuta();
         planRuta.puntoInicio = null;
         actualizarOpcionesInicio();
         limpiarTrazoRuta();
         textoOrigen.textContent = aeropuerto
-            ? `Punto de salida seleccionado: ${aeropuerto.nombre}.`
+            ? aeropuerto.nombre
             : "También puedes elegir un aeropuerto de llegada.";
         resultadoRuta.textContent = "";
         recomendarTransporte();
+        actualizarResumenRuta();
     });
 
     inicioRecorrido.addEventListener("change", () => {
-        planRuta.calculada = false;
+        invalidarCalculoRuta();
         planRuta.puntoInicio = null;
-        planRuta.descripcionTransporte = "";
-        planRuta.tramos = [];
-        planRuta.paradas = [];
         resultadoRuta.textContent = "";
         limpiarTrazoRuta();
         recomendarTransporte();
+        actualizarResumenRuta();
     });
 
     modoTransporte.addEventListener("change", () => {
-        resultadoRuta.textContent = "";
+        resultadoRuta.textContent = "Calcula esta opción para consultar distancia y duración aproximadas.";
         planRuta.modo = modoTransporte.value;
-        planRuta.calculada = false;
+        invalidarCalculoRuta();
         limpiarTrazoRuta();
-        document.getElementById("btnCalcularRuta").textContent =
-            planRuta.modo === "carro" ? "Ver ruta por carretera (opcional)" : "Calcular ruta aproximada";
+        actualizarResumenRuta();
         if (planRuta.modo === "carro" && obtenerOrigenRecorrido()) {
-            resultadoRuta.textContent =
-                "Puedes continuar sin trazar el mapa; te mostramos una estimación de gasolina.";
+            resultadoRuta.textContent = "Puedes calcular la ruta y el estimado de gasolina para tu auto.";
         }
         calcularCostoGasolina();
         actualizarTotal();
@@ -1271,7 +1364,7 @@ document.addEventListener("DOMContentLoaded", () => {
     rendimientoVehiculo.addEventListener("input", actualizarTotal);
 
     const botonCalcularRuta = document.getElementById("btnCalcularRuta");
-    botonCalcularRuta.addEventListener("click", async () => {
+    async function calcularRutaSeleccionada() {
         if (!obtenerOrigenRecorrido()) {
             resultadoRuta.textContent = "Elige donde llegaste o una parada seleccionada para iniciar.";
             return;
@@ -1281,16 +1374,22 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             await presentarRuta();
         } catch (error) {
-            planRuta.calculada = false;
+            invalidarCalculoRuta();
             console.error("No se pudo calcular la ruta por carretera.", error);
             resultadoRuta.textContent =
                 "No se pudo trazar la ruta por carretera. Revisa tu conexión e inténtalo de nuevo.";
+            limpiarTrazoRuta();
+            actualizarResumenRuta();
         } finally {
             botonCalcularRuta.disabled = false;
-            botonCalcularRuta.textContent =
-                planRuta.modo === "carro" ? "Ver ruta por carretera (opcional)" : "Calcular ruta aproximada";
+            botonCalcularRuta.textContent = "Calcular ruta aproximada";
         }
-    });
+    }
+    botonCalcularRuta.addEventListener("click", calcularRutaSeleccionada);
+
+    actualizarModoRutaUI();
+    actualizarResumenRuta();
+    calcularCostoGasolina();
 
     nochesHospedaje.addEventListener("input", () => {
         const cantidad = Number(nochesHospedaje.value);
@@ -1326,54 +1425,103 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const resumenEstado = document.getElementById("resumenEstado");
     const itinerario = document.getElementById("itinerario");
+    const resumenEstadisticas = document.getElementById("resumenEstadisticas");
+    let mapaResumen = null;
+    let marcadoresResumen = null;
+
+    function textoSeguro(valor) {
+        return String(valor || "").replace(/[&<>"']/g, (caracter) => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[caracter]);
+    }
+
+    function actualizarMapaResumen() {
+        if (!mapaResumen) {
+            mapaResumen = L.map("mapaResumenViaje", { zoomControl: false }).setView(datos.coords, 7);
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: "&copy; OpenStreetMap contributors"
+            }).addTo(mapaResumen);
+            L.control.zoom({ position: "topright" }).addTo(mapaResumen);
+            marcadoresResumen = L.layerGroup().addTo(mapaResumen);
+        }
+
+        marcadoresResumen.clearLayers();
+        const ubicaciones = plan.lugares.filter((lugar) =>
+            Number.isFinite(Number(lugar.lat)) && Number.isFinite(Number(lugar.lon))
+        );
+        ubicaciones.forEach((lugar, indice) => {
+            const icono = L.divIcon({
+                className: "marcador-plan-viaje",
+                html: `<span>${indice + 1}</span>`,
+                iconSize: [28, 28],
+                iconAnchor: [14, 14]
+            });
+            L.marker([Number(lugar.lat), Number(lugar.lon)], { icon: icono })
+                .bindPopup(textoSeguro(lugar.nombre))
+                .addTo(marcadoresResumen);
+        });
+
+        if (ubicaciones.length > 1) {
+            const limites = L.latLngBounds(ubicaciones.map((lugar) => [Number(lugar.lat), Number(lugar.lon)]));
+            mapaResumen.fitBounds(limites.pad(0.18), { maxZoom: 11 });
+        } else if (ubicaciones.length === 1) {
+            mapaResumen.setView([Number(ubicaciones[0].lat), Number(ubicaciones[0].lon)], 11);
+        } else {
+            mapaResumen.setView(datos.coords, 7);
+        }
+        document.getElementById("resumenMapaTexto").textContent = ubicaciones.length
+            ? `${ubicaciones.length} ${ubicaciones.length === 1 ? "destino seleccionado" : "destinos seleccionados"}`
+            : "Elige destinos para verlos aquí";
+        window.setTimeout(() => mapaResumen.invalidateSize(), 100);
+    }
 
     function pintarResumen() {
-        resumenEstado.textContent = nombreDestino;
+        resumenEstado.textContent = datos.nombre;
 
         cantidadViajeros.value = String(plan.viajeros);
         cantidadHabitaciones.value = String(plan.habitaciones);
         cantidadComidas.value = String(plan.comidas);
 
-        const costoHotel = plan.hotel
-            ? numero(plan.hotel.precio) * plan.noches * plan.habitaciones
-            : 0;
-        const costoComida = plan.restaurante
-            ? numero(plan.restaurante.precio) * plan.viajeros * plan.comidas
-            : 0;
-        const origenResumen = planRuta.puntoInicio || planRuta.origen;
+        const dias = Math.max(1, Math.min(3, plan.lugares.length));
+        const lugaresPorDia = Array.from({ length: dias }, () => []);
+        plan.lugares.forEach((lugar, indice) => {
+            lugaresPorDia[Math.min(dias - 1, Math.floor(indice * dias / plan.lugares.length))].push(lugar);
+        });
+        const tarjetasDia = plan.lugares.length
+            ? lugaresPorDia.map((lugaresDia, indiceDia) => `
+                <article class="dia-itinerario">
+                    <header><span>Día ${indiceDia + 1}</span><strong>${lugaresDia.length} ${lugaresDia.length === 1 ? "actividad" : "actividades"}</strong></header>
+                    <div class="actividades-dia">
+                        ${lugaresDia.map((lugar) => `
+                            <div class="actividad-itinerario">
+                                <img src="${textoSeguro(lugar.imagen || "../../img/lugares/atractivo.png")}" alt="" loading="lazy">
+                                <div><span>Destino</span><h4>${textoSeguro(lugar.nombre)}</h4><p>${textoSeguro(lugar.region || regionSeleccionada || datos.nombre)}</p></div>
+                            </div>`).join("")}
+                    </div>
+                    <button class="btn-agregar-dia" type="button" data-editar-itinerario>+ Agregar actividad</button>
+                </article>`).join("")
+            : `<div class="itinerario-vacio"><strong>Aún no agregas actividades</strong><p>Elige los lugares que quieres conocer para armar tu itinerario.</p><button class="btn-agregar-dia" type="button" data-editar-itinerario>+ Agregar actividades</button></div>`;
+        itinerario.innerHTML = tarjetasDia;
 
-        itinerario.innerHTML =
-            `<div class="bloque itinerario-hospedaje">` +
-            `  <span class="icono">🏨</span>` +
-            `  <div><h3>Hospedaje</h3>` +
-            `  <p>${plan.hotel ? `${plan.hotel.nombre} — ${plan.hotel.ubicacion}` : "Sin hospedaje seleccionado"}</p></div>` +
-            `  <span class="costo" id="resumenCostoHotel">${plan.hotel ? `${dinero(numero(plan.hotel.precio))} × ${plan.noches} noches × ${plan.habitaciones} hab. = ` : ""}${dinero(costoHotel)}</span>` +
-            `</div>` +
-            `<div class="bloque itinerario-comida">` +
-            `  <span class="icono">🍴</span>` +
-            `  <div><h3>Comida</h3>` +
-            `  <p>${plan.restaurante ? `${plan.restaurante.nombre} — ${plan.restaurante.ubicacion}` : "Sin lugar de comida seleccionado"}</p></div>` +
-            `  <span class="costo" id="resumenCostoComidas">${plan.restaurante ? `${dinero(numero(plan.restaurante.precio))} × ${plan.viajeros} viajeros × ${plan.comidas} comidas = ` : ""}${dinero(costoComida)}</span>` +
-            `</div>` +
-            `<div class="bloque itinerario-lugares">` +
-            `  <span class="icono">✨</span>` +
-            `  <div><h3>Lugares a conocer</h3>` +
-            `  <p>${plan.lugares.map((lugar) => lugar.nombre).join(" · ")}</p></div>` +
-            `  <span class="costo">${plan.lugares.length} lugares</span>` +
-            `</div>` +
-            `<div class="bloque itinerario-ruta">` +
-            `  <span class="icono">🧭</span>` +
-            `  <div><h3>Recorrido planeado</h3>` +
-            `  <p>${origenResumen ? `${origenResumen.nombre} · ${planRuta.descripcionTransporte || modoTransporte.options[modoTransporte.selectedIndex].text} · ${Math.round(planRuta.distanciaKm)} km aproximados${planRuta.tramos.length ? ` · ${planRuta.tramos.join(" · ")}` : ""}${planRuta.modo === "carro" ? ` · gasolina: ${dinero(calcularCostoGasolina())}` : ""}` : "Sin ruta calculada"}</p></div>` +
-            `</div>` +
-            `<div class="bloque itinerario-total">` +
-            `  <span class="icono">💰</span>` +
-            `  <div><h3>Presupuesto estimado</h3>` +
-            `  <p id="descripcionCostoTotal">${plan.noches} ${plan.noches === 1 ? "noche" : "noches"} · ${plan.viajeros} ${plan.viajeros === 1 ? "viajero" : "viajeros"} · ${plan.comidas} ${plan.comidas === 1 ? "comida" : "comidas"} por persona</p></div>` +
-            `  <span class="costo total" id="resumenCostoTotal">${dinero(costoHotel + costoComida + calcularCostoGasolina())}</span>` +
-            `</div>`;
+        resumenEstadisticas.innerHTML = `
+            <article><span class="resumen-stat-icono">✦</span><div><strong>${plan.lugares.length}</strong><span>${plan.lugares.length === 1 ? "actividad" : "actividades"}</span></div></article>
+            <article><span class="resumen-stat-icono">▰</span><div><strong>${textoSeguro(plan.hotel ? plan.hotel.nombre : "Por elegir")}</strong><span>Hospedaje</span></div></article>
+            <article><span class="resumen-stat-icono">♨</span><div><strong>${textoSeguro(plan.restaurante ? plan.restaurante.nombre : "Por elegir")}</strong><span>Comida</span></div></article>
+            <article><span class="resumen-stat-icono">⌖</span><div><strong>${textoSeguro(regionSeleccionada || valorMunicipio || datos.nombre)}</strong><span>Región de viaje</span></div></article>`;
 
         actualizarTotal();
+        actualizarMapaResumen();
+        itinerario.querySelectorAll("[data-editar-itinerario]").forEach((boton) => {
+            boton.addEventListener("click", () => {
+                pasoActual = 1;
+                pintarPaso();
+            });
+        });
 
     }
 
@@ -1392,17 +1540,22 @@ document.addEventListener("DOMContentLoaded", () => {
         pasos.forEach((paso, indice) => {
             paso.hidden = indice !== pasoActual - 1;
         });
-        indicadores.forEach((ind, indice) => {
-            ind.classList.toggle("activo", indice < pasoActual);
-            ind.classList.toggle("actual", indice === pasoActual - 1);
+        indicadores.forEach((ind) => {
+            const seleccionado = Number(ind.dataset.paso) === pasoActual;
+            ind.classList.toggle("activo", seleccionado);
+            ind.classList.toggle("actual", seleccionado);
         });
         btnAtras.disabled = pasoActual === 1;
         btnSiguiente.textContent = ETIQUETA_SIGUIENTE[pasoActual];
         btnSiguiente.hidden = pasoActual === TOTAL_PASOS;
         if (pasoActual === 5) {
             pintarResumen();
+            if (mapaResumen) window.setTimeout(() => mapaResumen.invalidateSize(), 200);
         }
-        if (pasoActual === 4 && mapaRuta) window.setTimeout(() => mapaRuta.invalidateSize(), 200);
+        if (pasoActual === 4) {
+            if (!mapaRuta) mostrarDestinosEnMapa();
+            else window.setTimeout(() => mapaRuta.invalidateSize(), 200);
+        }
         btnSiguiente.disabled = false;
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1491,6 +1644,27 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    indicadores.forEach((indicador) => {
+        indicador.addEventListener("click", () => {
+            pasoActual = Number(indicador.dataset.paso);
+            avisoSeleccion.textContent = "";
+            pintarPaso();
+        });
+    });
+
+    document.getElementById("btnEditarViaje").addEventListener("click", () => {
+        pasoActual = 1;
+        pintarPaso();
+    });
+    document.getElementById("btnEditarItinerario").addEventListener("click", () => {
+        pasoActual = 1;
+        pintarPaso();
+    });
+    document.getElementById("btnAgregarActividad").addEventListener("click", () => {
+        pasoActual = 1;
+        pintarPaso();
+    });
+
     /* ------------------------------------------
        BOTONES FINALES
     ------------------------------------------ */
@@ -1499,6 +1673,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnGuardarViaje = document.getElementById("btnGuardarViaje");
     btnGuardarViaje.addEventListener("click", () => {
         if (viajeGuardado) return;
+        if (!plan.lugares.length) {
+            document.getElementById("mensajeGuardarViaje").textContent =
+                "Agrega al menos un destino a tu itinerario antes de guardarlo.";
+            return;
+        }
         try {
             guardarViajeEnLista();
             viajeGuardado = true;
