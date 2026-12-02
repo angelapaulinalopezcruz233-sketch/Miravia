@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIRAVIA | Explora la región</title>
+    <link rel="stylesheet" href="../../lib/leaflet.css">
+    <link rel="stylesheet" href="../../estilo/region.css">
+</head>
+<body>
+    <header class="barra-region">
+        <a class="marca" href="../../index.html"><span>🌴</span> MIRAVIA</a>
+        <div class="migas" aria-label="Ruta de navegación">
+            <a href="../../inicio.html">México</a><span>›</span>
+            <a id="migaEstado" href="../estados/estado.html?estado=oaxaca">Oaxaca</a><span>›</span>
+            <strong id="migaRegion">Región</strong>
+        </div>
+        <label class="busqueda-region">
+            <span aria-hidden="true">⌕</span>
+            <input id="buscarRegion" type="search" placeholder="Buscar en la región..." aria-label="Buscar en la región">
+        </label>
+        <button class="boton-usuario" type="button" aria-label="Perfil">●</button>
+    </header>
+
+    <main>
+        <div class="titulo-region">
+            <div>
+                <span class="paso">3. Exploración de la región</span>
+                <h1 id="tituloRegion">Explora la región</h1>
+                <p>Encuentra lugares especiales, experiencias, hospedaje y comida.</p>
+            </div>
+            <a class="volver-estado" id="volverEstado" href="../estados/estado.html?estado=oaxaca">← Ver mapa de Oaxaca</a>
+        </div>
+
+        <nav class="filtros-region" aria-label="Filtrar lugares">
+            <button type="button" class="filtro activo" data-filtro="todos">✦ Todos</button>
+            <button type="button" class="filtro" data-filtro="naturaleza">♧ Naturaleza</button>
+            <button type="button" class="filtro" data-filtro="cultura">◈ Cultura</button>
+            <button type="button" class="filtro" data-filtro="comida">♨ Comida</button>
+            <button type="button" class="filtro" data-filtro="hospedaje">▰ Hospedaje</button>
+            <button type="button" class="filtro" data-filtro="actividades">✧ Actividades</button>
+        </nav>
+
+        <section class="explorador">
+            <aside class="lista-region" aria-label="Lugares de la región">
+                <div class="lista-cabecera">
+                    <div><h2 id="subtituloRegion">Lugares destacados</h2><span id="conteoLugares"></span></div>
+                    <button id="ordenarLugares" type="button" aria-label="Cambiar orden">↕</button>
+                </div>
+                <div class="tarjetas-region" id="tarjetasRegion"></div>
+                <p class="sin-resultados" id="sinResultados" hidden>No hay resultados en esta categoría. Prueba otro filtro o búsqueda.</p>
+            </aside>
+
+            <div class="mapa-region-caja">
+                <div id="mapaRegion" role="application" aria-label="Mapa interactivo de la región"></div>
+                <div class="resumen-mapa" id="resumenMapa">
+                    <span class="resumen-icono">✦</span>
+                    <div>
+                        <strong id="resumenNombre">Región</strong>
+                        <p id="resumenDescripcion"></p>
+                        <span id="resumenConteo"></span>
+                    </div>
+                    <button id="verTodosMapa" type="button">Ver lugares →</button>
+                </div>
+                <div class="capas-mapa" role="group" aria-label="Tipo de mapa">
+                    <button type="button" class="activo" data-capa="mapa">Mapa</button>
+                    <button type="button" data-capa="satelite">Satélite</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../../lib/leaflet.js"></script>
+    <script src="../js/datos-estados.js"></script>
+    <script src="../js/region.js"></script>
+</body>
+</html>

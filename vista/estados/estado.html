@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html>g
 <!-- Mapa interactivo por estado: municipios, regiones, búsqueda y destinos destacados. -->
 <html lang="es">
 
@@ -57,6 +57,7 @@
         <div class="hero-contenido">
             <h1 id="nombreEstado">Cargando estado...</h1>
 
+<<<<<<< HEAD
             <form class="buscador-mapa" id="formBuscarLugar" role="search">
                 <div class="buscador-mapa-campos">
                     <svg class="icono-busqueda" viewBox="0 0 24 24" aria-hidden="true">
@@ -76,6 +77,9 @@
                 <p class="buscador-mapa-estado" id="estadoBusquedaLugar" role="status" aria-live="polite"></p>
                 <div class="resultados-busqueda-mapa" id="resultadosBusquedaLugar"></div>
             </form>
+=======
+            <p id="descripcionEstado"></p>
+>>>>>>> 73443c005a20145a1869d920af38db5628d2fdaa
         </div>
 
         <aside class="datos-mapa" id="datosMapa" aria-label="Datos generales de Oaxaca">
@@ -101,11 +105,48 @@
     ====================================== -->
 
     <div class="mapa-caja">
+<<<<<<< HEAD
+=======
+
+        <form class="buscador-mapa" id="formBuscarLugar" role="search">
+            <div class="buscador-mapa-campos">
+                <input id="buscarLugar" name="lugar" type="search"
+                    placeholder="Buscar en Oaxaca (pueblos, regiones, atractivos...)"
+                    aria-label="Buscar un lugar en el estado"
+                    autocomplete="off" required>
+                <button type="submit" aria-label="Buscar este lugar en el mapa">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                        <path d="m16 16 5 5"></path>
+                    </svg>
+                </button>
+            </div>
+            <p class="buscador-mapa-estado" id="estadoBusquedaLugar" role="status" aria-live="polite"></p>
+            <div class="resultados-busqueda-mapa" id="resultadosBusquedaLugar"></div>
+        </form>
+
+>>>>>>> 73443c005a20145a1869d920af38db5628d2fdaa
         <div id="mapaEstado"></div>
 
         <button class="btn-ver-regiones" id="btnVerRegiones" type="button" hidden>
             ← Ver todas las regiones
         </button>
+
+        <aside class="tarjeta-region-mapa" id="tarjetaRegionMapa" aria-live="polite">
+            <button class="tarjeta-region-cerrar" id="tarjetaRegionCerrar" type="button" aria-label="Cerrar">✕</button>
+            <img id="tarjetaRegionImagen" src="../../img/lugares/monte-alban.png" alt="Valles Centrales">
+            <div class="tarjeta-region-cuerpo">
+                <h2 id="tarjetaRegionTitulo">Valles Centrales</h2>
+                <p id="tarjetaRegionDescripcion">Cultura, historia y tradición</p>
+                <ul>
+                    <li><span>⌖</span> <strong id="tarjetaRegionAtracciones">24</strong> atractivos</li>
+                    <li><span>▰</span> <strong id="tarjetaRegionHoteles">18</strong> hospedajes</li>
+                    <li><span>♨</span> <strong id="tarjetaRegionComida">32</strong> lugares para comer</li>
+                    <li><span>♞</span> <strong id="tarjetaRegionMotes">4</strong> Monte Albán, mercados y más</li>
+                </ul>
+                <button type="button" id="tarjetaRegionVer">Visitar región <span>→</span></button>
+            </div>
+        </aside>
 
         <p class="ayuda-ubicacion">
             🗺️ Los nombres de los municipios aparecen en el mapa. Haz clic en uno para explorar.
@@ -259,6 +300,10 @@
             "aria-label",
             "Buscar un lugar en " + datos.nombre
         );
+        document.getElementById("buscarLugar").setAttribute(
+            "placeholder",
+            "Buscar en " + datos.nombre + " (pueblos, regiones, atractivos...)"
+        );
 
 
         /* ==========================================
@@ -341,7 +386,12 @@
         let capaMunicipiosGlobal = null;
         let capaMunicipioSeleccionada = null;
 
+<<<<<<< HEAD
         // Municipio que el usuario tocó en el mapa.
+=======
+        // Municipio que el usuario tocó en el mapa:
+        // El botón de viaje del panel usa su nombre y ubicación.
+>>>>>>> 73443c005a20145a1869d920af38db5628d2fdaa
         let municipioSeleccionado = "";
         let centroMunicipioSeleccionado = null;
         let idBusqueda = 0;
@@ -872,6 +922,16 @@
             "Sierra Sur": "#c4a98f",
             "Valles Centrales": "#86b98e"
         };
+        const datosTarjetaRegion = {
+            "Cañada": { descripcion: "Naturaleza, comunidades y tradiciones", imagen: "../../img/lugares/atractivo.png", atractivos: 16, hoteles: 12, comida: 20, motes: 3 },
+            "Costa": { descripcion: "Playas, bahías y vida junto al Pacífico", imagen: "../../img/lugares/monte-alban.png", atractivos: 28, hoteles: 34, comida: 42, motes: 5 },
+            "Istmo": { descripcion: "Cultura istmeña y riqueza gastronómica", imagen: "../../img/lugares/atractivo.png", atractivos: 19, hoteles: 14, comida: 27, motes: 4 },
+            "Mixteca": { descripcion: "Historia prehispánica y paisajes de montaña", imagen: "../../img/lugares/atractivo.png", atractivos: 21, hoteles: 11, comida: 18, motes: 4 },
+            "Papaloapan": { descripcion: "Ríos, lagunas y destinos tropicales", imagen: "../../img/lugares/atractivo.png", atractivos: 17, hoteles: 10, comida: 16, motes: 3 },
+            "Sierra Norte": { descripcion: "Bosques, pueblos mágicos y ecoturismo", imagen: "../../img/lugares/atractivo.png", atractivos: 22, hoteles: 15, comida: 24, motes: 4 },
+            "Sierra Sur": { descripcion: "Montañas, pueblos y rutas cafeteras", imagen: "../../img/lugares/atractivo.png", atractivos: 20, hoteles: 13, comida: 21, motes: 4 },
+            "Valles Centrales": { descripcion: "Cultura, historia y tradición", imagen: "../../img/lugares/monte-alban.png", atractivos: 24, hoteles: 18, comida: 32, motes: 4 }
+        };
         const lugaresPorRegion = {
             "Cañada": [
                 { nombre: "Huautla de Jiménez", descripcion: "Pueblo de la Sierra Mazateca, conocido por su cultura, tradiciones y paisajes de montaña.", lat: 18.1316, lon: -96.8406 },
@@ -1354,6 +1414,7 @@
                 capaMunicipioSeleccionada = null;
             }
             regionSeleccionadaMapa = nombreRegion;
+            actualizarTarjetaRegion(nombreRegion);
             municipioSeleccionado = "";
             tituloRegion.textContent = "Destinos populares: " + nombreRegion;
             lugaresRegionActual = lugaresPorRegion[nombreRegion] || [];
@@ -1399,6 +1460,39 @@
                 `🗺️ ${nombreRegion}: haz clic en el municipio para explorar sus lugares.`;
         }
 
+        function actualizarTarjetaRegion(nombreRegion) {
+            const tarjeta = document.getElementById("tarjetaRegionMapa");
+            if (!tarjeta) return;
+            const datosRegion = datosTarjetaRegion[nombreRegion];
+            if (!datosRegion) return;
+
+            document.getElementById("tarjetaRegionImagen").src = datosRegion.imagen;
+            document.getElementById("tarjetaRegionImagen").alt = nombreRegion;
+            document.getElementById("tarjetaRegionTitulo").textContent = nombreRegion;
+            document.getElementById("tarjetaRegionDescripcion").textContent = datosRegion.descripcion;
+            document.getElementById("tarjetaRegionAtracciones").textContent = datosRegion.atractivos;
+            document.getElementById("tarjetaRegionHoteles").textContent = datosRegion.hoteles;
+            document.getElementById("tarjetaRegionComida").textContent = datosRegion.comida;
+            document.getElementById("tarjetaRegionMotes").textContent = datosRegion.motes;
+            tarjeta.hidden = false;
+        }
+
+        if (valorEstado === "oaxaca") {
+            actualizarTarjetaRegion("Valles Centrales");
+            document.getElementById("tarjetaRegionCerrar").addEventListener("click", function () {
+                document.getElementById("tarjetaRegionMapa").hidden = true;
+            });
+            document.getElementById("tarjetaRegionVer").addEventListener("click", function () {
+                const parametrosRegion = new URLSearchParams({
+                    estado: valorEstado,
+                    region: document.getElementById("tarjetaRegionTitulo").textContent
+                });
+                window.location.href = `../regiones/region.html?${parametrosRegion.toString()}`;
+            });
+        } else {
+            document.getElementById("tarjetaRegionMapa").hidden = true;
+        }
+
         function actualizarLugaresRegion() {
             const lugaresVisibles = opcionesRegionExpandidas
                 ? lugaresRegionActual
@@ -1426,7 +1520,11 @@
             regionSeleccionadaMapa = "";
             municipioSeleccionado = "";
             centroMunicipioSeleccionado = null;
+<<<<<<< HEAD
             actualizarDatosMapa();
+=======
+            document.getElementById("tarjetaRegionMapa").hidden = true;
+>>>>>>> 73443c005a20145a1869d920af38db5628d2fdaa
             seccionRegiones.hidden = true;
             seccionLugaresEstado.hidden = false;
             btnVerRegiones.hidden = true;
@@ -1828,7 +1926,11 @@
                           <button class="enlace-mapa" type="button" data-indice-viaje="${indice}">✕ Eliminar este viaje</button>
                       </div>`;
                   }).join("")
+<<<<<<< HEAD
                 : `<p class="panel-cargando">Aún no armas viajes.<br>Toca un municipio del mapa y selecciona “Visitar” en su tarjeta.</p>`;
+=======
+                : `<p class="panel-cargando">Aún no armas viajes.<br>Toca un municipio del mapa para ver sus lugares y comenzar un viaje desde allí.</p>`;
+>>>>>>> 73443c005a20145a1869d920af38db5628d2fdaa
             abrirPanelSimple(
                 "🧳 Mis viajes",
                 viajes.length + " viaje" + (viajes.length === 1 ? "" : "s") + " armado" + (viajes.length === 1 ? "" : "s"),

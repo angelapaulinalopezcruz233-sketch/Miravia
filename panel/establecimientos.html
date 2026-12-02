@@ -5,89 +5,130 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Miravia · Mis establecimientos</title>
     <link rel="stylesheet" href="../estilo/panel.css">
+    <!-- Leaflet CSS para el mapa -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
 
 <div class="layout">
-
     <!-- SIDEBAR -->
     <aside class="sidebar">
-        <div class="sidebar-logo">
-            <i class="fa-solid fa-map-location-dot"></i>
-            <span>Miravia</span>
-        </div>
-
+        <div class="sidebar-logo"><i class="fa-solid fa-map-location-dot"></i><span>Miravia</span></div>
         <nav class="sidebar-menu">
-            <a href="dashboard.html" class="menu-item">
-                <i class="fa-solid fa-chart-line"></i> Dashboard
-            </a>
-            <a href="establecimientos.html" class="menu-item active">
-                <i class="fa-solid fa-hotel"></i> Mis establecimientos
-            </a>
-            <a href="reservaciones.html" class="menu-item">
-                <i class="fa-solid fa-calendar-check"></i> Reservaciones
-            </a>
-            <a href="comisiones.html" class="menu-item">
-                <i class="fa-solid fa-percent"></i> Comisiones
-            </a>
-            <a href="estado-cuenta.html" class="menu-item">
-                <i class="fa-solid fa-file-invoice-dollar"></i> Estado de cuenta
-            </a>
-            <a href="reportes.html" class="menu-item">
-                <i class="fa-solid fa-chart-pie"></i> Reportes
-            </a>
-            <a href="perfil.html" class="menu-item">
-                <i class="fa-solid fa-user"></i> Perfil
-            </a>
+            <a href="dashboard.html" class="menu-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            <a href="establecimientos.html" class="menu-item active"><i class="fa-solid fa-hotel"></i> Mis establecimientos</a>
+            <a href="reservaciones.html" class="menu-item"><i class="fa-solid fa-calendar-check"></i> Reservaciones</a>
+            <a href="comisiones.html" class="menu-item"><i class="fa-solid fa-percent"></i> Comisiones</a>
+            <a href="estado-cuenta.html" class="menu-item"><i class="fa-solid fa-file-invoice-dollar"></i> Estado de cuenta</a>
+            <a href="reportes.html" class="menu-item"><i class="fa-solid fa-chart-pie"></i> Reportes</a>
+            <a href="perfil.html" class="menu-item"><i class="fa-solid fa-user"></i> Perfil</a>
         </nav>
-
         <div class="sidebar-footer">
-            <a href="../inicio.html" class="menu-item logout">
-                <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
-            </a>
+            <a href="../inicio.html" class="menu-item logout"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</a>
         </div>
     </aside>
 
     <!-- CONTENIDO -->
     <main class="content">
-
-        <!-- HEADER -->
         <header class="topbar">
             <div>
                 <h1>Mis establecimientos</h1>
                 <p class="subtitulo">Gestiona tus hoteles, restaurantes y atracciones</p>
             </div>
             <div class="topbar-actions">
-                <button class="btn-primario">
+                <button class="btn-primario" onclick="abrirModal()">
                     <i class="fa-solid fa-plus"></i> Nuevo establecimiento
                 </button>
             </div>
         </header>
 
-        <!-- FILTROS -->
         <section class="filtros">
-            <button class="chip active" data-filtro="todos">Todos</button>
-            <button class="chip" data-filtro="hotel">
-                <i class="fa-solid fa-hotel"></i> Hoteles
-            </button>
-            <button class="chip" data-filtro="restaurante">
-                <i class="fa-solid fa-utensils"></i> Restaurantes
-            </button>
-            <button class="chip" data-filtro="atraccion">
-                <i class="fa-solid fa-ticket"></i> Atracciones
-            </button>
+            <button class="chip active"><i class="fa-solid fa-border-all"></i> Todos</button>
         </section>
 
-        <!-- GRID DE ESTABLECIMIENTOS -->
         <section class="grid-establecimientos" id="grid-establecimientos"></section>
-
     </main>
-
 </div>
 
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-establecimiento">
+    <div class="modal-contenido">
+        <div class="modal-header">
+            <div>
+                <h2 id="modal-titulo">Editar información del negocio</h2>
+                <p>Modifica los datos que verán tus clientes en la página.</p>
+            </div>
+            <button class="btn-cerrar" onclick="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <form id="form-establecimiento" onsubmit="guardarEstablecimiento(event)">
+            <!-- Nombres y IDs correctos -->
+            <div class="form-group">
+                <label>¿Cómo se llama tu negocio? *</label>
+                <input type="text" id="input-nombre" name="nombre" required placeholder="Ej. Hotel Vista Nuevo">
+            </div>
+
+            <div class="form-group">
+                <label>¿Qué tipo de lugar es?</label>
+                <select id="input-tipo" name="tipo">
+                    <option value="hotel">🏨 Hotel o posada (Hospedaje)</option>
+                    <option value="restaurante">🍽️ Restaurante</option>
+                    <option value="atraccion">🎟️ Atracción / Tour</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Ubicación en el mapa *</label>
+                <div class="buscador-mapa">
+                    <input type="text" id="buscador-input" placeholder="Busca tu ciudad (ej. Puerto Escondido)">
+                    <button type="button" onclick="buscarLugar()"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+                <div id="mapa" style="height: 250px; width: 100%; border-radius: 8px; margin-top: 10px; z-index: 1;"></div>
+                
+                <!-- ESTOS SON LOS INPUTS OCULTOS QUE FALTABAN -->
+                <input type="hidden" id="input-lat" name="lat" value="">
+                <input type="hidden" id="input-lng" name="lng" value="">
+            </div>
+
+            <div class="form-group">
+                <label>Dirección exacta *</label>
+                <input type="text" id="input-direccion" name="direccion" required placeholder="Se autocompleta al hacer clic en el mapa">
+            </div>
+
+            <div class="form-group">
+                <label>Cuéntales a tus clientes sobre este lugar</label>
+                <textarea id="input-descripcion" name="descripcion" rows="3" placeholder="Hotel cómodo..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Fotos del lugar (Opcional)</label>
+                <!-- El name="imagenes[]" con corchetes es VITAL para enviar varias fotos -->
+                <input type="file" id="input-imagenes" name="imagenes[]" multiple accept="image/*" style="border: 1px dashed var(--gris-borde); padding: 10px; border-radius: 8px;">
+            </div>
+
+            <div class="form-group switch-group">
+                <div>
+                    <strong>Mostrar negocio al público</strong>
+                    <p>Si, los clientes pueden ver este lugar.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="input-visible" name="visible" value="true" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secundario" onclick="cerrarModal()">Descartar cambios</button>
+                <button type="submit" class="btn-primario"><i class="fa-solid fa-check"></i> Guardar cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="../js/panel-mock.js"></script>
-<script src="../js/panel-api.js"></script>
 <script src="../js/panel-establecimientos.js"></script>
 </body>
 </html>
