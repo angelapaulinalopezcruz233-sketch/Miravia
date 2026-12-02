@@ -88,9 +88,9 @@ main { max-width: 1500px; margin: 0 auto; padding: 12px 18px 18px; }
     .titulo-region h1 { font-size: 20px; }
     .titulo-region p { max-width: 250px; line-height: 1.4; }
     .volver-estado { padding: 7px 9px; font-size: 9px; }
-    .explorador { grid-template-columns: 1fr; grid-template-rows: minmax(190px, 38%) minmax(280px, 1fr); height: calc(100vh - 206px); min-height: 510px; }
-    .lista-region { border-right: 0; border-bottom: 1px solid #e3ebe9; }
-    .tarjetas-region { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; padding-bottom: 8px; }
+    .explorador { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(190px, 38%) minmax(280px, 1fr); height: calc(100vh - 206px); min-height: 510px; }
+    .lista-region { min-width: 0; border-right: 0; border-bottom: 1px solid #e3ebe9; }
+    .tarjetas-region { display: flex; min-width: 0; gap: 8px; overflow-x: auto; overflow-y: hidden; padding-bottom: 8px; }
     .tarjeta-lugar-region { flex: 0 0 245px; margin-bottom: 0; }
     .resumen-mapa { bottom: 10px; left: 10px; width: min(280px, calc(100% - 20px)); }
     .capas-mapa { right: 10px; bottom: 10px; }

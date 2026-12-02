@@ -2,6 +2,7 @@
     const parametros = new URLSearchParams(location.search);
     const estado = parametros.get("estado") || "oaxaca";
     const nombreRegion = parametros.get("region") || "Sierra Norte";
+    const lugarInicial = parametros.get("lugar") || "";
     const estadoDatos = DATOS_ESTADOS.obtener(estado);
     const claveRegion = (texto) => String(texto || "")
         .normalize("NFD")
@@ -231,7 +232,7 @@
         });
         document.getElementById("resumenNombre").textContent = lugar.nombre;
         document.getElementById("resumenDescripcion").textContent = lugar.descripcion || lugar.ubicacion || "";
-        document.getElementById("verTodosMapa").textContent = "Armar viaje →";
+        document.getElementById("verTodosMapa").textContent = "Planea tu viaje →";
         document.getElementById("verTodosMapa").onclick = () => {
             const params = new URLSearchParams({
                 estado,
@@ -287,6 +288,12 @@
         const bounds = L.latLngBounds([]);
         marcadores.forEach((marker) => bounds.extend(marker.getLatLng()));
         mapa.fitBounds(bounds.pad(0.22), { maxZoom: 11 });
+    }
+    if (lugarInicial) {
+        const lugarPrecargado = lugares.find((lugar) =>
+            claveRegion(lugar.nombre) === claveRegion(lugarInicial)
+        );
+        if (lugarPrecargado) seleccionarLugar(lugarPrecargado);
     }
     window.setTimeout(() => mapa.invalidateSize(), 100);
 })();
