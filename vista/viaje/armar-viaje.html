@@ -19,7 +19,7 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-          href="../../estilo/armar-viaje.css?v=miravia-ruta-2">
+          href="../../estilo/armar-viaje.css?v=miravia-ruta-5">
 
 </head>
 
@@ -55,11 +55,26 @@
 
         <header class="cabecera">
 
-            <span class="etiqueta">PLANIFICACIÓN DEL VIAJE</span>
-            <h1>Mi viaje a Oaxaca</h1>
-            <p class="destino-elegido" id="destinoElegido">
-                Preparando tu viaje...
-            </p>
+            <div class="cabecera-titulo">
+                <span class="etiqueta">PLANIFICACIÓN DEL VIAJE</span>
+                <h1>Mi viaje a Oaxaca</h1>
+                <p class="destino-elegido" id="destinoElegido">
+                    Preparando tu viaje...
+                </p>
+            </div>
+
+            <div class="ruta-ubicacion" aria-label="Origen y destino del viaje">
+                <div class="ruta-punto ruta-punto-origen">
+                    <span class="ruta-punto-icono" aria-hidden="true">●</span>
+                    <div><small>Tu ubicación actual</small><strong id="rutaOrigen" role="status" aria-live="polite">Detectando ubicación…</strong><em>Detectada automáticamente</em></div>
+                    <button class="btn btn-suave" id="btnUsarUbicacion" type="button">Cambiar</button>
+                </div>
+                <div class="ruta-punto ruta-punto-destino">
+                    <span class="ruta-punto-icono" aria-hidden="true">●</span>
+                    <div><small>Tu destino</small><strong id="rutaDestino">Oaxaca</strong></div>
+                    <img src="../../img/lugares/atractivo.png" alt="" aria-hidden="true">
+                </div>
+            </div>
 
         </header>
 
@@ -107,31 +122,24 @@
             </div>
 
             <div class="paso" id="paso4" hidden>
-
-                <h2>¿Cómo quieres llegar a <span id="rutaTituloDestino">Oaxaca</span>?</h2>
-                <p class="paso-descripcion">Calcula y compara opciones según tu origen y medio de transporte.</p>
-
-                <div class="ruta-puntos">
-                    <div class="ruta-punto">
-                        <span class="ruta-punto-icono" aria-hidden="true">◎</span>
-                        <div><small>Origen</small><strong id="rutaOrigen" role="status" aria-live="polite">Selecciona tu punto de salida</strong></div>
-                        <button class="btn btn-suave" id="btnUsarUbicacion" type="button">Usar mi ubicación</button>
-                    </div>
-                    <span class="ruta-puntos-flecha" aria-hidden="true">⇄</span>
-                    <div class="ruta-punto ruta-punto-destino">
-                        <span class="ruta-punto-icono" aria-hidden="true">⌖</span>
-                        <div><small>Destino</small><strong id="rutaDestino">Oaxaca</strong></div>
-                    </div>
-                </div>
-
                 <div class="ruta-tablero">
-                    <section class="ruta-panel" aria-label="Opciones de transporte y origen">
-                        <h3>Medio de transporte</h3>
-                        <div class="ruta-modos" role="group" aria-label="Selecciona un medio de transporte">
-                            <button type="button" class="ruta-modo elegido" data-modo-ruta="carro" aria-pressed="true"><span aria-hidden="true">🚘</span><strong>Auto propio</strong></button>
-                            <button type="button" class="ruta-modo" data-modo-ruta="urbano" aria-pressed="false"><span aria-hidden="true">🚐</span><strong>Combi</strong></button>
+                    <section class="ruta-mapa-panel" aria-label="Mapa principal del recorrido">
+                        <div class="mini-mapa" id="miniMapa"></div>
+                        <p class="animacion-ruta" id="animacionRuta" role="status" aria-live="polite"></p>
+                        <div class="ruta-leyenda" aria-label="Leyenda del mapa"><span><i class="leyenda-origen"></i>Origen</span><span><i class="leyenda-ruta"></i>Ruta</span><span><i class="leyenda-destino"></i>Destino</span></div>
+                    </section>
+
+                    <aside class="rutas-disponibles" aria-label="Recomendaciones de ruta">
+                        <section class="ruta-panel-intro">
+                            <span class="ruta-panel-intro-icono">✦</span>
+                            <div><h3>Analizamos tu ubicación y encontramos las mejores opciones para ti</h3><p>Estas son las opciones de transporte disponibles desde tu zona.</p></div>
+                        </section>
+
+                        <h3>Medios de transporte disponibles</h3>
+                        <div class="ruta-modos" role="group" aria-label="Medios de transporte disponibles">
+                            <button type="button" class="ruta-modo elegido" data-modo-ruta="carro" aria-pressed="true"><span aria-hidden="true">🚗</span><strong>Auto propio</strong></button>
                             <button type="button" class="ruta-modo" data-modo-ruta="camion" aria-pressed="false"><span aria-hidden="true">🚌</span><strong>Autobús</strong></button>
-                            <button type="button" class="ruta-modo" data-modo-ruta="taxi" aria-pressed="false"><span aria-hidden="true">🚕</span><strong>Taxi</strong></button>
+                            <button type="button" class="ruta-modo" data-modo-ruta="taxi" aria-pressed="false"><span aria-hidden="true">🚕</span><strong>Taxi / Uber</strong></button>
                             <button type="button" class="ruta-modo" data-modo-ruta="avion" aria-pressed="false"><span aria-hidden="true">✈️</span><strong>Avión</strong></button>
                         </div>
                         <select id="modoTransporte" class="ruta-select-oculto" aria-label="Medio de transporte">
@@ -142,97 +150,56 @@
                             <option value="avion">Avión + traslado local</option>
                         </select>
 
-                        <div class="ruta-selectores">
-                            <label for="aeropuertoLlegada">¿Desde dónde sales?</label>
-                            <select id="aeropuertoLlegada">
-                                <option value="">Elige ciudad o aeropuerto</option>
-                                <optgroup label="Oaxaca y alrededores">
-                                    <option value="oax">Oaxaca · Xoxocotlán (OAX)</option>
-                                    <option value="pxm">Puerto Escondido (PXM)</option>
-                                    <option value="hux">Huatulco (HUX)</option>
-                                </optgroup>
-                                <optgroup label="Centro y Bajío">
-                                    <option value="cdmx">Ciudad de México, CDMX</option>
-                                    <option value="aicm">Ciudad de México · AICM (MEX)</option>
-                                    <option value="nlu">Santa Lucía · AIFA (NLU)</option>
-                                    <option value="pbc">Puebla · Hermanos Serdán (PBC)</option>
-                                    <option value="gdl">Guadalajara (GDL)</option>
-                                    <option value="bjx">León · Bajío (BJX)</option>
-                                    <option value="qro">Querétaro (QRO)</option>
-                                </optgroup>
-                                <optgroup label="Norte, costa y sureste">
-                                    <option value="mty">Monterrey (MTY)</option>
-                                    <option value="tij">Tijuana (TIJ)</option>
-                                    <option value="pvr">Puerto Vallarta (PVR)</option>
-                                    <option value="cun">Cancún (CUN)</option>
-                                    <option value="mid">Mérida (MID)</option>
-                                    <option value="ver">Veracruz (VER)</option>
-                                    <option value="tgz">Tuxtla Gutiérrez (TGZ)</option>
-                                    <option value="aca">Acapulco (ACA)</option>
-                                    <option value="sjd">Los Cabos (SJD)</option>
-                                </optgroup>
-                            </select>
-                            <label for="inicioRecorrido">¿Dónde empiezas a visitar?</label>
-                            <select id="inicioRecorrido">
-                                <option value="llegada">Desde donde llegué</option>
-                            </select>
+                        <div class="rutas-comparadas-titulo"><h3>Rutas recomendadas</h3><select aria-label="Ordenar rutas"><option>Ordenar por: Recomendadas</option><option>Más rápidas</option><option>Más económicas</option></select></div>
+                        <div class="ruta-alternativas">
+                            <button type="button" class="ruta-alternativa ruta-card-recomendada" data-modo-ruta="carro">
+                                <span class="ruta-alternativa-icono">🚗</span><span><small class="ruta-card-etiqueta">★ Opción recomendada</small><strong>Ruta rápida</strong><em>Por México 150D y 135D</em></span><span class="ruta-card-beneficios">✓ Menor tiempo de viaje<br>✓ Carretera en buen estado<br>✓ Tráfico moderado</span><i aria-hidden="true">›</i>
+                                <span class="ruta-card-metricas"><b id="rutaModoElegido">Auto propio</b><strong id="rutaTiempo">8 h 20 min</strong><strong id="rutaDistancia">$1,150 MXN</strong><small>Gasolina + casetas</small></span>
+                            </button>
+                            <button type="button" class="ruta-alternativa" data-modo-ruta="camion">
+                                <span class="ruta-alternativa-icono">🚌</span><span><small class="ruta-card-etiqueta naranja">◆ Más económica</small><strong>Autobús (ADO)</strong><em>Salida desde TAPO</em></span><span class="ruta-card-beneficios">✓ Opción más económica<br>✓ Salidas frecuentes<br>✓ Viaje cómodo y seguro</span><i aria-hidden="true">›</i>
+                                <span class="ruta-card-metricas"><b>10 h 45 min</b><strong>$580 MXN</strong><small>boleto sencillo</small></span>
+                            </button>
+                            <button type="button" class="ruta-alternativa" data-modo-ruta="avion">
+                                <span class="ruta-alternativa-icono">✈️</span><span><small class="ruta-card-etiqueta azul">◆ Más rápida</small><strong>Vuelo directo</strong><em>AICM → Oaxaca (OAX)</em></span><span class="ruta-card-beneficios">✓ La opción más rápida<br>✓ Vuelos diarios<br>✓ Ideal para viajes cortos</span><i aria-hidden="true">›</i>
+                                <span class="ruta-card-metricas"><b>1 h 10 min</b><strong>$2,100 MXN</strong><small>vuelo sencillo</small></span>
+                            </button>
                         </div>
 
-                        <p id="recomendacionTransporte" class="ruta-recomendacion" aria-live="polite"></p>
+                        <details class="ruta-origen-detalle">
+                            <summary>Preferencias y punto de salida</summary>
+                            <label for="aeropuertoLlegada">Punto de salida</label>
+                            <select id="aeropuertoLlegada">
+                                <option value="">Elige ciudad o aeropuerto</option>
+                                <optgroup label="Oaxaca y alrededores"><option value="oax">Oaxaca · Xoxocotlán (OAX)</option><option value="pxm">Puerto Escondido (PXM)</option><option value="hux">Huatulco (HUX)</option></optgroup>
+                                <optgroup label="Centro y Bajío"><option value="cdmx">Ciudad de México, CDMX</option><option value="aicm">Ciudad de México · AICM (MEX)</option><option value="nlu">Santa Lucía · AIFA (NLU)</option><option value="pbc">Puebla · Hermanos Serdán (PBC)</option><option value="gdl">Guadalajara (GDL)</option><option value="bjx">León · Bajío (BJX)</option><option value="qro">Querétaro (QRO)</option></optgroup>
+                            </select>
+                            <label for="inicioRecorrido">¿Dónde empiezas a visitar?</label>
+                            <select id="inicioRecorrido"><option value="llegada">Desde donde llegué</option></select>
+                        </details>
+
                         <section class="gasolina-panel" id="panelGasolina" aria-labelledby="tituloGasolina" hidden>
-                            <h3 id="tituloGasolina">Estimado de gasolina</h3>
-                            <p>El cálculo es aproximado y depende del rendimiento del vehículo.</p>
+                            <h3 id="tituloGasolina">Detalles del vehículo</h3>
                             <label for="rendimientoVehiculo">Rendimiento (km por litro)</label>
                             <input id="rendimientoVehiculo" type="number" min="4" max="40" step="0.5" value="12" inputmode="decimal">
                             <p id="costoGasolina" class="gasolina-resultado" aria-live="polite"></p>
-                            <p class="ruta-nota">Estimado con gasolina a $24.50 por litro; no incluye casetas.</p>
                         </section>
-                    </section>
 
-                    <section class="ruta-mapa-panel" aria-label="Mapa del recorrido">
-                        <header class="ruta-mapa-cabecera">
-                            <div><h3>Tu ruta en el mapa</h3><p>Trayecto y paradas seleccionadas</p></div>
-                            <span class="ruta-mapa-norte" aria-hidden="true">N<br>↑</span>
-                        </header>
-                        <div class="mini-mapa" id="miniMapa"></div>
-                        <div class="ruta-leyenda" aria-label="Leyenda del mapa">
-                            <span><i class="leyenda-origen"></i>Origen</span>
-                            <span><i class="leyenda-ruta"></i>Ruta calculada</span>
-                            <span><i class="leyenda-destino"></i>Destino</span>
-                        </div>
-                        <p class="animacion-ruta" id="animacionRuta" role="status" aria-live="polite"></p>
-                    </section>
-
-                    <aside class="rutas-disponibles" aria-label="Resumen y alternativas de ruta">
-                        <h3>Rutas disponibles</h3>
-                        <p class="rutas-ayuda">Elige una opción para actualizar el medio de transporte.</p>
-                        <div class="ruta-alternativas">
-                            <button type="button" class="ruta-alternativa" data-modo-ruta="carro">
-                                <span class="ruta-alternativa-icono">🚘</span><span><strong>Auto propio</strong><small>Ruta vial y estimado de gasolina</small></span><span aria-hidden="true">›</span>
-                            </button>
-                            <button type="button" class="ruta-alternativa" data-modo-ruta="camion">
-                                <span class="ruta-alternativa-icono">🚌</span><span><strong>Autobús + traslados</strong><small>Conexiones locales orientativas</small></span><span aria-hidden="true">›</span>
-                            </button>
-                            <button type="button" class="ruta-alternativa" data-modo-ruta="taxi">
-                                <span class="ruta-alternativa-icono">🚕</span><span><strong>Taxi local</strong><small>Traslados entre tus paradas</small></span><span aria-hidden="true">›</span>
-                            </button>
-                        </div>
-                        <section class="ruta-tarjeta-resultado" aria-label="Detalle de la ruta seleccionada">
-                            <span class="ruta-resultado-etiqueta">Tu selección</span>
-                            <strong id="rutaModoElegido">Auto propio</strong>
-                            <div class="ruta-metricas">
-                                <div><strong id="rutaTiempo">—</strong><small>Duración aprox.</small></div>
-                                <div><strong id="rutaDistancia">—</strong><small>Distancia aprox.</small></div>
-                            </div>
-                            <button class="btn btn-grad" id="btnCalcularRuta" type="button">Calcular ruta aproximada</button>
-                            <p class="ruta-resultado" id="rutaResultado" role="status" aria-live="polite">Elige tu origen y calcula la ruta para ver el detalle.</p>
-                            <div id="opcionesRuta" class="opciones-ruta" aria-live="polite"></div>
-                        </section>
+                        <button class="btn btn-grad ruta-calcular" id="btnCalcularRuta" type="button">Ver ruta completa</button>
+                        <p class="ruta-resultado" id="rutaResultado" role="status" aria-live="polite">Detectamos tu ubicación para preparar las mejores opciones.</p>
+                        <div id="opcionesRuta" class="opciones-ruta" aria-live="polite"></div>
+                        <p id="recomendacionTransporte" class="ruta-recomendacion" aria-live="polite"></p>
                     </aside>
                 </div>
-
-                <p class="ruta-nota ruta-aviso-general">Los trayectos y tiempos son aproximados; no se consultan tráfico, horarios, tarifas de transporte público ni condiciones de seguridad en tiempo real.</p>
-
+                <section class="ruta-descubre" aria-label="Descubre en tu ruta">
+                    <header><div><span>●</span><strong>Descubre en tu ruta</strong><p>Lugares increíbles que puedes visitar durante el camino.</p></div><a href="#">Ver más lugares ›</a></header>
+                    <div class="ruta-descubre-carrusel">
+                        <article><img src="../../img/lugares/atractivo.png" alt=""><button type="button" aria-label="Guardar Puebla">♡</button><strong>Puebla</strong><small>1 h 50 min</small><em>Cultura · Gastronomía</em></article>
+                        <article><img src="../../img/lugares/atractivo.png" alt=""><button type="button" aria-label="Guardar Atlixco">♡</button><strong>Atlixco</strong><small>2 h 15 min</small><em>Pueblo Mágico · Naturaleza</em></article>
+                        <article><img src="../../img/lugares/atractivo.png" alt=""><button type="button" aria-label="Guardar Tehuacán">♡</button><strong>Tehuacán</strong><small>4 h 30 min</small><em>Naturaleza · Historia</em></article>
+                        <article><img src="../../img/lugares/atractivo.png" alt=""><button type="button" aria-label="Guardar Yanhuitlán">♡</button><strong>Yanhuitlán</strong><small>6 h 20 min</small><em>Cultura · Arquitectura</em></article>
+                    </div>
+                </section>
             </div>
 
             <div class="paso" id="paso5" hidden>
@@ -334,7 +301,7 @@
     <script src="../../lib/leaflet.js"></script>
     <script src="../js/datos-estados.js?v=miravia-mun-20"></script>
     <script src="../../js/chatbot.js"></script>
-    <script src="armar-viaje.js?v=miravia-ruta-2"></script>
+    <script src="armar-viaje.js?v=miravia-ruta-4"></script>
 
 </body>
 

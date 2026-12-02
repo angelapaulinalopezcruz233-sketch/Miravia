@@ -476,7 +476,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const botonUbicacion = document.getElementById("btnUsarUbicacion");
     const aeropuertoLlegada = document.getElementById("aeropuertoLlegada");
-    aeropuertoLlegada.value = "cdmx";
+    aeropuertoLlegada.value = "";
     const inicioRecorrido = document.getElementById("inicioRecorrido");
     const modoTransporte = document.getElementById("modoTransporte");
     const botonesModoRuta = Array.from(document.querySelectorAll("[data-modo-ruta]"));
@@ -489,7 +489,7 @@ document.addEventListener("DOMContentLoaded", () => {
     textoDestinoRuta.textContent = plan.lugares.length
         ? plan.lugares.map((lugar) => lugar.nombre).join(" · ")
         : datos.nombre;
-    rutaTituloDestino.textContent = datos.nombre;
+    if (rutaTituloDestino) rutaTituloDestino.textContent = datos.nombre;
     const resultadoRuta = document.getElementById("rutaResultado");
     const rutaTiempo = document.getElementById("rutaTiempo");
     const rutaDistancia = document.getElementById("rutaDistancia");
@@ -633,7 +633,7 @@ document.addEventListener("DOMContentLoaded", () => {
         textoDestinoRuta.textContent = plan.lugares.length
             ? plan.lugares.map((lugar) => lugar.nombre).join(" · ")
             : datos.nombre;
-        rutaTituloDestino.textContent = datos.nombre;
+        if (rutaTituloDestino) rutaTituloDestino.textContent = datos.nombre;
         planRuta.calculada = false;
         planRuta.distanciaKm = 0;
         planRuta.duracionHoras = 0;
@@ -1286,7 +1286,7 @@ document.addEventListener("DOMContentLoaded", () => {
         actualizarTotal();
     }
 
-    botonUbicacion.addEventListener("click", () => {
+    function detectarUbicacionAutomatica() {
         if (!navigator.geolocation) {
             textoOrigen.textContent = "Este dispositivo no puede detectar la ubicación. Elige un aeropuerto de la lista.";
             return;
@@ -1320,7 +1320,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? "No se autorizó la ubicación. Elige un aeropuerto de la lista."
                 : "No se pudo detectar la ubicación. Elige un aeropuerto de la lista.";
         }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
-    });
+    }
+
+    botonUbicacion.addEventListener("click", detectarUbicacionAutomatica);
 
     aeropuertoLlegada.addEventListener("change", () => {
         const aeropuerto = aeropuertos[aeropuertoLlegada.value];
@@ -1555,6 +1557,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (pasoActual === 4) {
             if (!mapaRuta) mostrarDestinosEnMapa();
             else window.setTimeout(() => mapaRuta.invalidateSize(), 200);
+            if (!planRuta.origen) detectarUbicacionAutomatica();
         }
         btnSiguiente.disabled = false;
         window.scrollTo({ top: 0, behavior: "smooth" });

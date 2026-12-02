@@ -9,6 +9,405 @@
     box-sizing: border-box;
 }
 
+/* Mockup de rutas inspirado en Google Maps / Google Travel */
+#paso4 {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+#paso4 .ruta-tablero {
+    grid-template-columns: minmax(0, 1.95fr) minmax(300px, 1fr);
+    height: 680px;
+    gap: 12px;
+}
+
+#paso4 .ruta-mapa-panel {
+    position: relative;
+    height: 680px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 12px;
+}
+
+#paso4 .ruta-mapa-panel .mini-mapa {
+    height: 680px;
+    border: 0;
+    border-radius: 12px;
+}
+
+#paso4 .ruta-ubicacion {
+    position: absolute;
+    z-index: 500;
+    top: 12px;
+    left: 12px;
+    display: grid;
+    width: 300px;
+    gap: 0;
+    padding: 8px;
+    border: 1px solid #e4ece8;
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(25, 59, 54, .12);
+}
+
+#paso4 .ruta-ubicacion .ruta-punto {
+    min-height: 48px;
+    padding: 5px;
+}
+
+#paso4 .ruta-ubicacion .ruta-punto-destino {
+    border-top: 1px solid #edf1ef;
+}
+
+#paso4 .ruta-ubicacion .ruta-punto-icono {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+    border-radius: 50%;
+}
+
+#paso4 .ruta-ubicacion .ruta-punto-destino .ruta-punto-icono {
+    background: #fff0ed;
+    color: #dc574a;
+}
+
+#paso4 .ruta-ubicacion .btn {
+    margin-left: auto;
+    padding: 5px 8px;
+}
+
+#paso4 .ruta-ubicacion img {
+    width: 42px;
+    height: 42px;
+    margin-left: auto;
+    border-radius: 7px;
+    object-fit: cover;
+}
+
+#paso4 .ruta-leyenda {
+    position: absolute;
+    z-index: 500;
+    bottom: 12px;
+    left: 12px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .96);
+}
+
+#paso4 .rutas-disponibles {
+    height: 680px;
+    max-height: none;
+    padding: 10px;
+}
+
+.ruta-panel-intro {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: 1px solid #e3ece8;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.ruta-panel-intro-icono {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border-radius: 50%;
+    background: #daf4ed;
+    color: #158c75;
+    font-size: 18px;
+}
+
+.ruta-panel-intro h3 {
+    font-size: 11px;
+    line-height: 1.25;
+}
+
+.ruta-panel-intro p {
+    margin-top: 3px;
+    color: #758783;
+    font-size: 8px;
+}
+
+#paso4 .rutas-disponibles > h3,
+.rutas-comparadas-titulo h3 {
+    margin: 8px 0 6px;
+    font-size: 11px;
+}
+
+#paso4 .ruta-modos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin: 0 0 9px;
+}
+
+#paso4 .ruta-modo {
+    min-height: 56px;
+    border-radius: 8px;
+}
+
+.rutas-comparadas-titulo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.rutas-comparadas-titulo select {
+    min-height: 28px;
+    padding: 4px 6px;
+    border: 1px solid #dfe8e4;
+    border-radius: 7px;
+    color: #45635e;
+    background: #fff;
+    font-size: 8px;
+}
+
+#paso4 .ruta-alternativas {
+    gap: 6px;
+}
+
+#paso4 .ruta-alternativa {
+    grid-template-columns: 28px minmax(74px, 1fr) minmax(86px, .9fr) 12px;
+    min-height: 72px;
+    padding: 7px;
+}
+
+#paso4 .ruta-alternativa > span:nth-child(2) {
+    gap: 1px;
+}
+
+#paso4 .ruta-alternativa strong {
+    font-size: 10px;
+}
+
+#paso4 .ruta-alternativa em {
+    color: #71827e;
+    font-size: 7px;
+    font-style: normal;
+}
+
+.ruta-card-etiqueta {
+    color: #1a9a79;
+    font-size: 7px;
+    font-weight: 900;
+}
+
+.ruta-card-etiqueta.naranja { color: #e59a38; }
+.ruta-card-etiqueta.azul { color: #4a83de; }
+
+.ruta-card-beneficios {
+    color: #4e7469;
+    font-size: 7px;
+    line-height: 1.55;
+}
+
+#paso4 .ruta-alternativa i {
+    color: #148575;
+    font-size: 16px;
+    font-style: normal;
+}
+
+.ruta-card-metricas {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    padding-left: 5px;
+    border-left: 1px solid #e6ece9;
+}
+
+.ruta-card-metricas b {
+    color: #8a9a96;
+    font-size: 7px;
+}
+
+.ruta-card-metricas strong {
+    color: #31514c;
+    font-size: 9px;
+}
+
+.ruta-card-metricas small {
+    color: #93a09d;
+    font-size: 7px;
+}
+
+.ruta-card-recomendada {
+    border: 1.5px solid #38bca2;
+    background: #edf8f4;
+}
+
+.ruta-origen-detalle {
+    display: none;
+}
+
+.ruta-descubre {
+    margin-top: 12px;
+    padding: 11px;
+    border: 1px solid #e4ece9;
+    border-radius: 11px;
+    background: #fff;
+}
+
+.ruta-descubre > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.ruta-descubre > header > div {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+}
+
+.ruta-descubre > header span {
+    grid-row: 1 / span 2;
+    color: #168270;
+}
+
+.ruta-descubre > header strong {
+    color: #214540;
+    font-size: 11px;
+}
+
+.ruta-descubre > header p {
+    color: #7a8986;
+    font-size: 8px;
+}
+
+.ruta-descubre > header a {
+    color: #168270;
+    font-size: 9px;
+    text-decoration: none;
+}
+
+.ruta-descubre-carrusel {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.ruta-descubre-carrusel article {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1px 5px;
+    min-width: 0;
+    color: #294844;
+}
+
+.ruta-descubre-carrusel img {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 92px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.ruta-descubre-carrusel button {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: #168270;
+}
+
+.ruta-descubre-carrusel strong {
+    margin-top: 5px;
+    font-size: 10px;
+}
+
+.ruta-descubre-carrusel small {
+    margin-top: 5px;
+    color: #168270;
+    font-size: 8px;
+}
+
+.ruta-descubre-carrusel em {
+    grid-column: 1 / -1;
+    color: #71837f;
+    font-size: 7px;
+    font-style: normal;
+}
+
+@media (max-width: 1150px) {
+    #paso4 .ruta-tablero {
+        grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    }
+
+    #paso4 .ruta-alternativa {
+        grid-template-columns: 25px minmax(70px, 1fr) 12px;
+    }
+
+    #paso4 .ruta-card-beneficios,
+    #paso4 .ruta-card-metricas {
+        display: none;
+    }
+}
+
+@media (max-width: 950px) {
+    #paso4 .ruta-tablero {
+        height: auto;
+        grid-template-columns: 1fr;
+    }
+
+    #paso4 .ruta-mapa-panel,
+    #paso4 .ruta-mapa-panel .mini-mapa {
+        height: 420px;
+    }
+
+    #paso4 .rutas-disponibles {
+        height: auto;
+    }
+
+    #paso4 .ruta-alternativa {
+        grid-template-columns: 28px minmax(90px, 1fr) minmax(100px, .8fr) 12px;
+    }
+
+    #paso4 .ruta-card-beneficios,
+    #paso4 .ruta-card-metricas {
+        display: grid;
+    }
+}
+
+@media (max-width: 700px) {
+    #paso4 .ruta-mapa-panel,
+    #paso4 .ruta-mapa-panel .mini-mapa {
+        height: 330px;
+    }
+
+    #paso4 .ruta-ubicacion {
+        width: calc(100% - 24px);
+    }
+
+    #paso4 .ruta-modos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #paso4 .ruta-alternativa {
+        grid-template-columns: 28px minmax(0, 1fr) 12px;
+    }
+
+    #paso4 .ruta-card-beneficios,
+    #paso4 .ruta-card-metricas {
+        display: none;
+    }
+
+    .ruta-descubre-carrusel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 body {
     min-height: 100vh;
     font-family: "Nunito", "Segoe UI", Arial, Helvetica, sans-serif;
@@ -1721,4 +2120,341 @@ body {
     .ruta-punto .btn { max-width: 108px; white-space: normal; }
     .ruta-modos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ruta-mapa-panel .mini-mapa { height: 250px; }
+}
+
+/* =========================================
+   RUTAS INTELIGENTES · JERARQUÍA UX
+========================================= */
+
+#paso4 {
+    min-height: calc(100vh - 190px);
+}
+
+#paso4 > h2,
+#paso4 .paso-descripcion {
+    display: none;
+}
+
+.ruta-cabecera-inteligente {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.ruta-cabecera-inteligente h2 {
+    margin: 2px 0 0;
+    color: #183f3b;
+    font-size: 20px;
+}
+
+.ruta-kicker {
+    color: #178271;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .09em;
+}
+
+.ruta-cabecera-inteligente .btn {
+    flex: 0 0 auto;
+    padding: 7px 11px;
+    border: 1px solid #dae7e2;
+    border-radius: 18px;
+    background: #fff;
+    color: #276f64;
+    font-size: 10px;
+}
+
+.ruta-ubicacion {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) minmax(170px, .55fr);
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 9px 12px;
+    border: 1px solid #e2ebe7;
+    border-radius: 11px;
+    background: #fff;
+}
+
+.ruta-ubicacion > div {
+    display: grid;
+    gap: 1px;
+}
+
+.ruta-ubicacion small {
+    color: #7e8c89;
+    font-size: 9px;
+}
+
+.ruta-ubicacion strong {
+    color: #234541;
+    font-size: 11px;
+}
+
+.ruta-ubicacion em {
+    color: #168270;
+    font-size: 8px;
+    font-style: normal;
+}
+
+.ruta-destino {
+    padding-left: 12px;
+    border-left: 1px solid #e5edea;
+}
+
+#paso4 .ruta-tablero {
+    grid-template-columns: minmax(0, 2.45fr) minmax(250px, .85fr);
+    gap: 10px;
+}
+
+#paso4 .ruta-mapa-panel {
+    padding: 9px;
+}
+
+#paso4 .ruta-mapa-panel .mini-mapa {
+    height: 480px;
+    border-radius: 9px;
+}
+
+#paso4 .rutas-disponibles {
+    max-height: 525px;
+    overflow-y: auto;
+}
+
+.ruta-recomendacion-card {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: 1px solid #bce2d7;
+    border-radius: 9px;
+    background: #effaf6;
+}
+
+.ruta-recomendacion-card > strong {
+    color: #173f3a;
+    font-size: 13px;
+}
+
+.ruta-recomendacion-card .ruta-recomendacion {
+    margin: 0;
+    color: #657e78;
+}
+
+.ruta-recomendacion-card .ruta-metricas {
+    margin-top: 3px;
+}
+
+#paso4 .ruta-modos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 7px 0 11px;
+}
+
+#paso4 .ruta-modo {
+    min-height: 56px;
+}
+
+.ruta-origen-detalle {
+    margin: 8px 0;
+    border: 1px solid #e2eae7;
+    border-radius: 8px;
+    background: #fbfcfc;
+}
+
+.ruta-origen-detalle summary {
+    padding: 8px;
+    color: #486660;
+    font-size: 9px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.ruta-origen-detalle[open] {
+    display: grid;
+    gap: 6px;
+    padding: 0 8px 8px;
+}
+
+.ruta-origen-detalle label {
+    color: #385b56;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+#paso4 .ruta-calcular {
+    width: 100%;
+    justify-self: stretch;
+    margin-top: 8px;
+}
+
+#paso4 .ruta-resultado {
+    min-height: 16px;
+    margin-top: 7px;
+    color: #607b75;
+    font-size: 8px;
+    font-weight: 600;
+}
+
+@media (max-width: 950px) {
+    #paso4 .ruta-tablero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #paso4 .ruta-mapa-panel .mini-mapa {
+        height: 360px;
+    }
+
+    #paso4 .rutas-disponibles {
+        max-height: none;
+    }
+
+    #paso4 .ruta-alternativas {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    #paso4 {
+        min-height: 0;
+    }
+
+    .ruta-cabecera-inteligente {
+        align-items: flex-start;
+    }
+
+    .ruta-cabecera-inteligente h2 {
+        font-size: 16px;
+    }
+
+    .ruta-ubicacion {
+        grid-template-columns: 34px minmax(0, 1fr);
+    }
+
+    .ruta-destino {
+        grid-column: 1 / -1;
+        padding: 7px 0 0;
+        border-top: 1px solid #e5edea;
+        border-left: 0;
+    }
+
+    #paso4 .ruta-mapa-panel .mini-mapa {
+        height: 300px;
+    }
+
+    #paso4 .ruta-alternativas {
+        grid-template-columns: 1fr;
+    }
+}
+
+.planner-sidebar {
+    min-height: calc(100vh - 104px);
+}
+
+.pasos-indicador {
+    min-height: calc(100vh - 104px);
+    align-content: start;
+}
+
+.cabecera {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, .9fr);
+    align-items: center;
+    gap: 18px;
+}
+
+.cabecera-titulo {
+    min-width: 0;
+}
+
+.cabecera .ruta-ubicacion {
+    position: static;
+    z-index: auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0;
+    width: auto;
+    margin: 0;
+    padding: 6px;
+    border-color: #e4ece8;
+    border-radius: 11px;
+    box-shadow: 0 3px 10px rgba(25, 59, 54, .06);
+}
+
+.cabecera .ruta-ubicacion > .ruta-punto {
+    display: flex;
+    min-width: 0;
+    min-height: 55px;
+    align-items: center;
+    gap: 7px;
+    padding: 6px;
+}
+
+.cabecera .ruta-ubicacion > .ruta-punto-destino {
+    border-top: 0;
+    border-left: 1px solid #edf1ef;
+}
+
+.cabecera .ruta-ubicacion .ruta-punto > div {
+    display: grid;
+    min-width: 0;
+    gap: 2px;
+}
+
+.cabecera .ruta-ubicacion .ruta-punto strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cabecera .ruta-ubicacion .ruta-punto-icono {
+    width: 25px;
+    height: 25px;
+    flex-basis: 25px;
+    border-radius: 50%;
+}
+
+.cabecera .ruta-ubicacion .btn {
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: 5px 7px;
+    font-size: 9px;
+}
+
+.cabecera .ruta-ubicacion img {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    margin-left: auto;
+    border-radius: 7px;
+    object-fit: cover;
+}
+
+@media (max-width: 850px) {
+    .cabecera {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .cabecera .ruta-ubicacion {
+        max-width: 620px;
+    }
+}
+
+@media (max-width: 700px) {
+    .planner-sidebar,
+    .pasos-indicador {
+        min-height: 0;
+    }
+
+    .cabecera .ruta-ubicacion {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: none;
+    }
+
+    .cabecera .ruta-ubicacion > .ruta-punto-destino {
+        border-top: 1px solid #edf1ef;
+        border-left: 0;
+    }
 }
