@@ -15,7 +15,7 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-      href="../../estilo/estado.css?v=miravia-hero-compacto-16">
+      href="../../estilo/estado.css?v=miravia-mapa-principal-18">
 
 </head>
 
@@ -34,16 +34,6 @@
             </a>
             <button class="btn-volver" type="button">← Volver</button>
         </div>
-
-        <nav>
-            <a href="#" class="activo" id="navDestinos">Destinos</a>
-            <a href="../pagina/hoteles.html" id="navHospedaje">Hospedaje</a>
-            <a href="../pagina/comida.html" id="navComida">Comida</a>
-            <a href="../../vista/pagina/guardados.html" id="navGuardados">Guardados</a>
-            <a href="#" id="navMisViajes">Mis viajes</a>
-        </nav>
-
-        <button class="btn-usuario" type="button" aria-label="Mis viajes">👤</button>
 
     </header>
 
@@ -118,10 +108,6 @@
                 <button class="card-region-accion" id="btnExplorarRegion" type="button">Ver región <span aria-hidden="true">→</span></button>
             </div>
         </aside>
-
-        <button class="btn-ver-regiones" id="btnVerRegiones" type="button" hidden>
-            ← Ver todas las regiones
-        </button>
 
         <p class="ayuda-ubicacion">
             🗺️ Los nombres de los municipios aparecen en el mapa. Haz clic en uno para explorar.
@@ -238,6 +224,11 @@
         if (!datos) {
             location.replace("../../inicio.html?destinos=1");
             throw new Error("Estado desconocido: " + valorEstado);
+        }
+
+        if (valorEstado === "oaxaca") {
+            document.getElementById("seccionLugares").hidden = true;
+            document.querySelector(".mapa-caja").classList.add("mapa-principal");
         }
 
         const datosMapa = document.getElementById("datosMapa");
@@ -944,7 +935,6 @@
         const capasPorRegion = {};
         let lugaresRegionActual = [];
         let opcionesRegionExpandidas = false;
-        const btnVerRegiones = document.getElementById("btnVerRegiones");
         const regionSolicitada = new URLSearchParams(location.search).get("region") || "";
         let regionSeleccionadaMapa = Object.keys(regionesOaxaca).find((nombre) =>
             normalizarTexto(nombre) === normalizarTexto(regionSolicitada.replace(/-/g, " "))
@@ -1407,8 +1397,6 @@
             actualizarCardRegion(nombreRegion);
             seccionRegiones.hidden = false;
             seccionLugaresEstado.hidden = true;
-            btnVerRegiones.hidden = false;
-
             Object.entries(capasPorRegion).forEach(([nombre, capas]) => {
                 capas.forEach((capa) => {
                     capa.setStyle({
@@ -1463,47 +1451,6 @@
             opcionesRegionExpandidas = !opcionesRegionExpandidas;
             actualizarLugaresRegion();
         });
-
-        function mostrarTodasLasRegiones() {
-            if (capaMunicipioSeleccionada) {
-                capaMunicipioSeleccionada.closeTooltip();
-                capaMunicipioSeleccionada = null;
-            }
-            regionSeleccionadaMapa = "";
-            municipioSeleccionado = "";
-            centroMunicipioSeleccionado = null;
-            actualizarDatosMapa();
-            seccionRegiones.hidden = true;
-            seccionLugaresEstado.hidden = false;
-            btnVerRegiones.hidden = true;
-            cardRegionMapa.hidden = true;
-            Object.entries(capasPorRegion).forEach(([nombre, capas]) => {
-                capas.forEach((capa) => {
-                    capa.setStyle({
-                        color: coloresRegiones[nombre],
-                        opacity: 1,
-                        weight: 0.35,
-                        fillOpacity: 0.84
-                    });
-                    capa.unbindTooltip();
-                    capa.bindTooltip(encontrarRegion(capa.feature), {
-                        direction: "center",
-                        sticky: true,
-                        className: "tooltip-estado tooltip-region"
-                    });
-                });
-            });
-            if (limitesEstadoMapa) {
-                mapa.setMaxBounds(null);
-                mapa.fitBounds(limitesEstadoMapa, { padding: [12, 12] });
-                mapa.setMinZoom(zoomEstadoMapa);
-                mapa.setMaxBounds(limitesEstadoMapa);
-            }
-            document.querySelector(".ayuda-ubicacion").textContent =
-                "🗺️ Selecciona una región del mapa para ver sus municipios.";
-        }
-
-        btnVerRegiones.addEventListener("click", mostrarTodasLasRegiones);
 
         rejillaLugaresRegion.addEventListener("click", function (evento) {
             const tarjeta = evento.target.closest(".tarjeta-destino-region");
@@ -1660,7 +1607,6 @@
                             actualizarLugaresRegion();
                             seccionRegiones.hidden = false;
                             seccionLugaresEstado.hidden = true;
-                            btnVerRegiones.hidden = false;
                             document.querySelector(".ayuda-ubicacion").textContent =
                                 `📍 Destinos populares de ${nombre}.`;
                             return;
@@ -1836,88 +1782,6 @@
                     `No se pudieron cargar los límites municipales de ${datos.nombre}. Abre Miravia desde XAMPP e inténtalo de nuevo.`;
             });
 
-
-        /* ==========================================
-           MENÚ SUPERIOR DEL ESTADO
-           Destinos = mapa del estado · Hospedaje y
-           Comida = catálogos en páginas separadas
-           · Guardados = plan · Mis viajes = viajes
-        ========================================== */
-
-        function abrirPanelSimple(titulo, subtitulo, html) {
-            // Muestra el resultado ABAJO DEL MAPA
-            // (sin ventana flotante).
-            tituloZona.textContent = titulo;
-            subtituloZona.textContent = subtitulo;
-            contenidoZona.innerHTML = html;
-            seccionZona.hidden = false;
-            seccionZona.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-
-        function abrirMisViajesEstado() {
-            let viajes = [];
-            try {
-                viajes = JSON.parse(localStorage.getItem("miravia_viajes")) || [];
-            } catch (error) {
-                viajes = [];
-            }
-            const html = viajes.length
-                ? `<p class="panel-nota">Viajes que has armado con el asistente</p>` +
-                  viajes.map(function (viaje, indice) {
-                      return `<div class="panel-item">
-                          <span class="tipo-etiqueta">${viaje.fecha || ""}</span>
-                          <h4>${viaje.nombre}${viaje.municipio ? " · " + viaje.municipio : ""}</h4>
-                          <p class="panel-descripcion">🏨 ${viaje.hotel || "Sin hospedaje"}<br>🍴 ${viaje.restaurante || "Sin comida"}<br>✨ ${(viaje.lugares || []).length} lugar(es) por visitar</p>
-                          <p class="panel-descripcion"><strong>💰 ${viaje.total || ""}</strong></p>
-                          <button class="enlace-mapa" type="button" data-indice-viaje="${indice}">✕ Eliminar este viaje</button>
-                      </div>`;
-                  }).join("")
-                : `<p class="panel-cargando">Aún no armas viajes.<br>Toca un municipio del mapa y selecciona “Visitar” en su tarjeta.</p>`;
-            abrirPanelSimple(
-                "🧳 Mis viajes",
-                viajes.length + " viaje" + (viajes.length === 1 ? "" : "s") + " armado" + (viajes.length === 1 ? "" : "s"),
-                html
-            );
-            panelContenido.querySelectorAll("[data-indice-viaje]").forEach(function (boton) {
-                boton.addEventListener("click", function () {
-                    const indice = parseInt(boton.getAttribute("data-indice-viaje"), 10);
-                    let lista = [];
-                    try {
-                        lista = JSON.parse(localStorage.getItem("miravia_viajes")) || [];
-                    } catch (error) {
-                        lista = [];
-                    }
-                    lista.splice(indice, 1);
-                    localStorage.setItem("miravia_viajes", JSON.stringify(lista));
-                    abrirMisViajesEstado();
-                });
-            });
-        }
-
-        document.getElementById("navDestinos").addEventListener("click", function (evento) {
-            evento.preventDefault();
-            evento.stopPropagation();
-            cerrarPanelMunicipio();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-
-        document.getElementById("navHospedaje").addEventListener("click", function (evento) {
-            evento.preventDefault();
-            evento.stopPropagation();
-            window.location.href = "../pagina/hoteles.html";
-        });
-
-        document.getElementById("navComida").addEventListener("click", function (evento) {
-            evento.preventDefault();
-            evento.stopPropagation();
-            window.location.href = "../pagina/comida.html";
-        });
-
-        document.getElementById("navMisViajes").addEventListener("click", function (evento) {
-            evento.preventDefault();
-            evento.stopPropagation();
-            abrirMisViajesEstado();
-        });
 
     </script>
 

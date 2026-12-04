@@ -42,31 +42,6 @@ a { text-decoration: none; color: inherit; }
 
 .barra .logo .logo-icono { font-size: 26px; }
 
-.barra nav {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: space-evenly;
-    min-width: 0;
-    margin: 0 24px;
-    font-weight: 700;
-}
-
-.barra nav a { color: #43645e; padding-bottom: 4px; white-space: nowrap; }
-
-.barra nav a.activo { color: #0e7c6b; border-bottom: 3px solid #0e7c6b; }
-
-.btn-usuario {
-    width: 42px;
-    height: 42px;
-    border: none;
-    border-radius: 50%;
-    background: #e2f6ef;
-    color: #0e7c6b;
-    font-size: 19px;
-    cursor: pointer;
-}
-
 /* HERO */
 
 .hero-estado {
@@ -483,11 +458,6 @@ a { text-decoration: none; color: inherit; }
         border: 0;
         border-radius: 0;
         box-shadow: none;
-    }
-
-    .btn-ver-regiones {
-        right: auto;
-        left: 64px;
     }
 
     .card-region-mapa {
@@ -1014,32 +984,6 @@ a { text-decoration: none; color: inherit; }
     font-weight: 800;
 }
 
-.btn-ver-regiones {
-    position: absolute;
-    top: 16px;
-    right: 40px;
-    z-index: 400;
-    padding: 9px 13px;
-    border: 1px solid rgba(29, 63, 58, 0.2);
-    border-radius: 8px;
-    background: rgba(244, 250, 248, 0.96);
-    color: #1d3f3a;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(29, 63, 58, 0.14);
-}
-
-.btn-ver-regiones:hover {
-    background: #ffffff;
-    border-color: #0e7c6b;
-}
-
-.btn-ver-regiones[hidden] {
-    display: none;
-}
-
 .ayuda-ubicacion {
     text-align: center;
     color: #5b7a76;
@@ -1215,17 +1159,6 @@ a { text-decoration: none; color: inherit; }
     .barra .logo { font-size: 19px; }
     .barra .logo .logo-icono { font-size: 22px; }
     .btn-volver { padding: 8px 12px; font-size: 12px; }
-    .barra nav {
-        order: 3;
-        flex: 1 0 100%;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        margin: 0;
-        column-gap: 12px;
-        row-gap: 10px;
-        font-size: 13.5px;
-    }
-    .btn-usuario { order: 2; }
     .hero-estado {
         min-height: 0;
         grid-template-columns: 1fr;
@@ -1304,5 +1237,34 @@ a { text-decoration: none; color: inherit; }
         min-width: 0;
         padding: 7px 8px;
         font-size: 10px;
+    }
+}
+
+.mapa-caja.mapa-principal {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.mapa-principal #mapaEstado {
+    height: min(78vh, 820px);
+    min-height: 560px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+@media (max-width: 760px) {
+    .mapa-principal #mapaEstado {
+        height: 74vh;
+        min-height: 480px;
+    }
+}
+
+@media (max-width: 480px) {
+    .mapa-principal #mapaEstado {
+        height: 70vh;
+        min-height: 420px;
     }
 }

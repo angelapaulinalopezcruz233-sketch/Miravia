@@ -239,7 +239,8 @@
                 region: regionKey,
                 lugar: lugar.nombre,
                 lat: String(lugar.lat),
-                lon: String(lugar.lon)
+                lon: String(lugar.lon),
+                paso: "1"
             });
             location.href = `../viaje/armar-viaje.html?${params.toString()}`;
         };

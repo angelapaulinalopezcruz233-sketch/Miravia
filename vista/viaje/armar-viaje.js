@@ -213,7 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ------------------------------------------ */
 
     const TOTAL_PASOS = 5;
-    let pasoActual = 5;
+    let pasoActual = parametros.get("paso") === "1" ? 1 : 5;
 
     const indicadores = Array.from(document.querySelectorAll(".paso-ind[data-paso]"));
     const pasos = indicadores.map((indicador) =>
@@ -516,7 +516,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const panelGasolina = document.getElementById("panelGasolina");
     const rendimientoVehiculo = document.getElementById("rendimientoVehiculo");
     const resultadoGasolina = document.getElementById("costoGasolina");
+    const alcancesTransporte = document.getElementById("alcancesTransporte");
     const PRECIO_GASOLINA_POR_LITRO = 24.5;
+    const CLAVE_UBICACION_RUTA = "miravia_ubicacion_ruta";
+    const VIGENCIA_UBICACION_MS = 30 * 60 * 1000;
+    let solicitudUbicacionActiva = false;
+    let solicitudAutomaticaUbicacionHecha = false;
     let mapaRuta = null;
     let lineaRuta = null;
     let lineaProgresoRuta = null;
@@ -684,6 +689,7 @@ document.addEventListener("DOMContentLoaded", () => {
             urbano: "#ffb347",
             camion: "#e47735",
             taxi: "#f4c542",
+            app: "#8a70c4",
             carro: "#3986c7"
         }[modo] || "#3986c7";
         if (modo === "avion") {
@@ -711,7 +717,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <circle cx="51" cy="39" r="6" fill="#23323a" stroke="#fff" stroke-width="2"/>
             <circle cx="20" cy="39" r="2" fill="#cbd5d8"/><circle cx="51" cy="39" r="2" fill="#cbd5d8"/>
             <path d="M59 30h5v5h-5" fill="#fff1a6"/>
-            ${modo === "taxi" ? `<rect x="29" y="8" width="14" height="5" rx="2" fill="#fff" stroke="#174c66"/><text x="36" y="12" text-anchor="middle" font-size="4" font-weight="bold" fill="#174c66">TAXI</text>` : ""}
+            ${modo === "taxi" || modo === "app" ? `<rect x="29" y="8" width="14" height="5" rx="2" fill="#fff" stroke="#174c66"/><text x="36" y="12" text-anchor="middle" font-size="4" font-weight="bold" fill="#174c66">${modo === "app" ? "APP" : "TAXI"}</text>` : ""}
         </svg>`;
     }
 
@@ -938,7 +944,11 @@ document.addEventListener("DOMContentLoaded", () => {
         );
         const distanciaKm = tramos.reduce((total, tramo) => total + tramo.distanciaKm, 0);
         const duracionHoras = tramos.reduce((total, tramo) => total + tramo.duracionHoras, 0) + 0.5;
-        const nombreLocal = modoLocal === "taxi" ? "taxi" : "combi";
+        const nombreLocal = modoLocal === "taxi"
+            ? "taxi local"
+            : modoLocal === "app"
+                ? "app de movilidad (si tiene cobertura)"
+                : "combi/microbús";
         const aeropuertoLlegada = puntoCercano(Object.values(aeropuertos), destino);
         const descripcion = `${nombreLocal} + autobús + ${nombreLocal}`;
         const resumenTramos = [
@@ -959,9 +969,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function calcularRutaCompleta(origen, destinos, modo) {
-        const limiteLocal = { urbano: 35, taxi: 60 }[modo];
-        const nombreLocal = modo === "taxi" ? "taxi" : "combi";
-        const velocidadLocal = modo === "taxi" ? 35 : 25;
+        const limiteLocal = { urbano: 35, app: 60, taxi: 60 }[modo];
+        const nombreLocal = {
+            urbano: "combi/microbús",
+            app: "app de movilidad (si tiene cobertura)",
+            taxi: "taxi local",
+            camion: "combi/microbús",
+            carro: "auto propio"
+        }[modo];
+        const velocidadLocal = modo === "taxi" || modo === "app" ? 35 : 25;
         const tramos = [];
         let puntoActual = origen;
 
@@ -1078,26 +1094,47 @@ document.addEventListener("DOMContentLoaded", () => {
             limpiarTrazoRuta();
             return;
         }
-        if (origen.esUbicacionActual && planRuta.modo === "carro") {
+        if (origen.esUbicacionActual) {
+            if (!destinosRuta.length) {
+                resultadoRuta.textContent = "Agrega al menos un destino a tu itinerario para estimar la ruta desde tu ubicación.";
+                planRuta.calculada = false;
+                limpiarTrazoRuta();
+                return;
+            }
             const puntos = [origen.coords, ...destinosRuta.map((lugar) => lugar.coords)];
-            planRuta.distanciaKm = puntos.slice(1).reduce((total, punto, indice) =>
+            const distanciaKm = puntos.slice(1).reduce((total, punto, indice) =>
                 total + distanciaEnKm(puntos[indice], punto) * 1.3, 0);
-            planRuta.duracionHoras = planRuta.distanciaKm / 45;
+            const velocidades = {
+                urbano: 25,
+                taxi: 35,
+                app: 35,
+                camion: 55,
+                avion: 700,
+                carro: 45
+            };
+            const tiempoConexion = planRuta.modo === "camion" ? 0.75 : planRuta.modo === "avion" ? 2 : 0;
+            const nombreModo = {
+                urbano: "Combi/microbús local",
+                taxi: "Taxi local",
+                app: "App de movilidad (si hay cobertura)",
+                camion: "Autobús/líneas foráneas y traslados locales",
+                avion: "Avión y traslados locales",
+                carro: "Auto propio"
+            }[planRuta.modo];
+            planRuta.distanciaKm = distanciaKm;
+            planRuta.duracionHoras = distanciaKm / velocidades[planRuta.modo] + tiempoConexion;
             planRuta.calculada = true;
-            planRuta.descripcionTransporte = "Mi carro · ruta aproximada en este dispositivo";
-            planRuta.tramos = destinosRuta.map((lugar) => lugar.nombre);
-            resultadoRuta.textContent = `Calculamos ${Math.round(planRuta.distanciaKm)} km aproximados por tus paradas, sin enviar tu ubicación ni trazar el mapa.`;
+            planRuta.descripcionTransporte = `${nombreModo} · estimación local`;
+            planRuta.tramos = destinosRuta.map((lugar) => `${nombreModo} hacia ${lugar.nombre}`);
+            planRuta.paradas = [];
+            resultadoRuta.textContent =
+                `Desde tu ubicación hasta ${destinosRuta.map((lugar) => lugar.nombre).join(" → ")}: ` +
+                `${Math.round(distanciaKm)} km y ${formatearDuracion(planRuta.duracionHoras)} aproximados.`;
+            opcionesRuta.textContent =
+                "Estimación calculada en este dispositivo, sin enviar tu ubicación. Confirma con proveedores locales la cobertura, rutas, horarios y tarifas.";
             limpiarTrazoRuta();
             calcularCostoGasolina();
             actualizarTotal();
-            return;
-        }
-        if (origen.esUbicacionActual && planRuta.modo !== "carro") {
-            resultadoRuta.textContent =
-                "Para proteger tu privacidad, no enviaremos tu ubicación exacta a un servicio externo. " +
-                "Elige un aeropuerto o punto de llegada de la lista para calcular todas las paradas.";
-            planRuta.calculada = false;
-            limpiarTrazoRuta();
             return;
         }
 
@@ -1165,7 +1202,7 @@ document.addEventListener("DOMContentLoaded", () => {
             : `recorrido total aproximado de ${Math.round(distancia)} km por carretera`;
         const notaTransporte = planRuta.modo === "camion"
             ? " El tiempo es una estimación del trayecto vial; no incluye espera ni confirma horarios del autobús."
-            : planRuta.modo === "urbano" || planRuta.modo === "taxi"
+            : planRuta.modo === "urbano" || planRuta.modo === "taxi" || planRuta.modo === "app"
                 ? " El tiempo y el trayecto son orientativos; no representan horarios ni tarifas del servicio."
                 : "";
         resultadoRuta.textContent =
@@ -1180,67 +1217,216 @@ document.addEventListener("DOMContentLoaded", () => {
         actualizarTotal();
     }
 
+    function estaCercaDeCentroUrbano(coords) {
+        return Object.values(DATOS_ESTADOS).some((estado) =>
+            estado && Array.isArray(estado.coords) &&
+            distanciaEnKm(coords, estado.coords) <= 25
+        );
+    }
+
+    function actualizarOpcionesTransporte(distancia, zonaUrbana) {
+        const catalogo = [
+            {
+                value: "urbano",
+                icono: "🚐",
+                nombre: "Combi / microbús",
+                detalle: "Colectivo local; valida cobertura y paradas."
+            },
+            {
+                value: "taxi",
+                icono: "🚕",
+                nombre: "Taxi local",
+                detalle: "Servicio local estimado; confirma tarifa."
+            },
+            {
+                value: "app",
+                icono: "📱",
+                nombre: "Uber / app de movilidad",
+                detalle: "Sugerido cerca de ciudades; confirma cobertura."
+            },
+            {
+                value: "camion",
+                icono: "🚌",
+                nombre: "Autobús / líneas",
+                detalle: "Para trayectos entre ciudades; horarios por confirmar."
+            },
+            {
+                value: "avion",
+                icono: "✈️",
+                nombre: "Avión + traslado local",
+                detalle: "Solo sugerido para distancias largas."
+            },
+            {
+                value: "carro",
+                icono: "🚗",
+                nombre: "Auto propio",
+                detalle: "Incluye estimado de distancia y gasolina."
+            }
+        ];
+        const disponibles = new Set(["urbano", "taxi", "carro"]);
+        if (zonaUrbana && distancia <= 60) disponibles.add("app");
+        if (distancia > 35) disponibles.add("camion");
+        if (distancia > 650) disponibles.add("avion");
+
+        Array.from(modoTransporte.options).forEach((opcion) => {
+            const disponible = disponibles.has(opcion.value);
+            opcion.hidden = !disponible;
+            opcion.disabled = !disponible;
+        });
+
+        alcancesTransporte.replaceChildren();
+        catalogo.filter((opcion) => disponibles.has(opcion.value)).forEach((opcion) => {
+            const tarjeta = document.createElement("div");
+            const icono = document.createElement("span");
+            const nombre = document.createElement("strong");
+            const detalle = document.createElement("small");
+            icono.setAttribute("aria-hidden", "true");
+            icono.textContent = opcion.icono;
+            nombre.textContent = opcion.nombre;
+            detalle.textContent = opcion.detalle;
+            tarjeta.append(icono, nombre, detalle);
+            alcancesTransporte.appendChild(tarjeta);
+        });
+
+        return disponibles;
+    }
+
     function recomendarTransporte() {
         const origen = obtenerOrigenRecorrido();
         if (!origen) {
             recomendacionTransporte.textContent = "";
+            alcancesTransporte.replaceChildren();
             return;
         }
         const destinos = ordenarParadasDesde(origen);
         const puntos = [origen.coords, ...destinos.map((lugar) => lugar.coords)];
         const distancia = puntos.slice(1).reduce((total, punto, indice) =>
-            total + distanciaEnKm(puntos[indice], punto), 0) * 1.5;
+            total + distanciaEnKm(puntos[indice], punto), 0) * 1.3;
+        const zonaUrbana = estaCercaDeCentroUrbano(origen.coords) ||
+            estaCercaDeCentroUrbano(destinoCoordenadas);
+        const disponibles = actualizarOpcionesTransporte(distancia, zonaUrbana);
         const recomendado = distancia > 650
             ? "avion"
             : distancia > 45
                 ? "camion"
                 : "taxi";
-        modoTransporte.value = recomendado;
-        planRuta.modo = recomendado;
+        const modoRecomendado = disponibles.has(recomendado) ? recomendado : "carro";
+        modoTransporte.value = modoRecomendado;
+        planRuta.modo = modoRecomendado;
         planRuta.calculada = false;
         calcularCostoGasolina();
         const nombreModo = modoTransporte.options[modoTransporte.selectedIndex].text;
-        recomendacionTransporte.textContent = `Por la distancia, te recomendamos: ${nombreModo}. Puedes elegir otra opción.`;
-        opcionesRuta.textContent = distancia > 60
-            ? "Para recorridos largos: autobús entre ciudades o avión entre aeropuertos; al llegar, combi o taxi local hasta tu lugar."
-            : "Parece un trayecto local. Compara combi y taxi para el último tramo.";
+        const zona = regionSeleccionada || datos.nombre;
+        recomendacionTransporte.textContent =
+            `Para tu viaje hacia ${zona}, sugerimos ${nombreModo}. Las opciones de la zona son estimadas y no confirman cobertura en vivo.`;
+        opcionesRuta.textContent = distancia > 35
+            ? "Puedes combinar transporte local con autobús; para trayectos muy largos también se sugiere avión. Confirma rutas y horarios."
+            : "Trayecto local estimado: compara taxi, transporte colectivo y auto propio. Las apps dependen de la cobertura local.";
         actualizarTotal();
     }
 
-    botonUbicacion.addEventListener("click", () => {
+    function leerUbicacionGuardada() {
+        try {
+            const valor = localStorage.getItem(CLAVE_UBICACION_RUTA);
+            if (!valor) return null;
+            const ubicacion = JSON.parse(valor);
+            if (!ubicacion || typeof ubicacion !== "object") {
+                localStorage.removeItem(CLAVE_UBICACION_RUTA);
+                console.error("Se descartó una ubicación guardada con datos inválidos.");
+                return null;
+            }
+            const latitud = Number(ubicacion.latitud);
+            const longitud = Number(ubicacion.longitud);
+            const guardadaEn = Number(ubicacion.guardadaEn);
+            const coordenadasValidas = Number.isFinite(latitud) && Number.isFinite(longitud) &&
+                latitud >= 14 && latitud <= 33 && longitud >= -119 && longitud <= -86;
+            if (!coordenadasValidas || !Number.isFinite(guardadaEn) || guardadaEn > Date.now()) {
+                localStorage.removeItem(CLAVE_UBICACION_RUTA);
+                console.error("Se descartó una ubicación guardada con datos inválidos.");
+                return null;
+            }
+            if (Date.now() - guardadaEn > VIGENCIA_UBICACION_MS) {
+                localStorage.removeItem(CLAVE_UBICACION_RUTA);
+                return null;
+            }
+            return [latitud, longitud];
+        } catch (error) {
+            console.error("No se pudo leer la ubicación guardada en este dispositivo.", error);
+            return null;
+        }
+    }
+
+    function aplicarUbicacion(coords, guardada) {
+        aeropuertoLlegada.value = "";
+        planRuta.origen = { nombre: "Tu ubicación actual", coords, esUbicacionActual: true };
+        planRuta.calculada = false;
+        planRuta.puntoInicio = null;
+        actualizarOpcionesInicio();
+        textoOrigen.textContent = guardada
+            ? "Usando tu ubicación guardada localmente (máximo 30 minutos)."
+            : "Ubicación detectada. Se conserva localmente hasta por 30 minutos.";
+        resultadoRuta.textContent = "";
+        limpiarTrazoRuta();
+        recomendarTransporte();
+    }
+
+    function solicitarUbicacionUsuario(forzarActualizacion = false) {
+        if (solicitudUbicacionActiva) return;
+        if (!forzarActualizacion) {
+            if (inicioRecorrido.value.startsWith("lugar:")) return;
+            if (planRuta.origen) return;
+            const ubicacionGuardada = leerUbicacionGuardada();
+            if (ubicacionGuardada) {
+                aplicarUbicacion(ubicacionGuardada, true);
+                return;
+            }
+            if (solicitudAutomaticaUbicacionHecha) return;
+        }
+        solicitudAutomaticaUbicacionHecha = true;
         if (!navigator.geolocation) {
-            textoOrigen.textContent = "Este dispositivo no puede detectar la ubicación. Elige un aeropuerto de la lista.";
+            textoOrigen.textContent = "Este navegador no permite detectar la ubicación. Elige manualmente una ciudad o aeropuerto.";
             return;
         }
+        solicitudUbicacionActiva = true;
         botonUbicacion.disabled = true;
         textoOrigen.textContent = "Buscando tu ubicación...";
         navigator.geolocation.getCurrentPosition((posicion) => {
             const coords = [posicion.coords.latitude, posicion.coords.longitude];
             const estaEnMexico = coords[0] >= 14 && coords[0] <= 33 &&
                 coords[1] >= -119 && coords[1] <= -86;
+            solicitudUbicacionActiva = false;
             botonUbicacion.disabled = false;
             if (!estaEnMexico) {
-                textoOrigen.textContent = "Parece que estás fuera de México. Elige el aeropuerto al que llegarás.";
+                textoOrigen.textContent = "La ubicación detectada está fuera de México. Elige manualmente una ciudad o aeropuerto.";
                 aeropuertoLlegada.focus();
                 return;
             }
-            aeropuertoLlegada.value = "";
-            planRuta.origen = { nombre: "Tu ubicación actual", coords, esUbicacionActual: true };
-            planRuta.calculada = false;
-            planRuta.puntoInicio = null;
-            actualizarOpcionesInicio();
-            textoOrigen.textContent = "Usaremos tu ubicación solo para calcular esta ruta en este dispositivo.";
-            resultadoRuta.textContent = "";
-            limpiarTrazoRuta();
-            recomendarTransporte();
+            let guardada = false;
+            try {
+                localStorage.setItem(CLAVE_UBICACION_RUTA, JSON.stringify({
+                    latitud: coords[0],
+                    longitud: coords[1],
+                    guardadaEn: Date.now()
+                }));
+                guardada = true;
+            } catch (error) {
+                console.error("No se pudo guardar la ubicación temporalmente.", error);
+            }
+            aplicarUbicacion(coords, false);
+            if (!guardada) {
+                textoOrigen.textContent = "Ubicación detectada solo para esta sesión; no se pudo guardar en el dispositivo.";
+            }
         }, (error) => {
+            solicitudUbicacionActiva = false;
             botonUbicacion.disabled = false;
             console.warn("No se pudo obtener la ubicación del dispositivo.", error);
             textoOrigen.textContent = error.code === error.PERMISSION_DENIED
-                ? "No se autorizó la ubicación. Elige un aeropuerto de la lista."
-                : "No se pudo detectar la ubicación. Elige un aeropuerto de la lista.";
-        }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
-    });
+                ? "No se autorizó la ubicación. Permítela en el navegador o elige manualmente una ciudad o aeropuerto."
+                : "No se pudo detectar la ubicación. Intenta actualizarla o elige manualmente una ciudad o aeropuerto.";
+        }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60_000 });
+    }
+
+    botonUbicacion.addEventListener("click", () => solicitarUbicacionUsuario(true));
 
     aeropuertoLlegada.addEventListener("change", () => {
         const aeropuerto = aeropuertos[aeropuertoLlegada.value];
@@ -1469,6 +1655,13 @@ document.addEventListener("DOMContentLoaded", () => {
         btnSiguiente.hidden = pasoActual === TOTAL_PASOS;
         if (pasoActual === 5) {
             pintarResumen();
+        }
+        if (pasoActual === 4) {
+            if (obtenerOrigenRecorrido()) {
+                recomendarTransporte();
+            } else {
+                solicitarUbicacionUsuario();
+            }
         }
         if (pasoActual === 4 && mapaRuta) window.setTimeout(() => mapaRuta.invalidateSize(), 200);
         btnSiguiente.disabled = false;

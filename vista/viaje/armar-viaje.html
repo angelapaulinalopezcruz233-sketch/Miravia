@@ -114,19 +114,19 @@
             <div class="paso" id="paso4" hidden>
 
                 <h2>Paso 4 · ¿Cómo llegarás?</h2>
-                <p class="paso-descripcion">Planea el viaje por tramos: primero llega a la región y luego toma el transporte local.</p>
+                <p class="paso-descripcion">Detectamos tu ubicación al abrir esta sección y sugerimos transporte según la distancia y las ciudades cercanas.</p>
 
                 <section class="ruta-panel" aria-label="Origen y transporte">
                     <div class="ruta-intro">
                         <span class="ruta-insignia" aria-hidden="true">✦</span>
                         <div>
                             <h3>Tu aventura, tramo por tramo</h3>
-                            <p>Si la combi no llega hasta el destino, te conectamos con una central o aeropuerto y sigues desde ahí.</p>
+                            <p>Para trayectos largos, considera autobús o avión y transporte local para el último tramo.</p>
                         </div>
                     </div>
 
-                    <button class="btn btn-suave" id="btnUsarUbicacion" type="button">◎ Usar mi ubicación</button>
-                    <p class="ruta-origen" id="rutaOrigen" role="status" aria-live="polite">O elige una ciudad o aeropuerto de salida.</p>
+                    <button class="btn btn-suave" id="btnUsarUbicacion" type="button">◎ Actualizar mi ubicación</button>
+                    <p class="ruta-origen" id="rutaOrigen" role="status" aria-live="polite">Al abrir esta sección, detectaremos tu ubicación con permiso del navegador y la guardaremos temporalmente en este dispositivo.</p>
 
                     <label for="aeropuertoLlegada">¿Desde dónde empieza el viaje?</label>
                     <select id="aeropuertoLlegada">
@@ -164,18 +164,14 @@
 
                     <label for="modoTransporte">¿Cómo quieres viajar?</label>
                     <select id="modoTransporte">
-                        <option value="urbano">Combi / transporte local</option>
-                        <option value="camion">Autobús foráneo</option>
+                        <option value="urbano">Combi / microbús local (estimado)</option>
+                        <option value="app">App de movilidad (Uber u otra, si hay cobertura)</option>
+                        <option value="camion">Autobús / líneas foráneas</option>
                         <option value="taxi">Taxi local</option>
                         <option value="avion">Avión + traslado local</option>
-                        <option value="carro">Mi carro (calcular gasolina)</option>
+                        <option value="carro">Viajaré en auto propio</option>
                     </select>
-                    <div class="alcances-ruta" aria-label="Alcance aproximado de cada transporte">
-                        <div><span aria-hidden="true">🚐</span><strong>Combi</strong><small>por tramo local, ~35 km</small></div>
-                        <div><span aria-hidden="true">🚕</span><strong>Taxi</strong><small>por tramo local, ~60 km</small></div>
-                        <div><span aria-hidden="true">🚌</span><strong>Autobús</strong><small>viajes entre ciudades</small></div>
-                        <div><span aria-hidden="true">✈️</span><strong>Avión</strong><small>aeropuerto + traslado final</small></div>
-                    </div>
+                    <div class="alcances-ruta" id="alcancesTransporte" aria-label="Opciones de transporte estimadas para la zona" aria-live="polite"></div>
                     <p id="recomendacionTransporte" class="ruta-nota" aria-live="polite"></p>
                     <div id="opcionesRuta" class="opciones-ruta" aria-live="polite"></div>
 
@@ -192,7 +188,7 @@
                     <p class="ruta-resultado" id="rutaResultado" role="status" aria-live="polite"></p>
                     <div class="mini-mapa" id="miniMapa" hidden></div>
                     <p class="animacion-ruta" id="animacionRuta" role="status" aria-live="polite"></p>
-                    <p class="ruta-nota">Las rutas y tiempos son aproximados. No se confirman vuelos, horarios ni tarifas de taxi, autobús o avión.</p>
+                    <p class="ruta-nota">Las opciones se estiman por distancia y zona; no confirman cobertura de Uber, líneas, horarios ni tarifas. La ubicación se conserva hasta 30 minutos en este dispositivo y no se comparte con proveedores.</p>
                 </section>
 
             </div>
@@ -306,7 +302,7 @@
     <script src="../../lib/leaflet.js"></script>
     <script src="../js/datos-estados.js?v=miravia-mun-20"></script>
     <script src="../../js/chatbot.js"></script>
-    <script src="armar-viaje.js?v=miravia-dashboard-1"></script>
+    <script src="armar-viaje.js?v=miravia-dashboard-4"></script>
 
 </body>
 
