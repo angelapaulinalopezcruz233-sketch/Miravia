@@ -1,4 +1,4 @@
-<!DOCTYPE html>g
+<!DOCTYPE html>
 <!-- Mapa interactivo por estado: municipios, regiones, búsqueda y destinos destacados. -->
 <html lang="es">
 
@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
 
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
     <title>MIRAVIA | Explora el estado</title>
 
@@ -15,7 +15,7 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-      href="../../estilo/estado.css?v=miravia-fotos-destinos-7">
+      href="../../estilo/estado.css?v=miravia-mapa-principal-18">
 
 </head>
 
@@ -35,16 +35,6 @@
             <button class="btn-volver" type="button">← Volver</button>
         </div>
 
-        <nav>
-            <a href="#" class="activo" id="navDestinos">Destinos</a>
-            <a href="../pagina/hoteles.html" id="navHospedaje">Hospedaje</a>
-            <a href="../pagina/comida.html" id="navComida">Comida</a>
-            <a href="../../vista/pagina/guardados.html" id="navGuardados">Guardados</a>
-            <a href="#" id="navMisViajes">Mis viajes</a>
-        </nav>
-
-        <button class="btn-usuario" type="button" aria-label="Mis viajes">👤</button>
-
     </header>
 
 
@@ -55,12 +45,44 @@
     <section class="hero-estado">
 
         <div class="hero-contenido">
-            <span class="etiqueta">DESCUBRE MÉXICO</span>
-
             <h1 id="nombreEstado">Cargando estado...</h1>
+            <p class="hero-descripcion">Descubre regiones, pueblos y experiencias únicas.</p>
 
-            <p id="descripcionEstado"></p>
+            <form class="buscador-mapa" id="formBuscarLugar" role="search">
+                <div class="buscador-mapa-campos">
+                    <svg class="icono-busqueda" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                        <path d="m16 16 5 5"></path>
+                    </svg>
+                    <input id="buscarLugar" name="lugar" type="search"
+                        placeholder="Buscar municipio, playa o experiencia"
+                        aria-label="Buscar un lugar en el estado"
+                        autocomplete="off" required>
+                    <button type="submit" aria-label="Buscar este lugar en el mapa">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M21.7 11.3 13 2.6a1.9 1.9 0 0 0-2.7 0l-1.6 1.6 4.1 4.1H4.4a1.9 1.9 0 0 0-1.9 1.9v5.6a1.9 1.9 0 0 0 1.9 1.9h8.4l-4.1 4.1 1.6 1.6a1.9 1.9 0 0 0 2.7 0l8.7-8.7a2.1 2.1 0 0 0 0-3.4ZM7.9 14.5v-5h7.8v-2l3.4 3.4-3.4 3.4v-2H7.9Z"></path>
+                        </svg>
+                    </button>
+                </div>
+                <p class="buscador-mapa-estado" id="estadoBusquedaLugar" role="status" aria-live="polite"></p>
+                <div class="resultados-busqueda-mapa" id="resultadosBusquedaLugar"></div>
+            </form>
         </div>
+
+        <aside class="datos-mapa" id="datosMapa" aria-label="Datos generales de Oaxaca">
+            <div class="dato-mapa">
+                <strong id="datoRegiones">8</strong>
+                <span>Regiones<br>Culturales</span>
+            </div>
+            <div class="dato-mapa">
+                <strong id="datoMunicipios">570</strong>
+                <span>Municipios</span>
+            </div>
+            <div class="dato-mapa">
+                <strong id="datoClima">24°C</strong>
+                <span>Soleado</span>
+            </div>
+        </aside>
 
     </section>
 
@@ -70,43 +92,20 @@
     ====================================== -->
 
     <div class="mapa-caja">
-
-        <form class="buscador-mapa" id="formBuscarLugar" role="search">
-            <div class="buscador-mapa-campos">
-                <input id="buscarLugar" name="lugar" type="search"
-                    placeholder="Buscar en Oaxaca (pueblos, regiones, atractivos...)"
-                    aria-label="Buscar un lugar en el estado"
-                    autocomplete="off" required>
-                <button type="submit" aria-label="Buscar este lugar en el mapa">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="10.8" cy="10.8" r="6.8"></circle>
-                        <path d="m16 16 5 5"></path>
-                    </svg>
-                </button>
-            </div>
-            <p class="buscador-mapa-estado" id="estadoBusquedaLugar" role="status" aria-live="polite"></p>
-            <div class="resultados-busqueda-mapa" id="resultadosBusquedaLugar"></div>
-        </form>
-
         <div id="mapaEstado"></div>
-
-        <button class="btn-ver-regiones" id="btnVerRegiones" type="button" hidden>
-            ← Ver todas las regiones
-        </button>
-
-        <aside class="tarjeta-region-mapa" id="tarjetaRegionMapa" aria-live="polite">
-            <button class="tarjeta-region-cerrar" id="tarjetaRegionCerrar" type="button" aria-label="Cerrar">✕</button>
-            <img id="tarjetaRegionImagen" src="../../img/lugares/monte-alban.png" alt="Valles Centrales">
-            <div class="tarjeta-region-cuerpo">
-                <h2 id="tarjetaRegionTitulo">Valles Centrales</h2>
-                <p id="tarjetaRegionDescripcion">Cultura, historia y tradición</p>
-                <ul>
-                    <li><span>⌖</span> <strong id="tarjetaRegionAtracciones">24</strong> atractivos</li>
-                    <li><span>▰</span> <strong id="tarjetaRegionHoteles">18</strong> hospedajes</li>
-                    <li><span>♨</span> <strong id="tarjetaRegionComida">32</strong> lugares para comer</li>
-                    <li><span>♞</span> <strong id="tarjetaRegionMotes">4</strong> Monte Albán, mercados y más</li>
-                </ul>
-                <button type="button" id="tarjetaRegionVer">Visitar región <span>→</span></button>
+        <aside class="card-region-mapa" id="cardRegionMapa" aria-live="polite" hidden>
+            <button class="card-region-cerrar" id="cerrarCardRegion" type="button" aria-label="Cerrar información">×</button>
+            <img id="imagenRegionMapa" src="../../img/lugares/atractivo.png" alt="" aria-hidden="true">
+            <div class="card-region-contenido">
+                <span class="card-region-etiqueta">REGIÓN DE OAXACA</span>
+                <h2 id="nombreRegionMapa">Explora la región</h2>
+                <p id="descripcionRegionMapa">Cultura, historia y tradición</p>
+                <div class="card-region-datos">
+                    <span><strong id="conteoAtractivosRegion">0</strong> atractivos</span>
+                    <span><strong id="conteoHotelesRegion">0</strong> hospedajes</span>
+                    <span><strong id="conteoComidaRegion">0</strong> lugares para comer</span>
+                </div>
+                <button class="card-region-accion" id="btnExplorarRegion" type="button">Ver región <span aria-hidden="true">→</span></button>
             </div>
         </aside>
 
@@ -127,6 +126,7 @@
         <button class="btn-ver-mas-opciones" id="btnMasOpcionesRegion" type="button" aria-expanded="false" hidden>
             Ver más opciones
         </button>
+        <button class="btn-explorar-region" id="btnExplorarRegionLista" type="button">Explorar región →</button>
 
     </section>
 
@@ -226,6 +226,21 @@
             throw new Error("Estado desconocido: " + valorEstado);
         }
 
+        if (valorEstado === "oaxaca") {
+            document.getElementById("seccionLugares").hidden = true;
+            document.querySelector(".mapa-caja").classList.add("mapa-principal");
+        }
+
+        const datosMapa = document.getElementById("datosMapa");
+        if (valorEstado !== "oaxaca") {
+            datosMapa.hidden = true;
+        }
+
+        const panelFiestas = document.getElementById("panelFiestas");
+        if (valorEstado !== "oaxaca") {
+            panelFiestas.hidden = true;
+        }
+
         if (datos.imagenPortada) {
             const heroEstado = document.querySelector(".hero-estado");
             heroEstado.classList.add("con-imagen");
@@ -244,11 +259,6 @@
             "Explora " + datos.nombre;
 
         document.getElementById(
-            "descripcionEstado"
-        ).textContent =
-            datos.descripcion + " Capital: " + datos.capital + ".";
-
-        document.getElementById(
             "subtituloLugares"
         ).textContent =
             "Los imperdibles de " + datos.nombre;
@@ -256,10 +266,6 @@
         document.getElementById("buscarLugar").setAttribute(
             "aria-label",
             "Buscar un lugar en " + datos.nombre
-        );
-        document.getElementById("buscarLugar").setAttribute(
-            "placeholder",
-            "Buscar en " + datos.nombre + " (pueblos, regiones, atractivos...)"
         );
 
 
@@ -269,11 +275,28 @@
 
         const mapa =
             L.map("mapaEstado", {
-                preferCanvas: true
+                preferCanvas: true,
+                scrollWheelZoom: true,
+                touchZoom: true,
+                dragging: !window.matchMedia("(pointer: coarse)").matches,
+                maxBoundsViscosity: 1
             }).setView(
                 datos.coords,
                 8
             );
+
+        document.addEventListener("keydown", function (evento) {
+            if ((evento.ctrlKey || evento.metaKey) &&
+                ["+", "-", "=", "0"].includes(evento.key)) {
+                evento.preventDefault();
+            }
+        });
+
+        document.addEventListener("wheel", function (evento) {
+            if (evento.ctrlKey || evento.metaKey) {
+                evento.preventDefault();
+            }
+        }, { passive: false, capture: true });
 
         L.tileLayer(
             "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -326,8 +349,7 @@
         let capaMunicipiosGlobal = null;
         let capaMunicipioSeleccionada = null;
 
-        // Municipio que el usuario tocó en el mapa:
-        // El botón de viaje del panel usa su nombre y ubicación.
+        // Municipio que el usuario tocó en el mapa.
         let municipioSeleccionado = "";
         let centroMunicipioSeleccionado = null;
         let idBusqueda = 0;
@@ -443,6 +465,12 @@
 
         /* Imagen atractiva según el tipo de lugar. */
         function imagenDeLugar(item) {
+            if (item.imagen) return item.imagen;
+            const lugarCatalogo = (datos.lugares || []).find((lugar) =>
+                normalizarTexto(lugar.nombre) === normalizarTexto(item.nombre)
+            );
+            if (lugarCatalogo && lugarCatalogo.imagen) return lugarCatalogo.imagen;
+
             const texto = ((item.tipo || "") + " " + (item.nombre || "")).toLowerCase();
             if (/(hotel|hostel|hostal|motel|posada|lodge|hosped|cabana|caba|suit|resort|inn)/.test(texto)) {
                 return "../../img/lugares/hotel.png";
@@ -489,10 +517,11 @@
             marcadorLugar = L.marker(latlng).addTo(mapa);
             marcadorLugar.bindPopup(
                 `<strong>${nombre}</strong><br>El lugar está aquí. Toca el pin para ver su tarjeta.`
-            ).openPopup();
-            marcadorLugar.on("click", function () {
+            );
+            marcadorLugar.on("popupopen", function () {
                 mostrarTarjetaLugar(item);
             });
+            marcadorLugar.openPopup();
             mapa.flyTo(latlng, 16, { duration: 1.2 });
             // Red de seguridad: si la animación se congela
             // (pestaña de fondo), asegura el encuadre final.
@@ -506,6 +535,16 @@
 
         function mostrarTarjetaLugar(item) {
             const tarjeta = document.getElementById("tarjetaInfoLugar");
+            const lugarCatalogo = (datos.lugares || []).find((lugar) =>
+                normalizarTexto(lugar.nombre) === normalizarTexto(item.nombre)
+            );
+            const descripcion = item.descripcion || (lugarCatalogo && lugarCatalogo.descripcion) || item.extra || "";
+            const ubicacion = item.extra && item.extra !== descripcion
+                ? item.extra
+                : `${datos.nombre}${municipioSeleccionado ? " · " + municipioSeleccionado : ""}`;
+            const nombreSeguro = (item.nombre || "Lugar").replace(/"/g, "&quot;");
+            const tipoSeguro = (item.tipo || "Lugar").replace(/"/g, "&quot;");
+            const extraSeguro = (item.extra || descripcion || "").replace(/"/g, "&quot;");
             tarjeta.innerHTML = `
                 <div class="tarjeta-imagen">
                     <img src="${imagenDeLugar(item)}" alt="${item.nombre}">
@@ -513,8 +552,16 @@
                 <div class="tarjeta-contenido">
                     <span class="tipo-etiqueta tipo-comida">${item.tipo}</span>
                     <h3>${item.nombre}</h3>
-                    ${item.extra ? `<p>${item.extra}</p>` : ""}
-                    <p class="panel-descripcion">📍 Ubicado en ${datos.nombre}${municipioSeleccionado ? " · " + municipioSeleccionado : ""}</p>
+                    ${descripcion ? `<p>${descripcion}</p>` : ""}
+                    <p class="panel-descripcion">📍 ${ubicacion}</p>
+                    <div class="precio-fila">
+                        <button class="btn-detalles btn-visitar-lugar" type="button"
+                            data-nombre="${nombreSeguro}" data-lat="${item.lat || ""}" data-lon="${item.lon || ""}"
+                            data-tipo="${tipoSeguro}" data-extra="${extraSeguro}">Explorar región</button>
+                        <button class="btn-detalles btn-guardar-lugar" type="button"
+                            data-nombre="${nombreSeguro}" data-lat="${item.lat || ""}" data-lon="${item.lon || ""}"
+                            data-tipo="${tipoSeguro}" data-extra="${extraSeguro}">♡ Agregar a favoritos</button>
+                    </div>
                     ${item.lat ? `<button class="enlace-mapa" type="button" data-lat="${item.lat}" data-lon="${item.lon}" data-nombre="${(item.nombre || "").replace(/"/g, "&quot;")}" data-tipo="${(item.tipo || "Lugar").replace(/"/g, "&quot;")}" data-extra="${(item.extra || "").replace(/"/g, "&quot;").replace(/</g, "&lt;")}">🧭 Centrar en el mapa</button>` : ""}
                 </div>`;
             const seccion = document.getElementById("seccionInfoLugar");
@@ -537,6 +584,40 @@
             }
         });
 
+        function leerFavoritos() {
+            try {
+                const favoritos = JSON.parse(localStorage.getItem("miravia_plan")) || [];
+                return Array.isArray(favoritos) ? favoritos : [];
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function guardarLugarFavorito(item) {
+            const favoritos = leerFavoritos();
+            const existente = favoritos.findIndex((favorito) =>
+                normalizarTexto(favorito.titulo) === normalizarTexto(item.nombre)
+            );
+            if (existente >= 0) {
+                favoritos.splice(existente, 1);
+                localStorage.setItem("miravia_plan", JSON.stringify(favoritos));
+                return false;
+            }
+
+            favoritos.push({
+                titulo: item.nombre,
+                categoria: "atraccion",
+                estado: valorEstado,
+                descripcion: item.extra || `${item.nombre} es un lugar destacado de ${datos.nombre}.`,
+                lat: item.lat || null,
+                lon: item.lon || null,
+                region: item.extra || regionSeleccionadaMapa || "",
+                municipio: municipioSeleccionado || ""
+            });
+            localStorage.setItem("miravia_plan", JSON.stringify(favoritos));
+            return true;
+        }
+
         document.getElementById("seccionInfoLugar").addEventListener("click", function (evento) {
             const boton = evento.target.closest("button.enlace-mapa");
             if (boton && boton.hasAttribute("data-lat")) {
@@ -549,6 +630,30 @@
                     boton.getAttribute("data-tipo"),
                     boton.getAttribute("data-extra")
                 );
+                return;
+            }
+
+            const botonVisitar = evento.target.closest(".btn-visitar-lugar");
+            if (botonVisitar) {
+                navegarARegion(
+                    botonVisitar.dataset.extra || regionSeleccionadaMapa,
+                    botonVisitar.dataset.nombre || "",
+                    botonVisitar.dataset.lat || "",
+                    botonVisitar.dataset.lon || ""
+                );
+                return;
+            }
+
+            const botonGuardar = evento.target.closest(".btn-guardar-lugar");
+            if (botonGuardar) {
+                const agregado = guardarLugarFavorito({
+                    nombre: botonGuardar.dataset.nombre || "Lugar",
+                    tipo: botonGuardar.dataset.tipo || "Lugar",
+                    extra: botonGuardar.dataset.extra || "",
+                    lat: botonGuardar.dataset.lat || null,
+                    lon: botonGuardar.dataset.lon || null
+                });
+                botonGuardar.textContent = agregado ? "♥ Guardado en favoritos" : "♡ Agregar a favoritos";
             }
         });
 
@@ -588,32 +693,13 @@
             boton.setAttribute("aria-expanded", String(mostrar));
         });
 
-        function panelConDatos(tituloZonaTexto, subtitulo, html, valorZona) {
+        function panelConDatos(tituloZonaTexto, subtitulo, html) {
             // Muestra el resultado ABAJO DEL MAPA
             // (sin ventana flotante).
             tituloZona.textContent = tituloZonaTexto;
             subtituloZona.textContent = subtitulo;
-            contenidoZona.innerHTML =
-                `${html}
-                <button class="btn-armar panel-btn-viaje" id="btnViajeMunicipio" type="button">
-                    ✈ Comenzar viaje aquí
-                </button>`;
+            contenidoZona.innerHTML = html;
             seccionZona.hidden = false;
-
-            document.getElementById("btnViajeMunicipio").onclick = function () {
-                let url = "../viaje/armar-viaje.html?estado=" + encodeURIComponent(valorEstado);
-                if (valorZona) {
-                    url += "&municipio=" + encodeURIComponent(valorZona);
-                }
-                if (valorEstado === "oaxaca" && regionSeleccionadaMapa) {
-                    url += "&region=" + encodeURIComponent(regionSeleccionadaMapa);
-                }
-                if (centroMunicipioSeleccionado) {
-                    url += "&lat=" + encodeURIComponent(centroMunicipioSeleccionado.lat);
-                    url += "&lon=" + encodeURIComponent(centroMunicipioSeleccionado.lng);
-                }
-                window.location.href = url;
-            };
             seccionZona.scrollIntoView({ behavior: "smooth", block: "start" });
         }
 
@@ -634,8 +720,7 @@
                 panelConDatos(
                     nombreZona,
                     zonas.atracciones.length + " lugares gratuitos confirmados",
-                    html,
-                    valorZona
+                    html
                 );
             } else {
                 const mensaje = zonas
@@ -644,8 +729,7 @@
                 panelConDatos(
                     nombreZona,
                     zonas ? "Sin lugares gratuitos confirmados" : "No se pudo completar la búsqueda",
-                    `<p class="panel-nota">${mensaje}</p>`,
-                    valorZona
+                    `<p class="panel-nota">${mensaje}</p>`
                 );
             }
         }
@@ -704,7 +788,7 @@
         ========================================== */
 
         document.getElementById("rejillaLugares").innerHTML =
-            datos.lugares.map(tarjetaLugar).join("");
+            datos.lugares.slice(0, 3).map(tarjetaLugar).join("");
 
 
         /* ==========================================
@@ -771,16 +855,6 @@
             "Sierra Norte": "#8eafb5",
             "Sierra Sur": "#c4a98f",
             "Valles Centrales": "#86b98e"
-        };
-        const datosTarjetaRegion = {
-            "Cañada": { descripcion: "Naturaleza, comunidades y tradiciones", imagen: "../../img/lugares/atractivo.png", atractivos: 16, hoteles: 12, comida: 20, motes: 3 },
-            "Costa": { descripcion: "Playas, bahías y vida junto al Pacífico", imagen: "../../img/lugares/monte-alban.png", atractivos: 28, hoteles: 34, comida: 42, motes: 5 },
-            "Istmo": { descripcion: "Cultura istmeña y riqueza gastronómica", imagen: "../../img/lugares/atractivo.png", atractivos: 19, hoteles: 14, comida: 27, motes: 4 },
-            "Mixteca": { descripcion: "Historia prehispánica y paisajes de montaña", imagen: "../../img/lugares/atractivo.png", atractivos: 21, hoteles: 11, comida: 18, motes: 4 },
-            "Papaloapan": { descripcion: "Ríos, lagunas y destinos tropicales", imagen: "../../img/lugares/atractivo.png", atractivos: 17, hoteles: 10, comida: 16, motes: 3 },
-            "Sierra Norte": { descripcion: "Bosques, pueblos mágicos y ecoturismo", imagen: "../../img/lugares/atractivo.png", atractivos: 22, hoteles: 15, comida: 24, motes: 4 },
-            "Sierra Sur": { descripcion: "Montañas, pueblos y rutas cafeteras", imagen: "../../img/lugares/atractivo.png", atractivos: 20, hoteles: 13, comida: 21, motes: 4 },
-            "Valles Centrales": { descripcion: "Cultura, historia y tradición", imagen: "../../img/lugares/monte-alban.png", atractivos: 24, hoteles: 18, comida: 32, motes: 4 }
         };
         const lugaresPorRegion = {
             "Cañada": [
@@ -861,7 +935,6 @@
         const capasPorRegion = {};
         let lugaresRegionActual = [];
         let opcionesRegionExpandidas = false;
-        const btnVerRegiones = document.getElementById("btnVerRegiones");
         const regionSolicitada = new URLSearchParams(location.search).get("region") || "";
         let regionSeleccionadaMapa = Object.keys(regionesOaxaca).find((nombre) =>
             normalizarTexto(nombre) === normalizarTexto(regionSolicitada.replace(/-/g, " "))
@@ -872,6 +945,8 @@
         let nombresMunicipiosPorCodigo = null;
         let controladorBusquedaLugar = null;
         let ultimaBusquedaLugar = 0;
+        let municipiosMapa = [];
+        let seleccionarMunicipioPorNombre = null;
 
         function encontrarRegion(caracteristica) {
             const codigo = String(caracteristica.properties.CVEGEO || "");
@@ -894,6 +969,94 @@
                 .replace(/[\u0300-\u036f]/g, "")
                 .trim()
                 .toLocaleLowerCase("es");
+        }
+
+        const cardRegionMapa = document.getElementById("cardRegionMapa");
+        const imagenRegionMapa = document.getElementById("imagenRegionMapa");
+        const btnExplorarRegion = document.getElementById("btnExplorarRegion");
+        const btnExplorarRegionLista = document.getElementById("btnExplorarRegionLista");
+
+        function navegarARegion(nombreRegion, lugar = "", latitud = "", longitud = "") {
+            const region = String(nombreRegion || regionSeleccionadaMapa || "")
+                .replace(/^región\s+/i, "")
+                .trim();
+            if (!region) return;
+            const parametros = new URLSearchParams({ estado: valorEstado, region });
+            if (lugar) parametros.set("lugar", lugar);
+            if (latitud) parametros.set("lat", latitud);
+            if (longitud) parametros.set("lon", longitud);
+            window.location.href = `../regiones/region.html?${parametros.toString()}`;
+        }
+
+        function actualizarCardRegion(nombreRegion) {
+            if (valorEstado !== "oaxaca") {
+                cardRegionMapa.hidden = true;
+                return;
+            }
+            const atractivos = lugaresPorRegion[nombreRegion] || [];
+            const imagen = atractivos.find((lugar) => lugar.imagen)?.imagen ||
+                ((datos.lugares || []).find((lugar) =>
+                    normalizarTexto(lugar.region) === normalizarTexto(nombreRegion) && lugar.imagen
+                ) || {}).imagen;
+            imagenRegionMapa.src = imagen || "../../img/lugares/atractivo.png";
+            imagenRegionMapa.alt = atractivos[0] ? `Paisaje de ${nombreRegion}` : "";
+            document.getElementById("nombreRegionMapa").textContent = nombreRegion;
+            document.getElementById("descripcionRegionMapa").textContent =
+                `Cultura, historia y experiencias de ${nombreRegion}.`;
+            document.getElementById("conteoAtractivosRegion").textContent = String(atractivos.length);
+            document.getElementById("conteoHotelesRegion").textContent = String(
+                (datos.hoteles || []).filter((item) =>
+                    normalizarTexto(item.region) === normalizarTexto(nombreRegion)
+                ).length
+            );
+            document.getElementById("conteoComidaRegion").textContent = String(
+                (datos.restaurantes || []).filter((item) =>
+                    normalizarTexto(item.region) === normalizarTexto(nombreRegion)
+                ).length
+            );
+            cardRegionMapa.hidden = false;
+        }
+
+        btnExplorarRegion.addEventListener("click", () => navegarARegion(regionSeleccionadaMapa));
+        btnExplorarRegionLista.addEventListener("click", () => navegarARegion(regionSeleccionadaMapa));
+        document.getElementById("cerrarCardRegion").addEventListener("click", () => {
+            cardRegionMapa.hidden = true;
+        });
+
+        function actualizarDatosMapa(municipio = "", region = "") {
+            const datoRegiones = document.getElementById("datoRegiones");
+            const datoMunicipios = document.getElementById("datoMunicipios");
+            const datoClima = document.getElementById("datoClima");
+            if (!datoRegiones || !datoMunicipios || !datoClima) return;
+
+            if (!municipio) {
+                datoRegiones.textContent = "8";
+                datoMunicipios.textContent = "570";
+                datoClima.textContent = "24°C";
+                datoRegiones.nextElementSibling.innerHTML = "Regiones<br>Culturales";
+                datoMunicipios.nextElementSibling.textContent = "Municipios";
+                datoClima.nextElementSibling.textContent = "Soleado";
+                return;
+            }
+
+            const climaMunicipios = {
+                "oaxaca de juarez": ["24°C", "Soleado"],
+                "santo domingo xoxocotlan": ["23°C", "Despejado"],
+                "xoxocotlan": ["23°C", "Despejado"],
+                "santa cruz xoxocotlan": ["23°C", "Despejado"],
+                "huatulco": ["29°C", "Soleado"],
+                "puerto escondido": ["30°C", "Soleado"],
+                "hierve el agua": ["21°C", "Templado"],
+                "monte alban": ["22°C", "Soleado"]
+            };
+            const clima = climaMunicipios[normalizarTexto(municipio)] || ["24°C", "Templado"];
+
+            datoRegiones.textContent = region || "Valles";
+            datoMunicipios.textContent = "1";
+            datoClima.textContent = clima[0];
+            datoRegiones.nextElementSibling.textContent = "Región";
+            datoMunicipios.nextElementSibling.textContent = "Municipio";
+            datoClima.nextElementSibling.textContent = clima[1];
         }
 
         function buscarLugarEnEstado(consulta, bounds, signal) {
@@ -929,20 +1092,113 @@
         }
 
         function mostrarResultadoBusqueda(resultado) {
-            const ubicacion = [Number(resultado.lat), Number(resultado.lon)];
-            if (regionSeleccionadaMapa) {
-                mostrarTodasLasRegiones();
+            if (resultado.tipo === "Municipio" && seleccionarMunicipioPorNombre) {
+                const encontrado = seleccionarMunicipioPorNombre(resultado.name);
+                if (encontrado) {
+                    document.querySelector(".ayuda-ubicacion").textContent =
+                        `📍 ${resultado.name}: municipio encontrado en ${datos.nombre}.`;
+                    return;
+                }
             }
+
+            if (resultado.tipo === "Región" && valorEstado === "oaxaca") {
+                const capasRegion = capasPorRegion[resultado.name] || [];
+                const limitesRegion = L.latLngBounds([]);
+                capasRegion.forEach((capa) => limitesRegion.extend(capa.getBounds()));
+                if (limitesRegion.isValid()) {
+                    mapa.flyToBounds(limitesRegion.pad(0.12), { padding: [18, 18], maxZoom: 11 });
+                }
+                document.querySelector(".ayuda-ubicacion").textContent =
+                    `📍 ${resultado.name}: región encontrada en ${datos.nombre}.`;
+                return;
+            }
+
+            if (resultado.lat === null || resultado.lon === null) return;
+            const ubicacion = [Number(resultado.lat), Number(resultado.lon)];
             if (marcadorLugar) {
                 mapa.removeLayer(marcadorLugar);
             }
             const nombre = resultado.name || resultado.display_name.split(",")[0];
             marcadorLugar = L.marker(ubicacion).addTo(mapa);
-            marcadorLugar.bindPopup(`<strong>${nombre}</strong><br>${resultado.display_name}`).openPopup();
+            const lugarCatalogo = (datos.lugares || []).find((lugar) =>
+                normalizarTexto(lugar.nombre) === normalizarTexto(nombre)
+            );
+            const itemTarjeta = {
+                nombre: nombre,
+                tipo: resultado.tipo || "Lugar",
+                extra: resultado.extra || resultado.display_name || "",
+                descripcion: lugarCatalogo && lugarCatalogo.descripcion,
+                imagen: lugarCatalogo && lugarCatalogo.imagen,
+                lat: ubicacion[0],
+                lon: ubicacion[1]
+            };
+            marcadorLugar.bindPopup(`<strong>${nombre}</strong><br>${resultado.display_name}`);
+            marcadorLugar.on("popupopen", function () {
+                mostrarTarjetaLugar(itemTarjeta);
+            });
             mapa.setMaxBounds(limitesEstadoMapa);
             mapa.flyTo(ubicacion, 15, { duration: 0.8 });
+            marcadorLugar.openPopup();
+            mostrarTarjetaLugar(itemTarjeta);
             document.querySelector(".ayuda-ubicacion").textContent =
                 `📍 ${nombre}: ubicación encontrada en ${datos.nombre}.`;
+        }
+
+        function coincidenciasLocales(consulta) {
+            const termino = normalizarTexto(consulta);
+            if (!termino) return [];
+
+            const coincidencias = new Map();
+            const agregar = (nombre, tipo, lat = null, lon = null, extra = "") => {
+                const nombreNormalizado = normalizarTexto(nombre);
+                if (!nombreNormalizado || !(
+                    nombreNormalizado === termino ||
+                    nombreNormalizado.startsWith(termino) ||
+                    nombreNormalizado.includes(termino)
+                )) return;
+
+                const clave = nombreNormalizado;
+                if (!coincidencias.has(clave)) {
+                    coincidencias.set(clave, {
+                        name: nombre,
+                        display_name: `${nombre}${extra ? `, ${extra}` : `, ${datos.nombre}`}`,
+                        lat: lat === null ? null : String(lat),
+                        lon: lon === null ? null : String(lon),
+                        tipo
+                    });
+                }
+            };
+
+            municipiosMapa.forEach((municipio) => agregar(municipio.nombre, "Municipio"));
+            Object.keys(regionesPorCodigo ? regionesPorCodigo : {}).forEach(() => {});
+
+            if (valorEstado === "oaxaca") {
+                Object.keys(regionesOaxaca).forEach((region) =>
+                    agregar(region, "Región")
+                );
+                Object.entries(lugaresPorRegion).forEach(([region, lugares]) =>
+                    lugares.forEach((lugar) =>
+                        agregar(lugar.nombre, "Destino turístico", lugar.lat, lugar.lon, region)
+                    )
+                );
+            }
+
+            (datos.lugares || []).forEach((lugar) =>
+                agregar(lugar.nombre, "Destino turístico", lugar.lat, lugar.lon, lugar.region)
+            );
+            (datos.hoteles || []).forEach((hotel) =>
+                agregar(hotel.nombre, "Hotel", hotel.lat, hotel.lon, hotel.ubicacion)
+            );
+            (datos.restaurantes || []).forEach((restaurante) =>
+                agregar(restaurante.nombre, "Restaurante", restaurante.lat, restaurante.lon, restaurante.ubicacion)
+            );
+
+            return Array.from(coincidencias.values())
+                .sort((a, b) => {
+                    const aExacta = normalizarTexto(a.name) === termino;
+                    const bExacta = normalizarTexto(b.name) === termino;
+                    return Number(bExacta) - Number(aExacta);
+                });
         }
 
         const formularioBusquedaLugar = document.getElementById("formBuscarLugar");
@@ -973,6 +1229,31 @@
             resultadosBusquedaLugar.replaceChildren();
             estadoBusquedaLugar.textContent = "Buscando dentro de " + datos.nombre + "…";
 
+            const locales = coincidenciasLocales(consulta);
+            let seleccionLocalRealizada = false;
+            locales.slice(0, 5).forEach((resultado) => {
+                const boton = document.createElement("button");
+                boton.type = "button";
+                boton.className = "resultado-busqueda-mapa";
+                boton.textContent = `${resultado.tipo}: ${resultado.name}`;
+                boton.addEventListener("click", () => mostrarResultadoBusqueda(resultado));
+                resultadosBusquedaLugar.appendChild(boton);
+            });
+
+            if (locales.length) {
+                const primeraCoincidencia = locales[0];
+                const busquedaExacta =
+                    normalizarTexto(primeraCoincidencia.name) === normalizarTexto(consulta);
+                if (busquedaExacta || locales.length === 1) {
+                    if (primeraCoincidencia.tipo === "Municipio" ||
+                        primeraCoincidencia.tipo === "Región" ||
+                        (primeraCoincidencia.lat !== null && primeraCoincidencia.lon !== null)) {
+                        mostrarResultadoBusqueda(primeraCoincidencia);
+                        seleccionLocalRealizada = true;
+                    }
+                }
+            }
+
             try {
                 const espera = Math.max(0, 1100 - (Date.now() - ultimaBusquedaLugar));
                 if (espera) {
@@ -987,7 +1268,7 @@
                 );
                 if (controladorBusquedaLugar !== controladorActual) return;
 
-                resultados.forEach((resultado) => {
+                resultados.slice(0, 5).forEach((resultado) => {
                     const boton = document.createElement("button");
                     boton.type = "button";
                     boton.className = "resultado-busqueda-mapa";
@@ -995,6 +1276,10 @@
                     boton.addEventListener("click", () => mostrarResultadoBusqueda(resultado));
                     resultadosBusquedaLugar.appendChild(boton);
                 });
+                if (resultados.length && !seleccionLocalRealizada) {
+                    mostrarResultadoBusqueda(resultados[0]);
+                    seleccionLocalRealizada = true;
+                }
                 estadoBusquedaLugar.textContent = resultados.length
                     ? "Elige un resultado para verlo en el mapa."
                     : `No encontramos resultados dentro de ${datos.nombre}. Prueba con otro nombre.`;
@@ -1022,7 +1307,7 @@
                         <div class="precio-fila">
                             <span class="ubicacion">${lugar.municipio ? "Municipio " + lugar.municipio : "Región " + nombreRegion}</span>
                             <button class="btn-detalles btn-mostrar-destino" type="button">Ver en el mapa</button>
-                            <button class="btn-detalles btn-visitar-destino" type="button">Visitar</button>
+                            <button class="btn-detalles btn-visitar-destino" type="button">Explorar región</button>
                         </div>
                     </div>
                 </article>`;
@@ -1104,16 +1389,14 @@
                 capaMunicipioSeleccionada = null;
             }
             regionSeleccionadaMapa = nombreRegion;
-            actualizarTarjetaRegion(nombreRegion);
             municipioSeleccionado = "";
             tituloRegion.textContent = "Destinos populares: " + nombreRegion;
             lugaresRegionActual = lugaresPorRegion[nombreRegion] || [];
             opcionesRegionExpandidas = false;
             actualizarLugaresRegion();
+            actualizarCardRegion(nombreRegion);
             seccionRegiones.hidden = false;
             seccionLugaresEstado.hidden = true;
-            btnVerRegiones.hidden = false;
-
             Object.entries(capasPorRegion).forEach(([nombre, capas]) => {
                 capas.forEach((capa) => {
                     capa.setStyle({
@@ -1150,39 +1433,6 @@
                 `🗺️ ${nombreRegion}: haz clic en el municipio para explorar sus lugares.`;
         }
 
-        function actualizarTarjetaRegion(nombreRegion) {
-            const tarjeta = document.getElementById("tarjetaRegionMapa");
-            if (!tarjeta) return;
-            const datosRegion = datosTarjetaRegion[nombreRegion];
-            if (!datosRegion) return;
-
-            document.getElementById("tarjetaRegionImagen").src = datosRegion.imagen;
-            document.getElementById("tarjetaRegionImagen").alt = nombreRegion;
-            document.getElementById("tarjetaRegionTitulo").textContent = nombreRegion;
-            document.getElementById("tarjetaRegionDescripcion").textContent = datosRegion.descripcion;
-            document.getElementById("tarjetaRegionAtracciones").textContent = datosRegion.atractivos;
-            document.getElementById("tarjetaRegionHoteles").textContent = datosRegion.hoteles;
-            document.getElementById("tarjetaRegionComida").textContent = datosRegion.comida;
-            document.getElementById("tarjetaRegionMotes").textContent = datosRegion.motes;
-            tarjeta.hidden = false;
-        }
-
-        if (valorEstado === "oaxaca") {
-            actualizarTarjetaRegion("Valles Centrales");
-            document.getElementById("tarjetaRegionCerrar").addEventListener("click", function () {
-                document.getElementById("tarjetaRegionMapa").hidden = true;
-            });
-            document.getElementById("tarjetaRegionVer").addEventListener("click", function () {
-                const parametrosRegion = new URLSearchParams({
-                    estado: valorEstado,
-                    region: document.getElementById("tarjetaRegionTitulo").textContent
-                });
-                window.location.href = `../regiones/region.html?${parametrosRegion.toString()}`;
-            });
-        } else {
-            document.getElementById("tarjetaRegionMapa").hidden = true;
-        }
-
         function actualizarLugaresRegion() {
             const lugaresVisibles = opcionesRegionExpandidas
                 ? lugaresRegionActual
@@ -1202,59 +1452,16 @@
             actualizarLugaresRegion();
         });
 
-        function mostrarTodasLasRegiones() {
-            if (capaMunicipioSeleccionada) {
-                capaMunicipioSeleccionada.closeTooltip();
-                capaMunicipioSeleccionada = null;
-            }
-            regionSeleccionadaMapa = "";
-            municipioSeleccionado = "";
-            centroMunicipioSeleccionado = null;
-            document.getElementById("tarjetaRegionMapa").hidden = true;
-            seccionRegiones.hidden = true;
-            seccionLugaresEstado.hidden = false;
-            btnVerRegiones.hidden = true;
-            Object.entries(capasPorRegion).forEach(([nombre, capas]) => {
-                capas.forEach((capa) => {
-                    capa.setStyle({
-                        color: coloresRegiones[nombre],
-                        opacity: 1,
-                        weight: 0.35,
-                        fillOpacity: 0.84
-                    });
-                    capa.unbindTooltip();
-                    capa.bindTooltip(encontrarRegion(capa.feature), {
-                        direction: "center",
-                        sticky: true,
-                        className: "tooltip-estado tooltip-region"
-                    });
-                });
-            });
-            if (limitesEstadoMapa) {
-                mapa.setMaxBounds(null);
-                mapa.fitBounds(limitesEstadoMapa, { padding: [12, 12] });
-                mapa.setMinZoom(zoomEstadoMapa);
-                mapa.setMaxBounds(limitesEstadoMapa);
-            }
-            document.querySelector(".ayuda-ubicacion").textContent =
-                "🗺️ Selecciona una región del mapa para ver sus municipios.";
-        }
-
-        btnVerRegiones.addEventListener("click", mostrarTodasLasRegiones);
-
         rejillaLugaresRegion.addEventListener("click", function (evento) {
             const tarjeta = evento.target.closest(".tarjeta-destino-region");
             if (!tarjeta) return;
             if (evento.target.closest(".btn-visitar-destino")) {
-                const parametros = new URLSearchParams({
-                    estado: valorEstado,
-                    lugar: tarjeta.dataset.nombre,
-                    lat: tarjeta.dataset.lat,
-                    lon: tarjeta.dataset.lon,
-                    region: tarjeta.dataset.region || ""
-                });
-                window.location.href =
-                    `../viaje/armar-viaje.html?${parametros.toString()}`;
+                navegarARegion(
+                    tarjeta.dataset.region,
+                    tarjeta.dataset.nombre,
+                    tarjeta.dataset.lat,
+                    tarjeta.dataset.lon
+                );
                 return;
             }
             if (evento.target.closest(".btn-mostrar-destino")) {
@@ -1352,9 +1559,6 @@
 
                 function abrirMunicipio(nombre, capa, nombreRegion) {
                     if (valorEstado === "oaxaca") {
-                        if (regionSeleccionadaMapa !== nombreRegion) {
-                            seleccionarRegion(nombreRegion);
-                        }
                         capa.setStyle({
                             color: "#f4faf8",
                             weight: 1.5,
@@ -1370,6 +1574,7 @@
                     }
 
                     municipioSeleccionado = nombre;
+                    actualizarDatosMapa(nombre, nombreRegion);
                     if (capaMunicipioSeleccionada && capaMunicipioSeleccionada !== capa) {
                         capaMunicipioSeleccionada.closeTooltip();
                     }
@@ -1378,6 +1583,17 @@
                     const centro = capa.getBounds().getCenter();
                     centroMunicipioSeleccionado = { lat: centro.lat, lng: centro.lng };
                     cerrarPopupMapa();
+                    mapa.flyToBounds(capa.getBounds().pad(0.28), {
+                        padding: [24, 24],
+                        maxZoom: 12
+                    });
+                    mostrarTarjetaLugar({
+                        nombre: nombre,
+                        tipo: "Municipio",
+                        extra: nombreRegion ? `Región ${nombreRegion}` : datos.nombre,
+                        lat: centro.lat,
+                        lon: centro.lng
+                    });
                     if (valorEstado === "oaxaca") {
                         const destinosMunicipio = (lugaresPorRegion[nombreRegion] || [])
                             .filter((lugar) => puntoDentroDelMunicipio(lugar, capa.feature.geometry))
@@ -1391,14 +1607,13 @@
                             actualizarLugaresRegion();
                             seccionRegiones.hidden = false;
                             seccionLugaresEstado.hidden = true;
-                            btnVerRegiones.hidden = false;
                             document.querySelector(".ayuda-ubicacion").textContent =
                                 `📍 Destinos populares de ${nombre}.`;
-                            seccionRegiones.scrollIntoView({ behavior: "smooth", block: "start" });
                             return;
                         }
                     }
-                    abrirPanelZona(nombre, capa.getBounds(), nombre);
+                    document.querySelector(".ayuda-ubicacion").textContent =
+                        `📍 ${nombre}: municipio seleccionado en el mapa.`;
                 }
 
                 const capaMunicipios = L.geoJSON(geo, {
@@ -1435,6 +1650,13 @@
                             ? encontrarRegion(caracteristica)
                             : "";
 
+                        municipiosMapa.push({
+                            nombre: nombreMunicipio,
+                            capa: capa,
+                            lat: capa.getBounds().getCenter().lat,
+                            lon: capa.getBounds().getCenter().lng
+                        });
+
                         if (valorEstado === "oaxaca") {
                             (capasPorRegion[nombreRegion] ||= []).push(capa);
                             capa.bindTooltip(nombreRegion, {
@@ -1462,12 +1684,8 @@
                                 });
                             });
                             capa.on("click", function () {
-                                if (regionSeleccionadaMapa === nombreRegion) {
-                                    const nombreMunicipio = obtenerNombreMunicipio(caracteristica.properties);
-                                    abrirMunicipio(nombreMunicipio, capa, nombreRegion);
-                                    return;
-                                }
-                                seleccionarRegion(nombreRegion);
+                                const nombreMunicipio = obtenerNombreMunicipio(caracteristica.properties);
+                                abrirMunicipio(nombreMunicipio, capa, nombreRegion);
                             });
                             return;
                         }
@@ -1495,6 +1713,32 @@
                     }
                 }).addTo(mapa);
                 capaMunicipiosGlobal = capaMunicipios;
+                seleccionarMunicipioPorNombre = function (nombre) {
+                    const municipio = municipiosMapa.find((item) =>
+                        normalizarTexto(item.nombre) === normalizarTexto(nombre)
+                    );
+                    if (!municipio) return false;
+
+                    const nombreRegion = valorEstado === "oaxaca"
+                        ? encontrarRegion(municipio.capa.feature)
+                        : "";
+                    municipioSeleccionado = municipio.nombre;
+                    actualizarDatosMapa(municipio.nombre, nombreRegion);
+                    mapa.flyToBounds(municipio.capa.getBounds().pad(0.28), {
+                        padding: [24, 24],
+                        maxZoom: 12
+                    });
+                    mostrarTarjetaLugar({
+                        nombre: municipio.nombre,
+                        tipo: "Municipio",
+                        extra: nombreRegion ? `Región ${nombreRegion}` : datos.nombre,
+                        lat: municipio.lat,
+                        lon: municipio.lon
+                    });
+                    document.querySelector(".ayuda-ubicacion").textContent =
+                        `📍 ${municipio.nombre}: municipio encontrado en ${datos.nombre}.`;
+                    return true;
+                };
                 if (valorEstado === "morelos") {
                     marcador.addTo(mapa);
                 } else {
@@ -1506,6 +1750,7 @@
                 // bloquea para no alejarse de él.
                 const limitesEstado = capaMunicipios.getBounds().pad(0.01);
                 limitesEstadoMapa = limitesEstado;
+                mapa.invalidateSize(false);
                 mapa.fitBounds(limitesEstado, { padding: [12, 12] });
                 mapa.setMaxBounds(limitesEstado);
                 mapa.setMinZoom(mapa.getZoom());
@@ -1537,88 +1782,6 @@
                     `No se pudieron cargar los límites municipales de ${datos.nombre}. Abre Miravia desde XAMPP e inténtalo de nuevo.`;
             });
 
-
-        /* ==========================================
-           MENÚ SUPERIOR DEL ESTADO
-           Destinos = mapa del estado · Hospedaje y
-           Comida = catálogos en páginas separadas
-           · Guardados = plan · Mis viajes = viajes
-        ========================================== */
-
-        function abrirPanelSimple(titulo, subtitulo, html) {
-            // Muestra el resultado ABAJO DEL MAPA
-            // (sin ventana flotante).
-            tituloZona.textContent = titulo;
-            subtituloZona.textContent = subtitulo;
-            contenidoZona.innerHTML = html;
-            seccionZona.hidden = false;
-            seccionZona.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-
-        function abrirMisViajesEstado() {
-            let viajes = [];
-            try {
-                viajes = JSON.parse(localStorage.getItem("miravia_viajes")) || [];
-            } catch (error) {
-                viajes = [];
-            }
-            const html = viajes.length
-                ? `<p class="panel-nota">Viajes que has armado con el asistente</p>` +
-                  viajes.map(function (viaje, indice) {
-                      return `<div class="panel-item">
-                          <span class="tipo-etiqueta">${viaje.fecha || ""}</span>
-                          <h4>${viaje.nombre}${viaje.municipio ? " · " + viaje.municipio : ""}</h4>
-                          <p class="panel-descripcion">🏨 ${viaje.hotel || "Sin hospedaje"}<br>🍴 ${viaje.restaurante || "Sin comida"}<br>✨ ${(viaje.lugares || []).length} lugar(es) por visitar</p>
-                          <p class="panel-descripcion"><strong>💰 ${viaje.total || ""}</strong></p>
-                          <button class="enlace-mapa" type="button" data-indice-viaje="${indice}">✕ Eliminar este viaje</button>
-                      </div>`;
-                  }).join("")
-                : `<p class="panel-cargando">Aún no armas viajes.<br>Toca un municipio del mapa para ver sus lugares y comenzar un viaje desde allí.</p>`;
-            abrirPanelSimple(
-                "🧳 Mis viajes",
-                viajes.length + " viaje" + (viajes.length === 1 ? "" : "s") + " armado" + (viajes.length === 1 ? "" : "s"),
-                html
-            );
-            panelContenido.querySelectorAll("[data-indice-viaje]").forEach(function (boton) {
-                boton.addEventListener("click", function () {
-                    const indice = parseInt(boton.getAttribute("data-indice-viaje"), 10);
-                    let lista = [];
-                    try {
-                        lista = JSON.parse(localStorage.getItem("miravia_viajes")) || [];
-                    } catch (error) {
-                        lista = [];
-                    }
-                    lista.splice(indice, 1);
-                    localStorage.setItem("miravia_viajes", JSON.stringify(lista));
-                    abrirMisViajesEstado();
-                });
-            });
-        }
-
-        document.getElementById("navDestinos").addEventListener("click", function (evento) {
-            evento.preventDefault();
-            evento.stopPropagation();
-            cerrarPanelMunicipio();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-
-        document.getElementById("navHospedaje").addEventListener("click", function (evento) {
-            evento.preventDefault();
-            evento.stopPropagation();
-            window.location.href = "../pagina/hoteles.html";
-        });
-
-        document.getElementById("navComida").addEventListener("click", function (evento) {
-            evento.preventDefault();
-            evento.stopPropagation();
-            window.location.href = "../pagina/comida.html";
-        });
-
-        document.getElementById("navMisViajes").addEventListener("click", function (evento) {
-            evento.preventDefault();
-            evento.stopPropagation();
-            abrirMisViajesEstado();
-        });
 
     </script>
 

@@ -31,11 +31,45 @@
             </div>
         </section>
         <p class="guardados-estado" id="guardadosEstado" role="status" aria-live="polite"></p>
-        <ul class="guardados-lista" id="guardadosLista"></ul>
-        <div class="guardados-vacio" id="guardadosVacio" hidden>
-            <h2>Aún no tienes lugares guardados</h2>
-            <p>Explora un destino y pulsa “Agregar a mi plan” en sus detalles para verlo aquí.</p>
-            <a class="guardados-explorar" href="../../inicio.html?destinos=1">Explorar destinos</a>
+        <div class="guardados-layout">
+            <div class="guardados-contenido">
+                <ul class="guardados-lista" id="guardadosLista"></ul>
+                <div class="guardados-vacio" id="guardadosVacio" hidden>
+                    <h2>Aún no tienes lugares guardados</h2>
+                    <p>Explora un destino y pulsa “Agregar a mi plan” en sus detalles para verlo aquí.</p>
+                    <a class="guardados-explorar" href="../../inicio.html?destinos=1">Explorar destinos</a>
+                </div>
+            </div>
+
+            <aside class="plan-lateral" aria-label="Mi plan actual">
+                <div class="plan-decoracion plan-decoracion-izq">🌿</div>
+                <div class="plan-decoracion plan-decoracion-der">📍</div>
+                <h2>Mi Plan Actual</h2>
+                <div class="plan-timeline" aria-label="Progreso del plan">
+                    <span class="plan-punto plan-punto-verde"></span>
+                    <span class="plan-linea"></span>
+                    <span class="plan-punto plan-punto-verde"></span>
+                    <span class="plan-linea"></span>
+                    <span class="plan-punto plan-punto-rojo"></span>
+                </div>
+                <div class="plan-dias" role="tablist" aria-label="Días del plan">
+                    <button type="button" class="plan-dia activo" role="tab" aria-selected="true" data-dia="1">✓ Día 1</button>
+                    <button type="button" class="plan-dia" role="tab" aria-selected="false" data-dia="2">Día 2</button>
+                </div>
+                <div class="plan-mapa" aria-label="Minimapa del plan">
+                    <svg viewBox="0 0 230 155" role="img" aria-label="Ruta de los lugares seleccionados">
+                        <path class="plan-ruta-aguamarina" d="M18 116 C54 116, 54 48, 91 48 S128 118, 164 118 S188 82, 212 82"></path>
+                        <path class="plan-ruta" d="M18 116 C54 116, 54 48, 91 48 S128 118, 164 118 S188 82, 212 82"></path>
+                        <g class="plan-pines">
+                            <circle cx="18" cy="116" r="7"></circle>
+                            <circle cx="91" cy="48" r="7"></circle>
+                            <circle cx="164" cy="118" r="7"></circle>
+                            <circle cx="212" cy="82" r="7"></circle>
+                        </g>
+                    </svg>
+                </div>
+                <p class="plan-subtexto" id="planSubtexto">Tienes <strong>0 lugares</strong> listos para agendar</p>
+            </aside>
         </div>
     </main>
 
@@ -47,6 +81,24 @@
             const lista = document.getElementById("guardadosLista");
             const vacio = document.getElementById("guardadosVacio");
             const estado = document.getElementById("guardadosEstado");
+            const planSubtexto = document.getElementById("planSubtexto");
+
+            const imagenesDestinos = {
+                "Monte Albán": "../../img/lugares/monte-alban.png",
+                "Hierve el Agua": "../../img/lugares/hierve-el-agua.png",
+                "Puerto Escondido": "../../img/lugares/puerto-escondido.png"
+            };
+
+            function imagenLugar(lugar) {
+                if (lugar && lugar.imagen) return lugar.imagen;
+                return imagenesDestinos[lugar && lugar.titulo] || "../../img/lugares/atractivo.png";
+            }
+
+            function actualizarPanel(plan) {
+                const cantidad = plan.length;
+                planSubtexto.innerHTML =
+                    `Tienes <strong>${cantidad} lugar${cantidad === 1 ? "" : "es"}</strong> listo${cantidad === 1 ? "" : "s"} para agendar`;
+            }
 
             // Valida el formato de almacenamiento antes de dibujar la lista.
             function leerPlan() {
@@ -74,12 +126,19 @@
                 estado.textContent = plan.length
                     ? `${plan.length} lugar${plan.length === 1 ? "" : "es"} guardado${plan.length === 1 ? "" : "s"}`
                     : "";
+                actualizarPanel(plan);
                 vacio.hidden = plan.length > 0;
                 lista.hidden = plan.length === 0;
 
                 plan.forEach((lugar, indice) => {
                     const tarjeta = document.createElement("li");
                     tarjeta.className = "guardado-item";
+
+                    const foto = document.createElement("img");
+                    foto.className = "guardado-foto";
+                    foto.src = imagenLugar(lugar);
+                    foto.alt = lugar && lugar.titulo ? `Fotografía de ${lugar.titulo}` : "Lugar turístico";
+                    foto.loading = "lazy";
 
                     const contenido = document.createElement("div");
                     contenido.className = "guardado-contenido";
@@ -91,32 +150,55 @@
                         ? "Hospedaje"
                         : lugar && lugar.categoria === "restaurante"
                             ? "Comida"
-                            : lugar && lugar.tipo;
-                    const detalles = [categoria, lugar && lugar.precio].filter(Boolean);
-                    if (detalles.length) {
-                        const meta = document.createElement("p");
-                        meta.textContent = detalles.join(" · ");
-                        contenido.appendChild(meta);
+                            : "Atracción";
+                    const ubicacion = lugar && lugar.estado
+                        ? lugar.estado.charAt(0).toUpperCase() + lugar.estado.slice(1)
+                        : "Oaxaca";
+                    const meta = document.createElement("p");
+                    meta.className = "guardado-meta";
+                    meta.textContent = `${categoria} · ${ubicacion}`;
+                    contenido.appendChild(meta);
+
+                    if (lugar && lugar.calificacion) {
+                        const calificacion = document.createElement("span");
+                        calificacion.className = "guardado-calificacion";
+                        calificacion.textContent = `⭐ ${lugar.calificacion}`;
+                        contenido.appendChild(calificacion);
                     }
+
+                    const descripcion = document.createElement("p");
+                    descripcion.className = "guardado-descripcion";
+                    descripcion.textContent =
+                        lugar && lugar.descripcion
+                            ? lugar.descripcion
+                            : `${titulo.textContent} es uno de los lugares destacados de tu viaje.`;
+                    contenido.appendChild(descripcion);
 
                     const quitar = document.createElement("button");
                     quitar.type = "button";
                     quitar.className = "guardado-quitar";
                     quitar.dataset.indice = String(indice);
-                    quitar.textContent = "Quitar";
+                    quitar.innerHTML = '<span aria-hidden="true">🗑</span> Quitar';
                     quitar.setAttribute("aria-label", `Quitar ${titulo.textContent} de Guardados`);
 
                     const agregar = document.createElement("button");
                     agregar.type = "button";
                     agregar.className = "guardado-agregar";
                     agregar.dataset.indice = String(indice);
-                    agregar.textContent = "Agregar a mi plan";
-                    agregar.setAttribute("aria-label", `Armar un viaje con ${titulo.textContent}`);
+                    agregar.innerHTML = '+ Agregar a mi plan <span aria-hidden="true">⊕</span>';
+                    agregar.setAttribute("aria-label", `Agregar ${titulo.textContent} al plan`);
+
+                    const visitar = document.createElement("button");
+                    visitar.type = "button";
+                    visitar.className = "guardado-visitar";
+                    visitar.dataset.indice = String(indice);
+                    visitar.innerHTML = '<span aria-hidden="true">📍</span> Visitar';
+                    visitar.setAttribute("aria-label", `Ver ${titulo.textContent} en el mapa`);
 
                     const acciones = document.createElement("div");
                     acciones.className = "guardado-acciones";
-                    acciones.append(agregar, quitar);
-                    tarjeta.append(contenido, acciones);
+                    acciones.append(agregar, quitar, visitar);
+                    tarjeta.append(foto, contenido, acciones);
                     lista.appendChild(tarjeta);
                 });
             }
@@ -128,26 +210,35 @@
                     try {
                         const lugar = leerPlan()[Number(agregar.dataset.indice)];
                         if (!lugar) throw new Error("No encontramos el lugar seleccionado.");
+                        agregar.textContent = "✓ Agregado";
+                        agregar.classList.add("guardado-agregado");
+                        actualizarPanel(leerPlan());
+                        estado.textContent = `${lugar.titulo} quedó listo en tu plan actual.`;
+                    } catch (error) {
+                        console.error("No se pudo agregar el lugar al plan.", error);
+                        estado.textContent = "No se pudo actualizar el plan. Inténtalo de nuevo.";
+                    }
+                    return;
+                }
+
+                const visitar = evento.target.closest(".guardado-visitar");
+                if (visitar) {
+                    try {
+                        const lugar = leerPlan()[Number(visitar.dataset.indice)];
+                        if (!lugar) throw new Error("No encontramos el lugar seleccionado.");
                         const estadoLugar = lugar.estado || localStorage.getItem("miravia_estado") || "oaxaca";
                         const parametros = new URLSearchParams({ estado: estadoLugar });
-                        if (!lugar.categoria || lugar.categoria === "destino") {
-                            parametros.set("lugar", lugar.titulo || "");
-                            if (lugar.region) parametros.set("region", lugar.region);
-                            if (typeof lugar.lat === "number" && Number.isFinite(lugar.lat) &&
-                                typeof lugar.lon === "number" && Number.isFinite(lugar.lon)) {
-                                parametros.set("lat", String(lugar.lat));
-                                parametros.set("lon", String(lugar.lon));
-                            }
-                        } else if (lugar.categoria === "hotel") {
-                            parametros.set("hotel", lugar.titulo || "");
-                        } else if (lugar.categoria === "restaurante") {
-                            parametros.set("restaurante", lugar.titulo || "");
-                        }
+                        if (lugar.region) parametros.set("region", lugar.region);
                         if (lugar.municipio) parametros.set("municipio", lugar.municipio);
-                        window.location.href = `../viaje/armar-viaje.html?${parametros.toString()}`;
+                        if (typeof lugar.lat === "number" && typeof lugar.lon === "number") {
+                            parametros.set("lat", String(lugar.lat));
+                            parametros.set("lon", String(lugar.lon));
+                        }
+                        parametros.set("lugar", lugar.titulo || "");
+                        window.location.href = `../estados/estado.html?${parametros.toString()}`;
                     } catch (error) {
-                        console.error("No se pudo abrir el plan de viaje.", error);
-                        estado.textContent = "No se pudo abrir el plan. Inténtalo de nuevo.";
+                        console.error("No se pudo abrir el lugar.", error);
+                        estado.textContent = "No se pudo abrir el lugar en el mapa.";
                     }
                     return;
                 }
@@ -163,6 +254,19 @@
                     console.error("No se pudo actualizar la lista de lugares guardados.", error);
                     estado.textContent = "No se pudo quitar el lugar. Inténtalo de nuevo.";
                 }
+            });
+
+            document.querySelectorAll(".plan-dia").forEach((boton) => {
+                boton.addEventListener("click", () => {
+                    document.querySelectorAll(".plan-dia").forEach((dia) => {
+                        dia.classList.remove("activo");
+                        dia.setAttribute("aria-selected", "false");
+                        dia.textContent = dia.dataset.dia === "1" ? "Día 1" : "Día 2";
+                    });
+                    boton.classList.add("activo");
+                    boton.setAttribute("aria-selected", "true");
+                    boton.textContent = `✓ Día ${boton.dataset.dia}`;
+                });
             });
 
             renderizarPlan();

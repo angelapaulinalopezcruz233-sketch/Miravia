@@ -19,49 +19,54 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-          href="../../estilo/armar-viaje.css?v=miravia-ruta-2">
+            href="../../estilo/armar-viaje.css?v=miravia-dashboard-1">
 
 </head>
 
 <body>
 
-    <header class="planner-topbar">
-        <a class="planner-logo" href="../../index.html"><span>🌴</span> MIRAVIA</a>
-        <nav class="planner-migas" aria-label="Ruta de navegación">
-            <a href="../../inicio.html">México</a><span>›</span>
-            <a id="migaDestino" href="../estados/estado.html?estado=oaxaca">Oaxaca</a><span>›</span>
-            <strong>Mi viaje</strong>
-        </nav>
-        <div class="planner-top-actions">
-            <button type="button" class="planner-edit" id="btnEditarViaje">Editar viaje</button>
-            <a href="../pagina/guardados.html" class="planner-icon-link" aria-label="Abrir destinos guardados">♡</a>
-        </div>
-    </header>
-
     <main id="armarViaje">
-
-        <aside class="planner-sidebar">
-            <nav class="pasos-indicador" aria-label="Secciones del plan de viaje">
-                <button class="paso-ind" type="button" data-paso="5"><span class="paso-num">▦</span><span class="paso-nombre">Resumen</span></button>
-                <button class="paso-ind" type="button" data-paso="1"><span class="paso-num">⌖</span><span class="paso-nombre">Itinerario</span></button>
-                <button class="paso-ind" type="button" data-paso="2"><span class="paso-num">▰</span><span class="paso-nombre">Hospedaje</span></button>
-                <button class="paso-ind" type="button" data-paso="3"><span class="paso-num">♨</span><span class="paso-nombre">Comida</span></button>
-                <button class="paso-ind" type="button" data-paso="4"><span class="paso-num">↗</span><span class="paso-nombre">Ruta</span></button>
-                <a class="paso-ind" href="../pagina/guardados.html"><span class="paso-num">♡</span><span class="paso-nombre">Guardados</span></a>
-            </nav>
-        </aside>
-
-        <div class="planner-content">
 
         <header class="cabecera">
 
-            <span class="etiqueta">PLANIFICACIÓN DEL VIAJE</span>
-            <h1>Mi viaje a Oaxaca</h1>
+            <div class="cabecera-superior">
+                <a class="marca" href="../../inicio.html" aria-label="MIRAVIA, inicio">MIRAVIA</a>
+                <div class="cabecera-acciones">
+                    <button class="btn-volver" type="button"
+                        onclick="history.length > 1 ? history.back() : (location.href = '../estados/estado.html?estado=' + encodeURIComponent(new URLSearchParams(location.search).get('estado') || ''))">
+                        ← Volver
+                    </button>
+                    <span class="etiqueta">🧭 ARMA TU VIAJE</span>
+                </div>
+            </div>
+
+            <h1>Planea tu visita paso a paso</h1>
             <p class="destino-elegido" id="destinoElegido">
                 Preparando tu viaje...
             </p>
 
         </header>
+
+        <nav class="pasos-indicador" aria-label="Secciones del plan de viaje">
+            <button class="paso-ind" type="button" data-paso="5">
+                <span class="paso-num">▦</span><span class="paso-nombre">Resumen</span>
+            </button>
+            <button class="paso-ind" type="button" data-paso="1">
+                <span class="paso-num">⌖</span><span class="paso-nombre">Itinerario</span>
+            </button>
+            <button class="paso-ind" type="button" data-paso="2">
+                <span class="paso-num">▰</span><span class="paso-nombre">Hospedaje</span>
+            </button>
+            <button class="paso-ind" type="button" data-paso="3">
+                <span class="paso-num">♨</span><span class="paso-nombre">Comida</span>
+            </button>
+            <button class="paso-ind" type="button" data-paso="4">
+                <span class="paso-num">↗</span><span class="paso-nombre">Ruta</span>
+            </button>
+            <a class="paso-ind" href="../pagina/guardados.html">
+                <span class="paso-num">♡</span><span class="paso-nombre">Guardados</span>
+            </a>
+        </nav>
 
         <section class="contenedor-paso">
 
@@ -108,155 +113,119 @@
 
             <div class="paso" id="paso4" hidden>
 
-                <h2>¿Cómo quieres llegar a <span id="rutaTituloDestino">Oaxaca</span>?</h2>
-                <p class="paso-descripcion">Calcula y compara opciones según tu origen y medio de transporte.</p>
+                <h2>Paso 4 · ¿Cómo llegarás?</h2>
+                <p class="paso-descripcion">Detectamos tu ubicación al abrir esta sección y sugerimos transporte según la distancia y las ciudades cercanas.</p>
 
-                <div class="ruta-puntos">
-                    <div class="ruta-punto">
-                        <span class="ruta-punto-icono" aria-hidden="true">◎</span>
-                        <div><small>Origen</small><strong id="rutaOrigen" role="status" aria-live="polite">Selecciona tu punto de salida</strong></div>
-                        <button class="btn btn-suave" id="btnUsarUbicacion" type="button">Usar mi ubicación</button>
-                    </div>
-                    <span class="ruta-puntos-flecha" aria-hidden="true">⇄</span>
-                    <div class="ruta-punto ruta-punto-destino">
-                        <span class="ruta-punto-icono" aria-hidden="true">⌖</span>
-                        <div><small>Destino</small><strong id="rutaDestino">Oaxaca</strong></div>
-                    </div>
-                </div>
-
-                <div class="ruta-tablero">
-                    <section class="ruta-panel" aria-label="Opciones de transporte y origen">
-                        <h3>Medio de transporte</h3>
-                        <div class="ruta-modos" role="group" aria-label="Selecciona un medio de transporte">
-                            <button type="button" class="ruta-modo elegido" data-modo-ruta="carro" aria-pressed="true"><span aria-hidden="true">🚘</span><strong>Auto propio</strong></button>
-                            <button type="button" class="ruta-modo" data-modo-ruta="urbano" aria-pressed="false"><span aria-hidden="true">🚐</span><strong>Combi</strong></button>
-                            <button type="button" class="ruta-modo" data-modo-ruta="camion" aria-pressed="false"><span aria-hidden="true">🚌</span><strong>Autobús</strong></button>
-                            <button type="button" class="ruta-modo" data-modo-ruta="taxi" aria-pressed="false"><span aria-hidden="true">🚕</span><strong>Taxi</strong></button>
-                            <button type="button" class="ruta-modo" data-modo-ruta="avion" aria-pressed="false"><span aria-hidden="true">✈️</span><strong>Avión</strong></button>
+                <section class="ruta-panel" aria-label="Origen y transporte">
+                    <div class="ruta-intro">
+                        <span class="ruta-insignia" aria-hidden="true">✦</span>
+                        <div>
+                            <h3>Tu aventura, tramo por tramo</h3>
+                            <p>Para trayectos largos, considera autobús o avión y transporte local para el último tramo.</p>
                         </div>
-                        <select id="modoTransporte" class="ruta-select-oculto" aria-label="Medio de transporte">
-                            <option value="carro">Auto propio</option>
-                            <option value="urbano">Combi / transporte local</option>
-                            <option value="camion">Autobús foráneo</option>
-                            <option value="taxi">Taxi local</option>
-                            <option value="avion">Avión + traslado local</option>
-                        </select>
+                    </div>
 
-                        <div class="ruta-selectores">
-                            <label for="aeropuertoLlegada">¿Desde dónde sales?</label>
-                            <select id="aeropuertoLlegada">
-                                <option value="">Elige ciudad o aeropuerto</option>
-                                <optgroup label="Oaxaca y alrededores">
-                                    <option value="oax">Oaxaca · Xoxocotlán (OAX)</option>
-                                    <option value="pxm">Puerto Escondido (PXM)</option>
-                                    <option value="hux">Huatulco (HUX)</option>
-                                </optgroup>
-                                <optgroup label="Centro y Bajío">
-                                    <option value="cdmx">Ciudad de México, CDMX</option>
-                                    <option value="aicm">Ciudad de México · AICM (MEX)</option>
-                                    <option value="nlu">Santa Lucía · AIFA (NLU)</option>
-                                    <option value="pbc">Puebla · Hermanos Serdán (PBC)</option>
-                                    <option value="gdl">Guadalajara (GDL)</option>
-                                    <option value="bjx">León · Bajío (BJX)</option>
-                                    <option value="qro">Querétaro (QRO)</option>
-                                </optgroup>
-                                <optgroup label="Norte, costa y sureste">
-                                    <option value="mty">Monterrey (MTY)</option>
-                                    <option value="tij">Tijuana (TIJ)</option>
-                                    <option value="pvr">Puerto Vallarta (PVR)</option>
-                                    <option value="cun">Cancún (CUN)</option>
-                                    <option value="mid">Mérida (MID)</option>
-                                    <option value="ver">Veracruz (VER)</option>
-                                    <option value="tgz">Tuxtla Gutiérrez (TGZ)</option>
-                                    <option value="aca">Acapulco (ACA)</option>
-                                    <option value="sjd">Los Cabos (SJD)</option>
-                                </optgroup>
-                            </select>
-                            <label for="inicioRecorrido">¿Dónde empiezas a visitar?</label>
-                            <select id="inicioRecorrido">
-                                <option value="llegada">Desde donde llegué</option>
-                            </select>
-                        </div>
+                    <button class="btn btn-suave" id="btnUsarUbicacion" type="button">◎ Actualizar mi ubicación</button>
+                    <p class="ruta-origen" id="rutaOrigen" role="status" aria-live="polite">Al abrir esta sección, detectaremos tu ubicación con permiso del navegador y la guardaremos temporalmente en este dispositivo.</p>
 
-                        <p id="recomendacionTransporte" class="ruta-recomendacion" aria-live="polite"></p>
-                        <section class="gasolina-panel" id="panelGasolina" aria-labelledby="tituloGasolina" hidden>
-                            <h3 id="tituloGasolina">Estimado de gasolina</h3>
-                            <p>El cálculo es aproximado y depende del rendimiento del vehículo.</p>
-                            <label for="rendimientoVehiculo">Rendimiento (km por litro)</label>
-                            <input id="rendimientoVehiculo" type="number" min="4" max="40" step="0.5" value="12" inputmode="decimal">
-                            <p id="costoGasolina" class="gasolina-resultado" aria-live="polite"></p>
-                            <p class="ruta-nota">Estimado con gasolina a $24.50 por litro; no incluye casetas.</p>
-                        </section>
+                    <label for="aeropuertoLlegada">¿Desde dónde empieza el viaje?</label>
+                    <select id="aeropuertoLlegada">
+                        <option value="">Elige ciudad o aeropuerto</option>
+                        <optgroup label="Oaxaca y alrededores">
+                            <option value="oax">Oaxaca · Xoxocotlán (OAX)</option>
+                            <option value="pxm">Puerto Escondido (PXM)</option>
+                            <option value="hux">Huatulco (HUX)</option>
+                        </optgroup>
+                        <optgroup label="Centro y Bajío">
+                            <option value="aicm">Ciudad de México · AICM (MEX)</option>
+                            <option value="nlu">Santa Lucía · AIFA (NLU)</option>
+                            <option value="pbc">Puebla · Hermanos Serdán (PBC)</option>
+                            <option value="gdl">Guadalajara (GDL)</option>
+                            <option value="bjx">León · Bajío (BJX)</option>
+                            <option value="qro">Querétaro (QRO)</option>
+                        </optgroup>
+                        <optgroup label="Norte, costa y sureste">
+                            <option value="mty">Monterrey (MTY)</option>
+                            <option value="tij">Tijuana (TIJ)</option>
+                            <option value="pvr">Puerto Vallarta (PVR)</option>
+                            <option value="cun">Cancún (CUN)</option>
+                            <option value="mid">Mérida (MID)</option>
+                            <option value="ver">Veracruz (VER)</option>
+                            <option value="tgz">Tuxtla Gutiérrez (TGZ)</option>
+                            <option value="aca">Acapulco (ACA)</option>
+                            <option value="sjd">Los Cabos (SJD)</option>
+                        </optgroup>
+                    </select>
+
+                    <label for="inicioRecorrido">¿Dónde quieres empezar a visitar?</label>
+                    <select id="inicioRecorrido">
+                        <option value="llegada">Desde donde llegué</option>
+                    </select>
+
+                    <label for="modoTransporte">¿Cómo quieres viajar?</label>
+                    <select id="modoTransporte">
+                        <option value="urbano">Combi / microbús local (estimado)</option>
+                        <option value="app">App de movilidad (Uber u otra, si hay cobertura)</option>
+                        <option value="camion">Autobús / líneas foráneas</option>
+                        <option value="taxi">Taxi local</option>
+                        <option value="avion">Avión + traslado local</option>
+                        <option value="carro">Viajaré en auto propio</option>
+                    </select>
+                    <div class="alcances-ruta" id="alcancesTransporte" aria-label="Opciones de transporte estimadas para la zona" aria-live="polite"></div>
+                    <p id="recomendacionTransporte" class="ruta-nota" aria-live="polite"></p>
+                    <div id="opcionesRuta" class="opciones-ruta" aria-live="polite"></div>
+
+                    <section class="gasolina-panel" id="panelGasolina" aria-labelledby="tituloGasolina" hidden>
+                        <h3 id="tituloGasolina">Estimado de gasolina</h3>
+                        <p>Calculamos un trayecto aproximado sin guardar una ruta en tu plan.</p>
+                        <label for="rendimientoVehiculo">Rendimiento de tu carro (km por litro)</label>
+                        <input id="rendimientoVehiculo" type="number" min="4" max="40" step="0.5" value="12" inputmode="decimal">
+                        <p id="costoGasolina" class="gasolina-resultado" aria-live="polite"></p>
+                        <p class="ruta-nota">Estimado con gasolina a $24.50 por litro. El precio real y el consumo pueden variar.</p>
                     </section>
 
-                    <section class="ruta-mapa-panel" aria-label="Mapa del recorrido">
-                        <header class="ruta-mapa-cabecera">
-                            <div><h3>Tu ruta en el mapa</h3><p>Trayecto y paradas seleccionadas</p></div>
-                            <span class="ruta-mapa-norte" aria-hidden="true">N<br>↑</span>
-                        </header>
-                        <div class="mini-mapa" id="miniMapa"></div>
-                        <div class="ruta-leyenda" aria-label="Leyenda del mapa">
-                            <span><i class="leyenda-origen"></i>Origen</span>
-                            <span><i class="leyenda-ruta"></i>Ruta calculada</span>
-                            <span><i class="leyenda-destino"></i>Destino</span>
-                        </div>
-                        <p class="animacion-ruta" id="animacionRuta" role="status" aria-live="polite"></p>
-                    </section>
-
-                    <aside class="rutas-disponibles" aria-label="Resumen y alternativas de ruta">
-                        <h3>Rutas disponibles</h3>
-                        <p class="rutas-ayuda">Elige una opción para actualizar el medio de transporte.</p>
-                        <div class="ruta-alternativas">
-                            <button type="button" class="ruta-alternativa" data-modo-ruta="carro">
-                                <span class="ruta-alternativa-icono">🚘</span><span><strong>Auto propio</strong><small>Ruta vial y estimado de gasolina</small></span><span aria-hidden="true">›</span>
-                            </button>
-                            <button type="button" class="ruta-alternativa" data-modo-ruta="camion">
-                                <span class="ruta-alternativa-icono">🚌</span><span><strong>Autobús + traslados</strong><small>Conexiones locales orientativas</small></span><span aria-hidden="true">›</span>
-                            </button>
-                            <button type="button" class="ruta-alternativa" data-modo-ruta="taxi">
-                                <span class="ruta-alternativa-icono">🚕</span><span><strong>Taxi local</strong><small>Traslados entre tus paradas</small></span><span aria-hidden="true">›</span>
-                            </button>
-                        </div>
-                        <section class="ruta-tarjeta-resultado" aria-label="Detalle de la ruta seleccionada">
-                            <span class="ruta-resultado-etiqueta">Tu selección</span>
-                            <strong id="rutaModoElegido">Auto propio</strong>
-                            <div class="ruta-metricas">
-                                <div><strong id="rutaTiempo">—</strong><small>Duración aprox.</small></div>
-                                <div><strong id="rutaDistancia">—</strong><small>Distancia aprox.</small></div>
-                            </div>
-                            <button class="btn btn-grad" id="btnCalcularRuta" type="button">Calcular ruta aproximada</button>
-                            <p class="ruta-resultado" id="rutaResultado" role="status" aria-live="polite">Elige tu origen y calcula la ruta para ver el detalle.</p>
-                            <div id="opcionesRuta" class="opciones-ruta" aria-live="polite"></div>
-                        </section>
-                    </aside>
-                </div>
-
-                <p class="ruta-nota ruta-aviso-general">Los trayectos y tiempos son aproximados; no se consultan tráfico, horarios, tarifas de transporte público ni condiciones de seguridad en tiempo real.</p>
+                    <button class="btn btn-grad" id="btnCalcularRuta" type="button">Calcular ruta aproximada</button>
+                    <p class="ruta-resultado" id="rutaResultado" role="status" aria-live="polite"></p>
+                    <div class="mini-mapa" id="miniMapa" hidden></div>
+                    <p class="animacion-ruta" id="animacionRuta" role="status" aria-live="polite"></p>
+                    <p class="ruta-nota">Las opciones se estiman por distancia y zona; no confirman cobertura de Uber, líneas, horarios ni tarifas. La ubicación se conserva hasta 30 minutos en este dispositivo y no se comparte con proveedores.</p>
+                </section>
 
             </div>
 
             <div class="paso" id="paso5" hidden>
 
-                <h2>Mi viaje a <span id="resumenEstado">...</span></h2>
+                <div class="resumen-encabezado">
+                    <div>
+                        <span class="resumen-etiqueta">TU PLAN DE VIAJE</span>
+                        <h2>Mi viaje a <span id="resumenEstado">...</span></h2>
+                        <p class="paso-descripcion">Una vista general de tu itinerario y las opciones de viaje.</p>
+                    </div>
+                    <button class="btn-editar-seccion" type="button" data-paso="1">Editar itinerario</button>
+                </div>
 
-                <p class="paso-descripcion">Una vista general de tu itinerario y las opciones de viaje.</p>
-
-                <div class="resumen-estadisticas" id="resumenEstadisticas"></div>
+                <div class="resumen-estadisticas" aria-label="Resumen del viaje">
+                    <article><span aria-hidden="true">⌖</span><div><strong id="resumenTotalLugares">0</strong><small>destinos</small></div></article>
+                    <article><span aria-hidden="true">▰</span><div><strong id="resumenHotel">Pendiente</strong><small>hospedaje</small></div></article>
+                    <article><span aria-hidden="true">♨</span><div><strong id="resumenRestaurante">Pendiente</strong><small>comida</small></div></article>
+                    <article><span aria-hidden="true">↗</span><div><strong id="resumenTransporte">Por elegir</strong><small>transporte</small></div></article>
+                </div>
 
                 <section class="resumen-layout">
                     <div class="resumen-itinerario">
                         <div class="resumen-seccion-titulo">
-                            <div><h3>Itinerario</h3><p>Organiza tus destinos por día</p></div>
-                            <button class="btn-editar-seccion" id="btnEditarItinerario" type="button">Editar</button>
+                            <div><h3>Tu itinerario</h3><p>Destinos, hospedaje y actividades seleccionados</p></div>
+                            <button class="btn-editar-seccion" type="button" data-paso="1">Editar</button>
                         </div>
                         <div class="itinerario" id="itinerario"></div>
                     </div>
+
                     <aside class="resumen-mapa-panel">
                         <div class="resumen-seccion-titulo">
                             <div><h3>Tu viaje en el mapa</h3><p id="resumenMapaTexto">Tus destinos seleccionados</p></div>
                         </div>
-                        <div class="mapa-resumen-viaje" id="mapaResumenViaje" aria-label="Mapa de destinos del itinerario"></div>
-                        <button class="btn-ver-mapa-viaje" id="btnAgregarActividad" type="button">+ Añadir actividades</button>
+                        <div class="mapa-resumen-viaje" id="mapaResumenViaje" role="img" aria-label="Mapa de destinos del viaje"></div>
+                        <button class="btn-ver-mapa-viaje" type="button" data-paso="1">+ Añadir actividades</button>
                     </aside>
                 </section>
 
@@ -328,13 +297,12 @@
 
         </footer>
 
-        </div>
     </main>
 
     <script src="../../lib/leaflet.js"></script>
     <script src="../js/datos-estados.js?v=miravia-mun-20"></script>
     <script src="../../js/chatbot.js"></script>
-    <script src="armar-viaje.js?v=miravia-ruta-2"></script>
+    <script src="armar-viaje.js?v=miravia-dashboard-4"></script>
 
 </body>
 
