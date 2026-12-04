@@ -8,12 +8,12 @@
  * 
  * Método: GET
  * 
- * Parámetros esperados (Query String):
+ * Durante las pruebas, lista los establecimientos del propietario ID 3.
+ * Parámetro opcional (Query String):
  * - accion (string): 'listar' (por defecto)
- * - propietario_id (int): ID del usuario con rol de propietario.
  * 
  * Ejemplo de uso:
- * /api/establecimientos.php?accion=listar&propietario_id=3
+ * /api/establecimientos.php?accion=listar
  * =====================================================================
  */
 
@@ -29,18 +29,8 @@ header('Content-Type: application/json; charset=utf-8');
 // 1. RECOLECCIÓN DE PARÁMETROS
 // ==========================================
 
-// Obtenemos la acción a realizar (por defecto 'listar')
 $accion = trim((string) ($_GET['accion'] ?? 'listar'));
-
-// Obtenemos el ID del propietario (convertido a entero)
-$propietarioId = isset($_GET['propietario_id']) ? (int) $_GET['propietario_id'] : 0;
-
-// Validamos que el propietario_id sea válido
-if ($propietarioId <= 0) {
-    http_response_code(400); // Bad Request
-    echo json_encode(['error' => 'Falta el parámetro propietario_id o es inválido.'], JSON_UNESCAPED_UNICODE);
-    exit;
-}
+$propietarioId = 3;
 
 try {
     // ==========================================
@@ -58,19 +48,19 @@ try {
          * - Selecciona los datos del establecimiento.
          * - Hace LEFT JOIN con 'estados' y 'municipios' para obtener los nombres en lugar de los IDs.
          * - Usa una subconsulta para contar cuántas reservaciones tiene cada establecimiento.
-         * - Filtra por el propietario_id recibido.
+         * - Filtra por el propietario de prueba ID 3.
          */
         $sql = 'SELECT 
                     e.id, 
                     e.nombre, 
                     e.tipo, 
-                    e.comision_porcentaje, 
-                    e.calificacion_promedio,
-                    e.imagen_principal,
+                    e.comision_porcentaje AS comision,
+                    e.calificacion_promedio AS calificacion,
+                    e.imagen_principal AS imagen,
                     e.activo,
                     es.nombre AS estado,
                     m.nombre AS municipio,
-                    (SELECT COUNT(*) FROM reservaciones r WHERE r.establecimiento_id = e.id) AS total_reservaciones
+                    (SELECT COUNT(*) FROM reservaciones r WHERE r.establecimiento_id = e.id) AS reservaciones
                 FROM establecimientos e
                 LEFT JOIN estados es ON es.id = e.estado_id
                 LEFT JOIN municipios m ON m.id = e.municipio_id
@@ -80,6 +70,28 @@ try {
         $stmt = $pdo->prepare($sql);
         $stmt->execute(['propietario_id' => $propietarioId]);
         $establecimientos = $stmt->fetchAll();
+
+        if ($establecimientos !== []) {
+            $ids = array_column($establecimientos, 'id');
+            $marcadores = implode(',', array_fill(0, count($ids), '?'));
+            $stmtImagenes = $pdo->prepare(
+                "SELECT establecimiento_id, ruta
+                 FROM establecimiento_imagenes
+                 WHERE establecimiento_id IN ($marcadores)
+                 ORDER BY orden, id"
+            );
+            $stmtImagenes->execute($ids);
+
+            $imagenesPorEstablecimiento = [];
+            foreach ($stmtImagenes->fetchAll() as $imagen) {
+                $imagenesPorEstablecimiento[$imagen['establecimiento_id']][] = $imagen['ruta'];
+            }
+            foreach ($establecimientos as &$establecimiento) {
+                $establecimiento['imagenes'] = $imagenesPorEstablecimiento[$establecimiento['id']] ?? [];
+                $establecimiento['activo'] = (bool) $establecimiento['activo'];
+            }
+            unset($establecimiento);
+        }
 
         // Devolvemos la respuesta exitosa en formato JSON
         echo json_encode([
@@ -98,7 +110,7 @@ try {
     // ==========================================
     // 4. MANEJO DE ERRORES
     // ==========================================
-    // Si algo falla en la BD, devolvemos un error 500 con el detalle
     http_response_code(500);
-   echo json_encode(['error' => 'Error: ' . $error->getMessage()], JSON_UNESCAPED_UNICODE);
+    error_log('Error en establecimientos.php: ' . $error->getMessage());
+    echo json_encode(['ok' => false, 'error' => 'No se pudieron consultar los establecimientos.'], JSON_UNESCAPED_UNICODE);
 }

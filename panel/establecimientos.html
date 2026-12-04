@@ -63,10 +63,10 @@
         </div>
 
         <form id="form-establecimiento" onsubmit="guardarEstablecimiento(event)">
-            <!-- Nombres y IDs correctos -->
+            <input type="hidden" id="input-id" name="id">
             <div class="form-group">
                 <label>¿Cómo se llama tu negocio? *</label>
-                <input type="text" id="input-nombre" name="nombre" required placeholder="Ej. Hotel Vista Nuevo">
+                <input type="text" id="input-nombre" name="nombre" maxlength="150" required placeholder="Ej. Hotel Vista Nuevo">
             </div>
 
             <div class="form-group">
@@ -103,8 +103,11 @@
 
             <div class="form-group">
                 <label>Fotos del lugar (Opcional)</label>
-                <!-- El name="imagenes[]" con corchetes es VITAL para enviar varias fotos -->
-                <input type="file" id="input-imagenes" name="imagenes[]" multiple accept="image/*" style="border: 1px dashed var(--gris-borde); padding: 10px; border-radius: 8px;">
+                <input type="file" id="input-imagenes" name="imagenes[]" multiple accept="image/jpeg,image/png,image/webp" style="border: 1px dashed var(--gris-borde); padding: 10px; border-radius: 8px;">
+                <div id="imagenes-guardadas" class="imagenes-guardadas" hidden>
+                    <p>Fotos guardadas. Se conservarán; las nuevas se agregarán a la galería.</p>
+                    <div id="lista-imagenes-guardadas"></div>
+                </div>
             </div>
 
             <div class="form-group switch-group">
@@ -119,10 +122,28 @@
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn-secundario" onclick="cerrarModal()">Descartar cambios</button>
-                <button type="submit" class="btn-primario"><i class="fa-solid fa-check"></i> Guardar cambios</button>
+                <div class="modal-footer-secundario">
+                    <button type="button" id="btn-eliminar-establecimiento" class="btn-eliminar" onclick="mostrarConfirmacionEliminacion()" hidden>
+                        <i class="fa-solid fa-trash"></i> Eliminar establecimiento
+                    </button>
+                    <button type="button" class="btn-secundario" onclick="cerrarModal()">Descartar cambios</button>
+                </div>
+                <button type="submit" id="btn-guardar-establecimiento" class="btn-primario"><i class="fa-solid fa-check"></i> Guardar cambios</button>
             </div>
         </form>
+    </div>
+</div>
+
+<div class="confirmacion-overlay" id="modal-confirmar-eliminacion" hidden>
+    <div class="confirmacion-contenido" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmar-eliminacion">
+        <h2 id="titulo-confirmar-eliminacion">Eliminar establecimiento</h2>
+        <p id="texto-confirmar-eliminacion"></p>
+        <div class="confirmacion-acciones">
+            <button type="button" id="btn-cancelar-eliminacion" class="btn-secundario" onclick="cancelarEliminacion()">No, conservar</button>
+            <button type="button" id="btn-confirmar-eliminacion" class="btn-eliminar" onclick="confirmarEliminacion()">
+                Sí, eliminar definitivamente
+            </button>
+        </div>
     </div>
 </div>
 
