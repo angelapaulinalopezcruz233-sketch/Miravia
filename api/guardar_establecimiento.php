@@ -1,98 +1,69 @@
 <?php
-/**
- * =====================================================================
- * ENDPOINT: /api/guardar_establecimiento.php
- * =====================================================================
- * Recibe los datos del formulario (POST), guarda el establecimiento
- * con sus coordenadas (lat/lng) y sube múltiples imágenes.
- * =====================================================================
- */
-
 declare(strict_types=1);
+
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/subidas_imagenes.php';
 header('Content-Type: application/json; charset=utf-8');
 
-// Solo aceptamos POST
+function responderGuardarEstablecimiento(int $codigo, array $respuesta): never
+{
+    http_response_code($codigo);
+    echo json_encode($respuesta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode(['error' => 'Método no permitido.']);
-    exit;
+    responderGuardarEstablecimiento(405, ['ok' => false, 'error' => 'Método no permitido.']);
 }
 
-// Recibimos los datos
-$propietario_id = isset($_POST['propietario_id']) ? (int)$_POST['propietario_id'] : 3; // 3 por defecto para pruebas
-$nombre = trim($_POST['nombre'] ?? '');
-$tipo = trim($_POST['tipo'] ?? '');
-$ubicacion = trim($_POST['direccion'] ?? ''); // La dirección autocompletada del mapa
-$descripcion = trim($_POST['descripcion'] ?? '');
-$lat = isset($_POST['lat']) && $_POST['lat'] !== '' ? (float)$_POST['lat'] : null;
-$lng = isset($_POST['lng']) && $_POST['lng'] !== '' ? (float)$_POST['lng'] : null;
-$comision = 8.00; // Comisión por defecto
+$propietarioId = 3; // Propietario de prueba mientras se implementa el inicio de sesión.
+$nombre = trim((string) ($_POST['nombre'] ?? ''));
+$tipo = trim((string) ($_POST['tipo'] ?? ''));
+$ubicacion = trim((string) ($_POST['direccion'] ?? ''));
+$descripcion = trim((string) ($_POST['descripcion'] ?? ''));
+$lat = isset($_POST['lat']) && $_POST['lat'] !== '' ? filter_var($_POST['lat'], FILTER_VALIDATE_FLOAT) : null;
+$lng = isset($_POST['lng']) && $_POST['lng'] !== '' ? filter_var($_POST['lng'], FILTER_VALIDATE_FLOAT) : null;
+$activo = isset($_POST['visible']) && $_POST['visible'] === 'true' ? 1 : 0;
 
-// Validaciones básicas
-if ($propietario_id <= 0 || empty($nombre) || empty($tipo) || empty($ubicacion)) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Faltan datos obligatorios.']);
-    exit;
+if ($nombre === '' || $tipo === '' || $ubicacion === '') {
+    responderGuardarEstablecimiento(400, ['ok' => false, 'error' => 'Completa el nombre, tipo y dirección del establecimiento.']);
 }
 
-// Generar un slug único a partir del nombre
-$slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $nombre)));
-$slug = $slug . '-' . time(); // Le agregamos el tiempo para que nunca se repita
+if (!in_array($tipo, ['hotel', 'restaurante', 'atraccion'], true)) {
+    responderGuardarEstablecimiento(400, ['ok' => false, 'error' => 'El tipo de establecimiento no es válido.']);
+}
 
-$imagen_ruta = null;
-
-// Manejo de la subida de imágenes (ahora soporta múltiples)
-if (isset($_FILES['imagenes']) && !empty($_FILES['imagenes']['name'][0])) {
-    $uploadFileDir = __DIR__ . '/../uploads/';
-    if (!file_exists($uploadFileDir)) { 
-        mkdir($uploadFileDir, 0777, true); 
-    }
-
-    $total_archivos = count($_FILES['imagenes']['name']);
-    
-    for ($i = 0; $i < $total_archivos; $i++) {
-        if ($_FILES['imagenes']['error'][$i] === UPLOAD_ERR_OK) {
-            $fileTmpPath = $_FILES['imagenes']['tmp_name'][$i];
-            $fileName = $_FILES['imagenes']['name'][$i];
-            $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-            
-            $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-            if (in_array($fileExtension, $allowedExtensions)) {
-                // Nombre único: slug_tiempo_indice.ext
-                $newFileName = $slug . '_' . time() . '_' . $i . '.' . $fileExtension;
-                $dest_path = $uploadFileDir . $newFileName;
-
-                if (move_uploaded_file($fileTmpPath, $dest_path)) {
-                    // Si es la primera imagen, la guardamos como principal
-                    if ($i === 0) {
-                        $imagen_ruta = 'uploads/' . $newFileName;
-                    }
-                    // NOTA: Aquí podrías guardar las demás imágenes en otra tabla (ej. establecimiento_imagenes)
-                }
-            }
-        }
-    }
+if (($lat === false || $lng === false) || ($lat !== null && ($lat < -90 || $lat > 90)) || ($lng !== null && ($lng < -180 || $lng > 180))) {
+    responderGuardarEstablecimiento(400, ['ok' => false, 'error' => 'Las coordenadas no son válidas.']);
 }
 
 try {
+    $archivos = validarArchivosImagen(normalizarArchivosImagen($_FILES['imagenes'] ?? null), 5);
+} catch (InvalidArgumentException $error) {
+    responderGuardarEstablecimiento(400, ['ok' => false, 'error' => $error->getMessage()]);
+}
+
+$rutasSubidas = [];
+
+try {
+    $rutasSubidas = guardarArchivosImagen($archivos);
+
     $pdo = conectarBaseDatos();
+    $slugBase = strtolower(trim((string) preg_replace('/[^A-Za-z0-9-]+/', '-', $nombre), '-'));
+    $slug = substr($slugBase !== '' ? $slugBase : 'establecimiento', 0, 150) . '-' . bin2hex(random_bytes(4));
+    $imagenPrincipal = $rutasSubidas[0] ?? null;
 
-    // IDs por defecto para la prueba (en un sistema real buscarías el municipio en la BD)
-    $estado_id = 1; 
-    $municipio_id = 1;
-
-    // Actualizamos el INSERT para incluir lat y lng
-    $sql = "INSERT INTO establecimientos 
-            (propietario_id, estado_id, municipio_id, tipo, nombre, slug, descripcion, direccion, lat, lng, imagen_principal, comision_porcentaje, activo) 
-            VALUES 
-            (:propietario_id, :estado_id, :municipio_id, :tipo, :nombre, :slug, :descripcion, :direccion, :lat, :lng, :imagen, :comision, 1)";
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([
-        'propietario_id' => $propietario_id,
-        'estado_id' => $estado_id,
-        'municipio_id' => $municipio_id,
+    $pdo->beginTransaction();
+    $insertar = $pdo->prepare(
+        'INSERT INTO establecimientos
+            (propietario_id, estado_id, municipio_id, tipo, nombre, slug, descripcion, direccion,
+             lat, lng, imagen_principal, comision_porcentaje, activo)
+         VALUES
+            (:propietario_id, 1, 1, :tipo, :nombre, :slug, :descripcion, :direccion,
+             :lat, :lng, :imagen_principal, 8.00, :activo)'
+    );
+    $insertar->execute([
+        'propietario_id' => $propietarioId,
         'tipo' => $tipo,
         'nombre' => $nombre,
         'slug' => $slug,
@@ -100,17 +71,49 @@ try {
         'direccion' => $ubicacion,
         'lat' => $lat,
         'lng' => $lng,
-        'imagen' => $imagen_ruta,
-        'comision' => $comision
+        'imagen_principal' => $imagenPrincipal,
+        'activo' => $activo,
     ]);
 
-    echo json_encode([
+    $id = (int) $pdo->lastInsertId();
+    if ($rutasSubidas !== []) {
+        $insertarImagen = $pdo->prepare(
+            'INSERT INTO establecimiento_imagenes (establecimiento_id, ruta, orden)
+             VALUES (:establecimiento_id, :ruta, :orden)'
+        );
+        foreach ($rutasSubidas as $orden => $ruta) {
+            $insertarImagen->execute([
+                'establecimiento_id' => $id,
+                'ruta' => $ruta,
+                'orden' => $orden,
+            ]);
+        }
+    }
+
+    $pdo->commit();
+
+    responderGuardarEstablecimiento(200, [
         'ok' => true,
         'mensaje' => 'Establecimiento creado exitosamente.',
-        'id' => $pdo->lastInsertId()
+        'id' => $id,
+        'datos' => [
+            'nombre' => $nombre,
+            'tipo' => $tipo,
+            'municipio' => 'Ubicación',
+            'estado' => 'México',
+            'comision' => 8.00,
+            'calificacion' => 0,
+            'reservaciones' => 0,
+            'activo' => (bool) $activo,
+            'imagen' => $imagenPrincipal,
+            'imagenes' => $rutasSubidas,
+        ],
     ]);
-
 } catch (Throwable $error) {
-    http_response_code(500);
-    echo json_encode(['error' => 'Error al guardar: ' . $error->getMessage()]);
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    eliminarArchivosImagen($rutasSubidas);
+    error_log('Error en guardar_establecimiento.php: ' . $error->getMessage());
+    responderGuardarEstablecimiento(500, ['ok' => false, 'error' => 'No se pudo guardar el establecimiento. Revisa la conexión y configuración de la base de datos.']);
 }

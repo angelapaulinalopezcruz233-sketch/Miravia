@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miravia · Espacio del establecimiento</title>
+    <link rel="stylesheet" href="../estilo/panel.css">
+    <link rel="stylesheet" href="../estilo/panel-establecimiento.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo"><i class="fa-solid fa-map-location-dot"></i><span>Miravia</span></div>
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item"><i class="fa-solid fa-chart-line"></i><span>Dashboard</span></a>
+            <a href="establecimientos.html" class="menu-item active"><i class="fa-solid fa-hotel"></i><span>Mis establecimientos</span></a>
+            <a href="reservaciones.html" class="menu-item"><i class="fa-solid fa-calendar-check"></i><span>Reservaciones</span></a>
+            <a href="comisiones.html" class="menu-item"><i class="fa-solid fa-percent"></i><span>Comisiones</span></a>
+            <a href="estado-cuenta.html" class="menu-item"><i class="fa-solid fa-file-invoice-dollar"></i><span>Estado de cuenta</span></a>
+            <a href="reportes.html" class="menu-item"><i class="fa-solid fa-chart-pie"></i><span>Reportes</span></a>
+            <a href="perfil.html" class="menu-item"><i class="fa-solid fa-user"></i><span>Perfil</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="../inicio.html" class="menu-item logout"><i class="fa-solid fa-right-from-bracket"></i><span>Cerrar sesión</span></a>
+        </div>
+    </aside>
+
+    <main class="content workbench-page" id="workbench">
+        <header class="workbench-header">
+            <a class="workbench-back" href="establecimientos.html"><i class="fa-solid fa-arrow-left"></i> Mis establecimientos</a>
+            <div class="workbench-heading">
+                <span class="workbench-type-icon" id="type-icon"><i class="fa-solid fa-hotel"></i></span>
+                <div>
+                    <span class="workbench-type-label" id="type-label">Espacio de trabajo</span>
+                    <h1 id="workbench-name">Cargando establecimiento...</h1>
+                    <p id="workbench-subtitle"></p>
+                </div>
+            </div>
+            <span class="workbench-save-state" id="save-state" aria-live="polite"></span>
+        </header>
+
+        <div class="workbench-layout" id="workbench-content" hidden>
+            <div class="workbench-main">
+                <form id="form-workbench" class="workbench-form">
+                    <section class="workbench-card profile-card">
+                        <div class="profile-photo-wrap">
+                            <img id="profile-photo" alt="Foto principal del establecimiento" hidden>
+                            <div class="profile-photo-placeholder" id="profile-placeholder">
+                                <i class="fa-solid fa-image"></i>
+                                <span>Foto principal</span>
+                            </div>
+                        </div>
+                        <div class="profile-copy">
+                            <span class="section-eyebrow">Identidad del negocio</span>
+                            <h2>Foto de perfil</h2>
+                            <p>Esta imagen identifica tu establecimiento en las tarjetas y su página pública.</p>
+                            <label class="upload-button">
+                                <i class="fa-solid fa-camera"></i> Elegir foto de perfil
+                                <input id="profile-input" type="file" name="imagen_perfil" accept="image/jpeg,image/png,image/webp">
+                            </label>
+                        </div>
+                        <span class="profile-type-mark" id="profile-type-mark"></span>
+                    </section>
+
+                    <section class="workbench-card">
+                        <div class="section-heading">
+                            <div>
+                                <span class="section-eyebrow">Información pública</span>
+                                <h2 id="info-title">Información del establecimiento</h2>
+                                <p id="info-hint"></p>
+                            </div>
+                            <span class="status-pill" id="status-pill"></span>
+                        </div>
+
+                        <input type="hidden" name="id" id="establishment-id">
+                        <div class="workbench-fields">
+                            <label class="field wide-field">
+                                <span>Nombre del establecimiento</span>
+                                <input type="text" name="nombre" id="field-name" maxlength="150" required>
+                            </label>
+                            <label class="field wide-field">
+                                <span id="description-label">Descripción</span>
+                                <textarea name="descripcion" id="field-description" rows="4" maxlength="4000"></textarea>
+                            </label>
+                            <label class="field wide-field">
+                                <span>Dirección</span>
+                                <input type="text" name="direccion" id="field-address" maxlength="255" required>
+                            </label>
+                            <label class="field">
+                                <span>Teléfono</span>
+                                <input type="tel" name="telefono" id="field-phone" maxlength="20">
+                            </label>
+                            <label class="field">
+                                <span>Correo de contacto</span>
+                                <input type="email" name="correo" id="field-email" maxlength="150">
+                            </label>
+                            <label class="field wide-field">
+                                <span>Sitio web</span>
+                                <input type="url" name="sitio_web" id="field-website" maxlength="255" placeholder="https://">
+                            </label>
+                            <label class="field">
+                                <span id="price-label">Precio desde</span>
+                                <input type="number" name="precio_desde" id="field-price" min="0" step="0.01">
+                            </label>
+                            <label class="visibility-control">
+                                <input type="checkbox" id="field-active">
+                                <span>
+                                    <strong>Mostrar al público</strong>
+                                    <small>Al desactivarlo, el establecimiento queda oculto.</small>
+                                </span>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="workbench-card gallery-card">
+                        <div class="section-heading">
+                            <div>
+                                <span class="section-eyebrow">Galería</span>
+                                <h2>Fotos del establecimiento</h2>
+                                <p>Desliza las fotos para recorrer la galería. Puedes agregar hasta 5 por vez.</p>
+                            </div>
+                            <div class="carousel-controls">
+                                <button type="button" class="carousel-arrow" id="gallery-prev" aria-label="Fotos anteriores"><i class="fa-solid fa-chevron-left"></i></button>
+                                <button type="button" class="carousel-arrow" id="gallery-next" aria-label="Fotos siguientes"><i class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <div class="gallery-track" id="gallery-track" aria-label="Fotos del establecimiento"></div>
+                        <label class="upload-button gallery-upload">
+                            <i class="fa-solid fa-images"></i> Agregar fotos a la galería
+                            <input id="gallery-input" type="file" name="imagenes[]" accept="image/jpeg,image/png,image/webp" multiple>
+                        </label>
+                    </section>
+
+                    <div class="workbench-actions">
+                        <span id="form-message" role="status" aria-live="polite"></span>
+                        <button class="btn-primario" type="submit" id="save-button"><i class="fa-solid fa-check"></i> Guardar cambios</button>
+                    </div>
+                </form>
+
+                <section class="workbench-card reviews-card">
+                    <div class="section-heading">
+                        <div>
+                            <span class="section-eyebrow">Opiniones de clientes</span>
+                            <h2>Reseñas y calificaciones</h2>
+                            <p>Comentarios publicados sobre este establecimiento.</p>
+                        </div>
+                        <div class="rating-summary">
+                            <strong id="rating-number">0.0</strong>
+                            <span class="rating-stars" id="rating-stars" aria-label="0 de 5 estrellas"></span>
+                            <small id="rating-count">Sin reseñas</small>
+                        </div>
+                    </div>
+                    <div class="review-list" id="review-list">
+                        <p class="empty-state">Cargando reseñas...</p>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="workbench-aside">
+                <section class="workbench-card summary-card">
+                    <span class="section-eyebrow">Resumen</span>
+                    <h2>Tu establecimiento</h2>
+                    <div class="summary-row"><span>Tipo</span><strong id="summary-type">—</strong></div>
+                    <div class="summary-row"><span>Ubicación</span><strong id="summary-location">—</strong></div>
+                    <div class="summary-row"><span>Reservaciones</span><strong id="summary-bookings">0</strong></div>
+                    <div class="summary-row"><span>Comisión</span><strong id="summary-commission">8%</strong></div>
+                    <div class="summary-divider"></div>
+                    <p id="type-guidance" class="type-guidance"></p>
+                </section>
+            </aside>
+        </div>
+
+        <div class="workbench-loading" id="workbench-loading">
+            <i class="fa-solid fa-spinner fa-spin"></i> Cargando datos del establecimiento...
+        </div>
+    </main>
+</div>
+<script src="../js/panel-establecimiento.js"></script>
+</body>
+</html>

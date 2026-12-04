@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS establecimientos (
     telefono VARCHAR(20) NULL,
     correo VARCHAR(150) NULL,
     sitio_web VARCHAR(255) NULL,
+    imagen_principal VARCHAR(255) NULL,
     lat DECIMAL(9,6) NULL,
     lng DECIMAL(9,6) NULL,
     precio_desde DECIMAL(10,2) NULL,
@@ -85,6 +86,17 @@ CREATE TABLE IF NOT EXISTS establecimientos (
         REFERENCES municipios(id),
     UNIQUE KEY uq_establecimientos_slug (slug),
     INDEX idx_establecimientos_busqueda (tipo, activo, estado_id, municipio_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS establecimiento_imagenes (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    establecimiento_id INT UNSIGNED NOT NULL,
+    ruta VARCHAR(255) NOT NULL,
+    orden SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_establecimiento_imagenes_establecimiento
+        FOREIGN KEY (establecimiento_id) REFERENCES establecimientos(id) ON DELETE CASCADE,
+    INDEX idx_establecimiento_imagenes_orden (establecimiento_id, orden)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS reservaciones (
