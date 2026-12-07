@@ -246,13 +246,25 @@ document.addEventListener("DOMContentLoaded", () => {
             tarjeta.setAttribute("tabindex", "0");
             tarjeta.setAttribute("aria-pressed", String(plan.hotel === hotel));
             if (plan.hotel === hotel) tarjeta.classList.add("elegida");
+            const imagenHotel = hotel.imagen || "../../img/lugares/hotel.png";
             tarjeta.innerHTML =
-                `<div class="hospedaje-foto"><img src="../../img/lugares/hotel.png" alt="" loading="lazy"><span class="tipo-etiqueta">${hotel.tipo}</span></div>` +
+                `<div class="hospedaje-foto"><img src="${imagenHotel}" alt="Hotel de Oaxaca, imagen ilustrativa" loading="lazy"><span class="tipo-etiqueta">${hotel.tipo}</span>` +
+                `${hotel.fuenteImagen ? `<a class="credito-imagen-hospedaje" href="${hotel.fuenteImagen}" target="_blank" rel="noopener noreferrer">${hotel.creditoImagen || "Crédito de la imagen"}</a>` : ""}</div>` +
                 `<div class="hospedaje-cuerpo"><h3>${hotel.nombre}</h3>` +
                 `<p class="ubicacion">${hotel.ubicacion}</p>` +
                 `<p class="descripcion">${hotel.descripcion}</p>` +
                 `<div class="hospedaje-pie"><span class="calificacion">★ <strong>${hotel.calificacion}</strong><small> calificación</small></span>` +
                 `<span class="precio"><small>Desde / noche</small><strong>${hotel.precio}</strong></span></div></div>`;
+            const creditoImagen = tarjeta.querySelector(".credito-imagen-hospedaje");
+            if (creditoImagen) {
+                creditoImagen.addEventListener("click", (evento) => evento.stopPropagation());
+            }
+            tarjeta.querySelector(".hospedaje-foto img").addEventListener("error", (evento) => {
+                if (!evento.currentTarget.dataset.respaldo) {
+                    evento.currentTarget.dataset.respaldo = "1";
+                    evento.currentTarget.src = "../../img/lugares/hotel.png";
+                }
+            });
 
             const seleccionarHospedaje = () => {
                 tarjetasHoteles.querySelectorAll(".tarjeta").forEach((item) =>
@@ -320,15 +332,42 @@ document.addEventListener("DOMContentLoaded", () => {
             tarjeta.setAttribute("role", "button");
             tarjeta.setAttribute("aria-pressed", String(plan.lugares.includes(lugar)));
             if (plan.lugares.includes(lugar)) tarjeta.classList.add("elegida");
-            const imagenLugar = lugar.imagen || datos.imagenPortada || "../../img/lugares/atractivo.png";
+            const claveLugar = String(lugar.nombre || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLocaleLowerCase("es")
+                .trim();
+            const imagenesLugar = {
+                "monte alban": "../../img/lugares/monte-alban.png",
+                "hierve el agua": "../../img/lugares/hierve-el-agua.png",
+                "puerto escondido": "../../img/lugares/puerto-escondido.png",
+                "mitla": "../../img/lugares/mitla.jpg",
+                "zona arqueologica de mitla": "../../img/lugares/mitla.jpg",
+                "arbol del tule": "../../img/lugares/arbol-del-tule.jpg",
+                "mazunte": "../../img/lugares/puerto-escondido.png",
+                "bahias de huatulco": "../../img/lugares/puerto-escondido.png",
+                "ixtlan de juarez": "../../img/lugares/hierve-el-agua.png",
+                "capulalpam de mendez": "../../img/lugares/hierve-el-agua.png",
+                "guelatao de juarez": "../../img/lugares/atractivo.png",
+                "pueblos mancomunados": "../../img/lugares/hierve-el-agua.png",
+                "teotitlan del valle": "../../img/lugares/teotitlan-del-valle.jpg",
+                "oaxaca de juarez": "../../img/lugares/oaxaca-de-juarez.jpg"
+            };
+            const imagenLugar = lugar.imagen || imagenesLugar[claveLugar] || datos.imagenPortada || "../../img/lugares/atractivo.png";
             tarjeta.innerHTML =
-                `<div class="lugar-foto"><img src="${imagenLugar}" alt="" loading="lazy"></div>` +
+                `<div class="lugar-foto"><img src="${imagenLugar}" alt="${lugar.nombre}" loading="lazy"></div>` +
                 `<div class="lugar-cuerpo"><h3>${lugar.nombre}</h3>` +
                 `<p class="descripcion">${lugar.descripcion || ""}</p>` +
                 `<div class="lugar-meta">` +
                 `${lugar.region ? `<p class="ubicacion">Región ${lugar.region}</p>` : "<span></span>"}` +
                 `<span class="lugar-accion">${plan.lugares.includes(lugar) ? "✓ Seleccionado" : "+ Agregar a mi plan"}</span>` +
                 `</div></div>`;
+            tarjeta.querySelector(".lugar-foto img").addEventListener("error", (evento) => {
+                if (!evento.currentTarget.dataset.respaldo) {
+                    evento.currentTarget.dataset.respaldo = "1";
+                    evento.currentTarget.src = "../../img/lugares/atractivo.png";
+                }
+            });
             const alternarLugar = () => {
                 const indice = plan.lugares.indexOf(lugar);
                 if (indice >= 0) {

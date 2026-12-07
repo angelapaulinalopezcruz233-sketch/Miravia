@@ -62,7 +62,7 @@
         ...item,
         categoria: categorizar(item),
         tipo: "Destino",
-        imagen: item.imagen ? item.imagen.replace("../../img/", "../../img/") : "../../img/lugares/atractivo.png"
+        imagen: item.imagen || imagenDestino(item.nombre)
     }));
     const establecimientos = (tipo, registros, categoria, imagen) =>
         (registros || [])
@@ -71,11 +71,26 @@
                 ...item,
                 categoria,
                 tipo,
-                imagen,
+                imagen: item.imagen || imagen,
                 descripcion: item.descripcion || item.ubicacion || "",
                 lat: region.center[0],
                 lon: region.center[1]
             }));
+
+    function imagenDestino(nombre) {
+        const clave = claveRegion(nombre);
+        const imagenes = {
+            "monte alban": "../../img/lugares/monte-alban.png",
+            "hierve el agua": "../../img/lugares/hierve-el-agua.png",
+            "puerto escondido": "../../img/lugares/puerto-escondido.png",
+            "mitla": "../../img/lugares/mitla.jpg",
+            "arbol del tule": "../../img/lugares/arbol-del-tule.jpg",
+            "mazunte": "../../img/lugares/puerto-escondido.png",
+            "bahias de huatulco": "../../img/lugares/puerto-escondido.png",
+            "oaxaca de juarez": "../../img/lugares/oaxaca-de-juarez.jpg"
+        };
+        return imagenes[clave] || "../../img/lugares/atractivo.png";
+    }
     const lugares = [
         ...atracciones,
         ...establecimientos("Hospedaje", estadoDatos && estadoDatos.hoteles, "hospedaje", "../../img/lugares/hotel.png"),
@@ -156,7 +171,7 @@
             tarjeta.setAttribute("aria-label", `Ver ${lugar.nombre} en el mapa`);
             const guardado = favoritos.includes(lugar.nombre);
             tarjeta.innerHTML = `
-                <img src="${escapar(lugar.imagen)}" alt="" loading="lazy">
+                <img src="${escapar(lugar.imagen)}" alt="${escapar(lugar.nombre)}" loading="lazy">
                 <div class="info-lugar">
                     <span class="tipo-lugar">${escapar(lugar.tipo || lugar.categoria)}</span>
                     <h3>${escapar(lugar.nombre)}</h3>
@@ -178,6 +193,12 @@
                 evento.stopPropagation();
                 alternarFavorito(lugar.nombre);
                 renderizar();
+            });
+            tarjeta.querySelector("img").addEventListener("error", (evento) => {
+                if (!evento.currentTarget.dataset.respaldo) {
+                    evento.currentTarget.dataset.respaldo = "1";
+                    evento.currentTarget.src = "../../img/lugares/atractivo.png";
+                }
             });
             lista.appendChild(tarjeta);
         });

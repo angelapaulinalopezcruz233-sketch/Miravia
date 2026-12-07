@@ -302,6 +302,28 @@ body {
     backdrop-filter: blur(8px);
 }
 
+.credito-imagen-hospedaje {
+    position: absolute;
+    z-index: 1;
+    right: 10px;
+    bottom: 10px;
+    max-width: 62%;
+    overflow: hidden;
+    padding: 4px 7px;
+    border-radius: 6px;
+    background: rgba(8, 35, 40, 0.78);
+    color: #fff;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.credito-imagen-hospedaje:hover,
+.credito-imagen-hospedaje:focus-visible {
+    background: #082328;
+    text-decoration: underline;
+}
+
 .hospedaje-cuerpo {
     padding: 18px;
 }
@@ -1624,7 +1646,7 @@ body {
 
 #armarViaje {
     display: grid;
-    grid-template-columns: 205px minmax(0, 1fr);
+    grid-template-columns: 240px minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     align-items: start;
     gap: 14px 18px;
@@ -1712,13 +1734,13 @@ body {
     display: flex;
     width: 100%;
     align-items: center;
-    gap: 10px;
-    padding: 9px 10px;
+    gap: 12px;
+    padding: 12px 12px;
     border: 0;
     border-radius: 9px;
     background: transparent;
     color: #607875;
-    font: 700 12px "Nunito", "Segoe UI", sans-serif;
+    font: 700 13px "Nunito", "Segoe UI", sans-serif;
     text-align: left;
     text-decoration: none;
     cursor: pointer;
@@ -1733,14 +1755,14 @@ body {
 
 .paso-ind .paso-num {
     display: grid;
-    width: 26px;
-    height: 26px;
-    flex: 0 0 26px;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
     place-items: center;
     border-radius: 8px;
     background: #f0f5f3;
     color: #51716b;
-    font-size: 14px;
+    font-size: 15px;
 }
 
 .paso-ind.actual .paso-num {
@@ -1803,30 +1825,30 @@ body {
 
 .resumen-etiqueta {
     color: #148270;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 900;
     letter-spacing: .08em;
 }
 
 .resumen-encabezado h2 {
     margin: 3px 0;
-    font-size: 22px;
+    font-size: 26px;
 }
 
 .resumen-encabezado .paso-descripcion {
     margin: 0;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .btn-editar-seccion,
 .btn-ver-mapa-viaje {
     flex: 0 0 auto;
-    padding: 7px 11px;
+    padding: 9px 13px;
     border: 1px solid #d7e5df;
     border-radius: 18px;
     background: #fff;
     color: #276f64;
-    font: 800 10px "Nunito", "Segoe UI", sans-serif;
+    font: 800 12px "Nunito", "Segoe UI", sans-serif;
     cursor: pointer;
 }
 
@@ -1840,9 +1862,10 @@ body {
 .resumen-estadisticas article {
     display: flex;
     min-width: 0;
+    min-height: 88px;
     align-items: center;
-    gap: 8px;
-    padding: 10px;
+    gap: 14px;
+    padding: 18px;
     border: 1px solid #e4ece9;
     border-radius: 10px;
     background: #fbfdfc;
@@ -1850,9 +1873,9 @@ body {
 
 .resumen-estadisticas article > span {
     display: grid;
-    width: 29px;
-    height: 29px;
-    flex: 0 0 29px;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
     place-items: center;
     border-radius: 9px;
     background: #e7f5ef;
@@ -1868,19 +1891,19 @@ body {
 .resumen-estadisticas strong {
     overflow: hidden;
     color: #244b46;
-    font-size: 11px;
+    font-size: 16px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .resumen-estadisticas small {
     color: #7a8a87;
-    font-size: 9px;
+    font-size: 13px;
 }
 
 .resumen-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(220px, .8fr);
+    grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr);
     align-items: start;
     gap: 12px;
 }
@@ -1888,7 +1911,7 @@ body {
 .resumen-itinerario,
 .resumen-mapa-panel {
     min-width: 0;
-    padding: 12px;
+    padding: 18px;
     border: 1px solid #e4ece9;
     border-radius: 11px;
     background: #fff;
@@ -1905,27 +1928,28 @@ body {
 .resumen-seccion-titulo h3 {
     margin: 0;
     color: #183f3b;
-    font-size: 13px;
+    font-size: 18px;
 }
 
 .resumen-seccion-titulo p {
     margin: 2px 0 0;
     color: #7b8b88;
-    font-size: 9px;
+    font-size: 12px;
 }
 
 .itinerario {
     display: grid;
-    gap: 7px;
+    gap: 12px;
 }
 
 .itinerario .bloque {
     display: grid;
-    grid-template-columns: 30px minmax(0, 1fr) auto;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 8px;
+    gap: 14px;
     margin: 0;
-    padding: 9px;
+    min-height: 88px;
+    padding: 16px 18px;
     border: 1px solid #e7eeeb;
     border-radius: 9px;
     background: #fbfdfc;
@@ -1934,37 +1958,37 @@ body {
 
 .itinerario .bloque .icono {
     display: grid;
-    width: 28px;
-    height: 28px;
+    width: 46px;
+    height: 46px;
     place-items: center;
     border-radius: 8px;
     background: #e8f5f0;
-    font-size: 14px;
+    font-size: 22px;
 }
 
 .itinerario .bloque h3 {
     margin: 0;
     color: #284a46;
-    font-size: 10px;
+    font-size: 17px;
 }
 
 .itinerario .bloque p {
-    margin: 2px 0 0;
+    margin: 5px 0 0;
     color: #72817e;
-    font-size: 9px;
+    font-size: 14px;
     line-height: 1.35;
 }
 
 .itinerario .bloque .costo {
     margin: 0;
     color: #087f5b;
-    font-size: 9px;
+    font-size: 14px;
     text-align: right;
 }
 
 .mapa-resumen-viaje {
     width: 100%;
-    height: 220px;
+    height: 290px;
     overflow: hidden;
     border-radius: 9px;
     background: #e7f0ed;
@@ -1989,7 +2013,7 @@ body {
 
 @media (max-width: 900px) {
     #armarViaje {
-        grid-template-columns: 165px minmax(0, 1fr);
+        grid-template-columns: 190px minmax(0, 1fr);
         gap: 12px;
         padding: 14px;
     }
