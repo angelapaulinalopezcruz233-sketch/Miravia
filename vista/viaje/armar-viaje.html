@@ -19,7 +19,7 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-            href="../../estilo/armar-viaje.css?v=miravia-dashboard-1">
+            href="../../estilo/armar-viaje.css?v=miravia-rutas-2">
 
 </head>
 
@@ -120,75 +120,85 @@
                     <div class="ruta-intro">
                         <span class="ruta-insignia" aria-hidden="true">✦</span>
                         <div>
-                            <h3>Tu aventura, tramo por tramo</h3>
-                            <p>Para trayectos largos, considera autobús o avión y transporte local para el último tramo.</p>
+                            <h3>Analizamos tu ubicación y encontramos las mejores opciones</h3>
+                            <p>Compara transporte disponible, tiempo y comodidad antes de elegir.</p>
                         </div>
                     </div>
+                    <div class="ruta-layout">
+                        <div class="ruta-mapa-col">
+                            <div class="ruta-puntos">
+                                <div class="ruta-punto">
+                                    <span class="ruta-punto-icono origen" aria-hidden="true">⌖</span>
+                                    <div><small>Tu ubicación</small><strong id="rutaOrigen" role="status" aria-live="polite">Ubicación no detectada</strong></div>
+                                    <button type="button" id="btnUsarUbicacion" aria-label="Detectar ubicación actual">Cambiar</button>
+                                </div>
+                                <div class="ruta-punto">
+                                    <span class="ruta-punto-icono destino" aria-hidden="true">●</span>
+                                    <div><small>Tu destino</small><strong id="rutaDestinoResumen">Destino seleccionado</strong></div>
+                                </div>
+                            </div>
 
-                    <button class="btn btn-suave" id="btnUsarUbicacion" type="button">◎ Actualizar mi ubicación</button>
-                    <p class="ruta-origen" id="rutaOrigen" role="status" aria-live="polite">Al abrir esta sección, detectaremos tu ubicación con permiso del navegador y la guardaremos temporalmente en este dispositivo.</p>
+                            <div class="ruta-controles">
+                                <label for="aeropuertoLlegada">¿Desde dónde empieza el viaje?
+                                    <select id="aeropuertoLlegada">
+                                        <option value="">Elige ciudad o aeropuerto</option>
+                                        <optgroup label="Oaxaca y alrededores">
+                                            <option value="oax">Oaxaca · Xoxocotlán (OAX)</option>
+                                            <option value="pxm">Puerto Escondido (PXM)</option>
+                                            <option value="hux">Huatulco (HUX)</option>
+                                        </optgroup>
+                                        <optgroup label="Centro y Bajío">
+                                            <option value="aicm">Ciudad de México · AICM (MEX)</option>
+                                            <option value="nlu">Santa Lucía · AIFA (NLU)</option>
+                                            <option value="pbc">Puebla · Hermanos Serdán (PBC)</option>
+                                            <option value="gdl">Guadalajara (GDL)</option>
+                                            <option value="bjx">León · Bajío (BJX)</option>
+                                            <option value="qro">Querétaro (QRO)</option>
+                                        </optgroup>
+                                        <optgroup label="Norte, costa y sureste">
+                                            <option value="mty">Monterrey (MTY)</option><option value="tij">Tijuana (TIJ)</option>
+                                            <option value="pvr">Puerto Vallarta (PVR)</option><option value="cun">Cancún (CUN)</option>
+                                            <option value="mid">Mérida (MID)</option><option value="ver">Veracruz (VER)</option>
+                                            <option value="tgz">Tuxtla Gutiérrez (TGZ)</option><option value="aca">Acapulco (ACA)</option>
+                                            <option value="sjd">Los Cabos (SJD)</option>
+                                        </optgroup>
+                                    </select>
+                                </label>
+                                <label for="inicioRecorrido">¿Dónde quieres empezar a visitar?
+                                    <select id="inicioRecorrido"><option value="llegada">Desde donde llegué</option></select>
+                                </label>
+                                <label for="modoTransporte" class="campo-transporte">Medio de transporte
+                                    <select id="modoTransporte">
+                                        <option value="urbano">Combi / microbús local</option>
+                                        <option value="app">Uber / app de movilidad</option>
+                                        <option value="camion">Autobús / líneas foráneas</option>
+                                        <option value="taxi">Taxi local</option>
+                                        <option value="avion">Avión + traslado local</option>
+                                        <option value="carro">Auto propio</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="mini-mapa" id="miniMapa" hidden></div>
+                            <p class="animacion-ruta" id="animacionRuta" role="status" aria-live="polite"></p>
+                        </div>
 
-                    <label for="aeropuertoLlegada">¿Desde dónde empieza el viaje?</label>
-                    <select id="aeropuertoLlegada">
-                        <option value="">Elige ciudad o aeropuerto</option>
-                        <optgroup label="Oaxaca y alrededores">
-                            <option value="oax">Oaxaca · Xoxocotlán (OAX)</option>
-                            <option value="pxm">Puerto Escondido (PXM)</option>
-                            <option value="hux">Huatulco (HUX)</option>
-                        </optgroup>
-                        <optgroup label="Centro y Bajío">
-                            <option value="aicm">Ciudad de México · AICM (MEX)</option>
-                            <option value="nlu">Santa Lucía · AIFA (NLU)</option>
-                            <option value="pbc">Puebla · Hermanos Serdán (PBC)</option>
-                            <option value="gdl">Guadalajara (GDL)</option>
-                            <option value="bjx">León · Bajío (BJX)</option>
-                            <option value="qro">Querétaro (QRO)</option>
-                        </optgroup>
-                        <optgroup label="Norte, costa y sureste">
-                            <option value="mty">Monterrey (MTY)</option>
-                            <option value="tij">Tijuana (TIJ)</option>
-                            <option value="pvr">Puerto Vallarta (PVR)</option>
-                            <option value="cun">Cancún (CUN)</option>
-                            <option value="mid">Mérida (MID)</option>
-                            <option value="ver">Veracruz (VER)</option>
-                            <option value="tgz">Tuxtla Gutiérrez (TGZ)</option>
-                            <option value="aca">Acapulco (ACA)</option>
-                            <option value="sjd">Los Cabos (SJD)</option>
-                        </optgroup>
-                    </select>
-
-                    <label for="inicioRecorrido">¿Dónde quieres empezar a visitar?</label>
-                    <select id="inicioRecorrido">
-                        <option value="llegada">Desde donde llegué</option>
-                    </select>
-
-                    <label for="modoTransporte">¿Cómo quieres viajar?</label>
-                    <select id="modoTransporte">
-                        <option value="urbano">Combi / microbús local (estimado)</option>
-                        <option value="app">App de movilidad (Uber u otra, si hay cobertura)</option>
-                        <option value="camion">Autobús / líneas foráneas</option>
-                        <option value="taxi">Taxi local</option>
-                        <option value="avion">Avión + traslado local</option>
-                        <option value="carro">Viajaré en auto propio</option>
-                    </select>
-                    <div class="alcances-ruta" id="alcancesTransporte" aria-label="Opciones de transporte estimadas para la zona" aria-live="polite"></div>
-                    <p id="recomendacionTransporte" class="ruta-nota" aria-live="polite"></p>
-                    <div id="opcionesRuta" class="opciones-ruta" aria-live="polite"></div>
-
-                    <section class="gasolina-panel" id="panelGasolina" aria-labelledby="tituloGasolina" hidden>
-                        <h3 id="tituloGasolina">Estimado de gasolina</h3>
-                        <p>Calculamos un trayecto aproximado sin guardar una ruta en tu plan.</p>
-                        <label for="rendimientoVehiculo">Rendimiento de tu carro (km por litro)</label>
-                        <input id="rendimientoVehiculo" type="number" min="4" max="40" step="0.5" value="12" inputmode="decimal">
-                        <p id="costoGasolina" class="gasolina-resultado" aria-live="polite"></p>
-                        <p class="ruta-nota">Estimado con gasolina a $24.50 por litro. El precio real y el consumo pueden variar.</p>
-                    </section>
-
-                    <button class="btn btn-grad" id="btnCalcularRuta" type="button">Calcular ruta aproximada</button>
-                    <p class="ruta-resultado" id="rutaResultado" role="status" aria-live="polite"></p>
-                    <div class="mini-mapa" id="miniMapa" hidden></div>
-                    <p class="animacion-ruta" id="animacionRuta" role="status" aria-live="polite"></p>
-                    <p class="ruta-nota">Las opciones se estiman por distancia y zona; no confirman cobertura de Uber, líneas, horarios ni tarifas. La ubicación se conserva hasta 30 minutos en este dispositivo y no se comparte con proveedores.</p>
+                        <aside class="ruta-opciones-col" aria-label="Opciones recomendadas">
+                            <h3>Medios disponibles</h3>
+                            <div class="alcances-ruta" id="alcancesTransporte" aria-label="Opciones de transporte estimadas" aria-live="polite"></div>
+                            <h3>Rutas recomendadas</h3>
+                            <p id="recomendacionTransporte" class="ruta-nota" aria-live="polite"></p>
+                            <div id="opcionesRuta" class="opciones-ruta" aria-live="polite"></div>
+                            <section class="gasolina-panel" id="panelGasolina" aria-labelledby="tituloGasolina" hidden>
+                                <h3 id="tituloGasolina">Estimado de gasolina</h3>
+                                <label for="rendimientoVehiculo">Rendimiento (km por litro)</label>
+                                <input id="rendimientoVehiculo" type="number" min="4" max="40" step="0.5" value="12" inputmode="decimal">
+                                <p id="costoGasolina" class="gasolina-resultado" aria-live="polite"></p>
+                            </section>
+                            <button class="btn btn-grad" id="btnCalcularRuta" type="button">Calcular ruta aproximada</button>
+                            <p class="ruta-resultado" id="rutaResultado" role="status" aria-live="polite"></p>
+                            <p class="ruta-nota">Las opciones son estimadas: verifica cobertura, horarios y tarifas antes de viajar.</p>
+                        </aside>
+                    </div>
                 </section>
 
             </div>
@@ -302,7 +312,7 @@
     <script src="../../lib/leaflet.js"></script>
     <script src="../js/datos-estados.js?v=miravia-mun-20"></script>
     <script src="../../js/chatbot.js"></script>
-    <script src="armar-viaje.js?v=miravia-dashboard-4"></script>
+    <script src="armar-viaje.js?v=miravia-rutas-5"></script>
 
 </body>
 

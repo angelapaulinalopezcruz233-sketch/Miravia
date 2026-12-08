@@ -1057,7 +1057,11 @@ const DATOS_ESTADOS = {
 
 
   obtener: function (valor) {
-    return this[valor] || null;
+    const datos = this[valor];
+    if (!datos) return null;
+    return datos.hoteles && datos.restaurantes && datos.lugares
+      ? datos
+      : this.plantilla(valor);
   }
 
 };

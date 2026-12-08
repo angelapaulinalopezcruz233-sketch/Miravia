@@ -124,6 +124,8 @@ document.addEventListener("DOMContentLoaded", () => {
         document.querySelector(".cabecera").style.backgroundImage =
             `linear-gradient(90deg, rgba(6, 47, 42, 0.9), rgba(6, 47, 42, 0.58) 58%, rgba(6, 47, 42, 0.2)), url("${urlImagenCabecera}")`;
     }
+    const rutaDestinoResumen = document.getElementById("rutaDestinoResumen");
+    if (rutaDestinoResumen) rutaDestinoResumen.textContent = `${donde}, ${datos.nombre}`;
 
     function coincideConZona(opcion, lugar, municipio = "") {
         const zonaSeleccionada = (lugar && lugar.region) || regionSeleccionada;
@@ -213,7 +215,8 @@ document.addEventListener("DOMContentLoaded", () => {
     ------------------------------------------ */
 
     const TOTAL_PASOS = 5;
-    let pasoActual = parametros.get("paso") === "1" ? 1 : 5;
+    const pasoSolicitado = Number(parametros.get("paso"));
+    let pasoActual = [1, 2, 3, 4, 5].includes(pasoSolicitado) ? pasoSolicitado : 5;
 
     const indicadores = Array.from(document.querySelectorAll(".paso-ind[data-paso]"));
     const pasos = indicadores.map((indicador) =>
@@ -1276,7 +1279,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         alcancesTransporte.replaceChildren();
         catalogo.filter((opcion) => disponibles.has(opcion.value)).forEach((opcion) => {
-            const tarjeta = document.createElement("div");
+            const tarjeta = document.createElement("button");
+            tarjeta.type = "button";
+            tarjeta.className = "opcion-transporte";
+            tarjeta.dataset.modo = opcion.value;
+            tarjeta.setAttribute("aria-pressed", String(modoTransporte.value === opcion.value));
+            if (modoTransporte.value === opcion.value) tarjeta.classList.add("seleccionada");
             const icono = document.createElement("span");
             const nombre = document.createElement("strong");
             const detalle = document.createElement("small");
@@ -1285,6 +1293,15 @@ document.addEventListener("DOMContentLoaded", () => {
             nombre.textContent = opcion.nombre;
             detalle.textContent = opcion.detalle;
             tarjeta.append(icono, nombre, detalle);
+            tarjeta.addEventListener("click", () => {
+                modoTransporte.value = opcion.value;
+                modoTransporte.dispatchEvent(new Event("change", { bubbles: true }));
+                alcancesTransporte.querySelectorAll(".opcion-transporte").forEach((elemento) => {
+                    const seleccionado = elemento.dataset.modo === opcion.value;
+                    elemento.classList.toggle("seleccionada", seleccionado);
+                    elemento.setAttribute("aria-pressed", String(seleccionado));
+                });
+            });
             alcancesTransporte.appendChild(tarjeta);
         });
 
@@ -1313,6 +1330,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const modoRecomendado = disponibles.has(recomendado) ? recomendado : "carro";
         modoTransporte.value = modoRecomendado;
         planRuta.modo = modoRecomendado;
+        alcancesTransporte.querySelectorAll(".opcion-transporte").forEach((tarjeta) => {
+            const seleccionado = tarjeta.dataset.modo === modoRecomendado;
+            tarjeta.classList.toggle("seleccionada", seleccionado);
+            tarjeta.setAttribute("aria-pressed", String(seleccionado));
+        });
         planRuta.calculada = false;
         calcularCostoGasolina();
         const nombreModo = modoTransporte.options[modoTransporte.selectedIndex].text;

@@ -1319,6 +1319,213 @@ body {
     .opciones-ruta:not(:empty) { animation: none; }
 }
 
+/* Diseño de rutas inspirado en planificación de viajes: claridad, comparación y acción. */
+#paso4 .ruta-panel {
+    max-width: 1180px;
+    padding: 18px;
+}
+
+.ruta-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.85fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.ruta-mapa-col,
+.ruta-opciones-col {
+    min-width: 0;
+}
+
+.ruta-puntos {
+    display: grid;
+    margin-bottom: 10px;
+    border: 1px solid #d8e9e4;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 20px rgba(12, 90, 77, 0.07);
+}
+
+.ruta-punto {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 68px;
+    padding: 10px 12px;
+}
+
+.ruta-punto + .ruta-punto {
+    border-top: 1px solid #edf3f1;
+}
+
+.ruta-punto-icono {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 900;
+}
+
+.ruta-punto-icono.origen {
+    background: #168b78;
+}
+
+.ruta-punto-icono.destino {
+    background: #f16f4d;
+}
+
+.ruta-punto small,
+.ruta-punto strong {
+    display: block;
+}
+
+.ruta-punto small {
+    margin-bottom: 2px;
+    color: #74877f;
+    font-size: 11px;
+}
+
+.ruta-punto strong {
+    color: #173e37;
+    font-size: 13px;
+}
+
+.ruta-punto button {
+    border: 1px solid #a8d7cc;
+    border-radius: 999px;
+    background: #effaf6;
+    color: #176c5c;
+    padding: 7px 12px;
+    font: 800 12px "Nunito", sans-serif;
+    cursor: pointer;
+}
+
+.ruta-controles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.ruta-controles label {
+    display: grid;
+    gap: 5px;
+    color: #3f6258;
+    font-size: 12px;
+}
+
+.ruta-controles .campo-transporte {
+    grid-column: 1 / -1;
+}
+
+.ruta-opciones-col {
+    display: grid;
+    gap: 9px;
+    padding: 14px;
+    border: 1px solid #d8e9e4;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 20px rgba(12, 90, 77, 0.07);
+}
+
+.ruta-opciones-col h3 {
+    color: #17473d;
+    font-size: 15px;
+}
+
+.alcances-ruta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.alcances-ruta .opcion-transporte {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 6px;
+    min-height: 78px;
+    padding: 8px;
+    border: 1px solid #e1ebe7;
+    border-radius: 10px;
+    background: #fff;
+    text-align: left;
+    font-family: "Nunito", sans-serif;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.alcances-ruta .opcion-transporte:hover {
+    transform: translateY(-2px);
+    border-color: #72c7b4;
+    box-shadow: 0 8px 16px rgba(12, 90, 77, 0.1);
+}
+
+.alcances-ruta .opcion-transporte.seleccionada {
+    border: 2px solid #168b78;
+    background: #effaf6;
+    box-shadow: 0 0 0 3px rgba(22, 139, 120, 0.1);
+}
+
+.opcion-transporte span {
+    grid-row: span 2;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+}
+
+.ruta-opciones-col .ruta-nota,
+.ruta-opciones-col .ruta-resultado {
+    color: #667d76;
+}
+
+.ruta-opciones-col .btn-grad {
+    width: 100%;
+    justify-self: stretch;
+}
+
+.ruta-panel .mini-mapa {
+    height: 330px;
+    border: 1px solid #d8e9e4;
+    border-radius: 12px;
+}
+
+@media (max-width: 900px) {
+    .ruta-layout {
+        grid-template-columns: 1fr;
+    }
+    .ruta-opciones-col {
+        order: 2;
+    }
+    .ruta-panel .mini-mapa {
+        height: 280px;
+    }
+}
+
+@media (max-width: 560px) {
+    #paso4 .ruta-panel {
+        padding: 10px;
+    }
+    .ruta-controles,
+    .alcances-ruta {
+        grid-template-columns: 1fr;
+    }
+    .ruta-controles .campo-transporte {
+        grid-column: auto;
+    }
+    .ruta-punto {
+        grid-template-columns: 34px minmax(0, 1fr);
+    }
+    .ruta-punto button {
+        grid-column: 2;
+        justify-self: start;
+    }
+    .ruta-panel .mini-mapa {
+        height: 230px;
+    }
+}
+
 /* Presentación del planificador */
 body {
     color: #1d3f3a;
