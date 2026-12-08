@@ -160,8 +160,8 @@ const DATOS_ESTADOS = {
     coords: [17.07, -96.72],
     descripcion: "Monte Albán, Hierve el Agua, mole, tlayudas y las playas de Huatulco y Puerto Escondido.",
     hoteles: [
-      { nombre: "Casa de los Vientos", tipo: "HOTEL", precio: "$1,750", calificacion: "4.7", ubicacion: "Centro Histórico, Oaxaca de Juárez", region: "Valles Centrales", descripcion: "Hotel boutique con encanto colonial, terraza y desayuno tradicional oaxaqueño." },
-      { nombre: "Hotel Oaxaca Real", tipo: "BOUTIQUE", precio: "$2,200", calificacion: "4.8", ubicacion: "Oaxaca de Juárez, Oaxaca", region: "Valles Centrales", descripcion: "Alojamiento elegante cerca del centro, ideal para explorar iglesias, mercados y cafés." }
+      { nombre: "Casa de los Vientos", tipo: "HOTEL", precio: "$1,750", calificacion: "4.7", ubicacion: "Centro Histórico, Oaxaca de Juárez", region: "Valles Centrales", descripcion: "Hotel boutique con encanto colonial, terraza y desayuno tradicional oaxaqueño.", imagen: "../../img/lugares/hotel-oaxaca-casa.jpg", creditoImagen: "mattmurf · CC BY 2.0", fuenteImagen: "https://commons.wikimedia.org/wiki/File:Casa_Oaxaca_Hotel.jpg" },
+      { nombre: "Hotel Oaxaca Real", tipo: "BOUTIQUE", precio: "$2,200", calificacion: "4.8", ubicacion: "Oaxaca de Juárez, Oaxaca", region: "Valles Centrales", descripcion: "Alojamiento elegante cerca del centro, ideal para explorar iglesias, mercados y cafés.", imagen: "../../img/lugares/hotel-rosas-oaxaca.jpg", creditoImagen: "Adam Jones · CC BY-SA 2.0", fuenteImagen: "https://commons.wikimedia.org/wiki/File:Facade_of_Hotel_Rosas_-_Oaxaca_City_-_Oaxaca_-_Mexico_(6505707739).jpg" }
     ],
     restaurantes: [
       { nombre: "Los Danzantes Oaxaca", tipo: "MEXICANA", precio: "$420", calificacion: "4.8", ubicacion: "Centro Histórico, Oaxaca de Juárez", region: "Valles Centrales", descripcion: "Gastronomía oaxaqueña con mole, mezcal y ambiente artístico en una casona histórica." },
@@ -225,14 +225,16 @@ const DATOS_ESTADOS = {
         region: "Valles Centrales",
         lat: 16.9286,
         lon: -96.3597,
-        descripcion: "Zona arqueológica zapoteca famosa por sus grecas de piedra y su historia."
+        descripcion: "Zona arqueológica zapoteca famosa por sus grecas de piedra y su historia.",
+        imagen: "../../img/lugares/mitla.jpg"
       },
       {
         nombre: "Árbol del Tule",
         region: "Valles Centrales",
         lat: 17.0479,
         lon: -96.6350,
-        descripcion: "Un ahuehuete monumental en Santa María del Tule, a pocos kilómetros de Oaxaca de Juárez."
+        descripcion: "Un ahuehuete monumental en Santa María del Tule, a pocos kilómetros de Oaxaca de Juárez.",
+        imagen: "../../img/lugares/arbol-del-tule.jpg"
       },
       {
         nombre: "Mazunte",
