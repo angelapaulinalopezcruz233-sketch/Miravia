@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MIRAVIA | Explora la región</title>
     <link rel="stylesheet" href="../../lib/leaflet.css">
-    <link rel="stylesheet" href="../../estilo/region.css?v=region-ihc-readable-3">
+    <link rel="stylesheet" href="../../estilo/region.css?v=region-ihc-readable-6">
 </head>
 <body>
     <header class="barra-region">
@@ -28,18 +28,9 @@
                 <span class="paso">3. Exploración de la región</span>
                 <h1 id="tituloRegion">Explora la región</h1>
                 <p>Encuentra lugares especiales, experiencias, hospedaje y comida.</p>
+                <a class="volver-estado" id="volverEstado" href="../estados/estado.html?estado=oaxaca">← Ver mapa de Oaxaca</a>
             </div>
-            <a class="volver-estado" id="volverEstado" href="../estados/estado.html?estado=oaxaca">← Ver mapa de Oaxaca</a>
         </div>
-
-        <nav class="filtros-region" aria-label="Filtrar lugares">
-            <button type="button" class="filtro activo" data-filtro="todos">✦ Todos</button>
-            <button type="button" class="filtro" data-filtro="naturaleza">♧ Naturaleza</button>
-            <button type="button" class="filtro" data-filtro="cultura">◈ Cultura</button>
-            <button type="button" class="filtro" data-filtro="comida">♨ Comida</button>
-            <button type="button" class="filtro" data-filtro="hospedaje">▰ Hospedaje</button>
-            <button type="button" class="filtro" data-filtro="actividades">✧ Actividades</button>
-        </nav>
 
         <section class="explorador">
             <aside class="lista-region" aria-label="Lugares de la región">
@@ -48,7 +39,7 @@
                     <button id="ordenarLugares" type="button" aria-label="Cambiar orden">↕</button>
                 </div>
                 <div class="tarjetas-region" id="tarjetasRegion"></div>
-                <p class="sin-resultados" id="sinResultados" hidden>No hay resultados en esta categoría. Prueba otro filtro o búsqueda.</p>
+                <p class="sin-resultados" id="sinResultados" hidden>No encontramos lugares con esa búsqueda. Prueba con otro nombre.</p>
             </aside>
 
             <div class="mapa-region-caja">
@@ -72,6 +63,6 @@
 
     <script src="../../lib/leaflet.js"></script>
     <script src="../js/datos-estados.js"></script>
-    <script src="../js/region.js?v=itinerario-inicial-1"></script>
+    <script src="../js/region.js?v=itinerario-inicial-2"></script>
 </body>
 </html>

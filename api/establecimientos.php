@@ -61,6 +61,12 @@ try {
                     e.calificacion_promedio AS calificacion,
                     e.imagen_principal AS imagen,
                     e.activo,
+                    e.descripcion,
+                    e.direccion,
+                    e.lat,
+                    e.lng,
+                    e.estado_id,
+                    e.municipio_id,
                     es.nombre AS estado,
                     m.nombre AS municipio,
                     (SELECT COUNT(*) FROM reservaciones r WHERE r.establecimiento_id = e.id) AS reservaciones
@@ -101,6 +107,38 @@ try {
             'ok' => true,
             'total' => count($establecimientos),
             'establecimientos' => $establecimientos
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    } elseif ($accion === 'obtener') {
+        $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+        if ($id <= 0) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Falta el identificador del establecimiento.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $sql = 'SELECT e.id, e.nombre, e.tipo, e.comision_porcentaje,
+                       e.calificacion_promedio, e.imagen_principal, e.activo,
+                       e.descripcion, e.direccion, e.lat, e.lng,
+                       e.estado_id, e.municipio_id,
+                       es.nombre AS estado, m.nombre AS municipio
+                FROM establecimientos e
+                LEFT JOIN estados es ON es.id = e.estado_id
+                LEFT JOIN municipios m ON m.id = e.municipio_id
+                WHERE e.id = :id AND e.propietario_id = :propietario_id
+                LIMIT 1';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute(['id' => $id, 'propietario_id' => $propietarioId]);
+        $establecimiento = $stmt->fetch();
+
+        if (!$establecimiento) {
+            http_response_code(404);
+            echo json_encode(['error' => 'Establecimiento no encontrado.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        echo json_encode([
+            'ok' => true,
+            'establecimiento' => $establecimiento
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         
     } else {

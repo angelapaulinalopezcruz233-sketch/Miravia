@@ -1560,12 +1560,17 @@
 
                 function abrirMunicipio(nombre, capa, nombreRegion) {
                     if (valorEstado === "oaxaca") {
+                        const centro = capa.getBounds().getCenter();
                         capa.setStyle({
                             color: "#f4faf8",
                             weight: 1.5,
                             fillColor: "#d5c98f",
                             fillOpacity: 0.88
                         });
+                        if (nombreRegion) {
+                            navegarARegion(nombreRegion, nombre, centro.lat, centro.lng);
+                            return;
+                        }
                     } else {
                         capa.setStyle({
                             weight: 3,
@@ -1724,6 +1729,10 @@
                     const nombreRegion = valorEstado === "oaxaca"
                         ? encontrarRegion(municipio.capa.feature)
                         : "";
+                    if (valorEstado === "oaxaca" && nombreRegion) {
+                        navegarARegion(nombreRegion, municipio.nombre, municipio.lat, municipio.lon);
+                        return true;
+                    }
                     municipioSeleccionado = municipio.nombre;
                     actualizarDatosMapa(municipio.nombre, nombreRegion);
                     if (valorEstado !== "oaxaca") actualizarCardRegion(municipio.nombre);
@@ -1796,7 +1805,7 @@
 
     <script src="../../js/ui.js?v=miravia-ui-3"></script>
 
-    <script src="../../js/chatbot.js"></script>
+    <script src="../../js/chatbot.js?v=chatbot-destino-1"></script>
 
 </body>
 
