@@ -72,15 +72,15 @@
         <aside class="datos-mapa" id="datosMapa" aria-label="Datos generales de Oaxaca">
             <div class="dato-mapa">
                 <strong id="datoRegiones">8</strong>
-                <span>Regiones<br>Culturales</span>
+                <span id="datoRegionesLabel">Municipios</span>
             </div>
             <div class="dato-mapa">
                 <strong id="datoMunicipios">570</strong>
-                <span>Municipios</span>
+                <span id="datoMunicipiosLabel">Lugares</span>
             </div>
             <div class="dato-mapa">
-                <strong id="datoClima">24°C</strong>
-                <span>Soleado</span>
+                <strong id="datoClima">--</strong>
+                <span id="datoClimaLabel">Capital</span>
             </div>
         </aside>
 
@@ -97,7 +97,7 @@
             <button class="card-region-cerrar" id="cerrarCardRegion" type="button" aria-label="Cerrar información">×</button>
             <img id="imagenRegionMapa" src="../../img/lugares/atractivo.png" alt="" aria-hidden="true">
             <div class="card-region-contenido">
-                <span class="card-region-etiqueta">REGIÓN DE OAXACA</span>
+                <span class="card-region-etiqueta" id="etiquetaRegionMapa">REGIÓN DEL ESTADO</span>
                 <h2 id="nombreRegionMapa">Explora la región</h2>
                 <p id="descripcionRegionMapa">Cultura, historia y tradición</p>
                 <div class="card-region-datos">
@@ -207,7 +207,7 @@
 
     <script src="../../lib/leaflet.js"></script>
 
-    <script src="../js/datos-estados.js?v=miravia-fotos-destinos-25"></script>
+    <script src="../js/datos-estados.js?v=miravia-fotos-destinos-26"></script>
 
     <script>
 
@@ -232,12 +232,10 @@
         }
 
         const datosMapa = document.getElementById("datosMapa");
-        if (valorEstado !== "oaxaca") {
-            datosMapa.hidden = true;
-        }
+        if (datosMapa) datosMapa.setAttribute("aria-label", `Datos generales de ${datos.nombre}`);
 
         const panelFiestas = document.getElementById("panelFiestas");
-        if (valorEstado !== "oaxaca") {
+        if (valorEstado !== "oaxaca" && panelFiestas) {
             panelFiestas.hidden = true;
         }
 
@@ -989,35 +987,47 @@
         }
 
         function actualizarCardRegion(nombreRegion) {
-            if (valorEstado !== "oaxaca") {
-                cardRegionMapa.hidden = true;
-                return;
-            }
-            const atractivos = lugaresPorRegion[nombreRegion] || [];
+            const esOaxaca = valorEstado === "oaxaca";
+            const atractivos = esOaxaca
+                ? (lugaresPorRegion[nombreRegion] || [])
+                : ((datos.lugares || []).filter((lugar) =>
+                    normalizarTexto(lugar.region || lugar.municipio || "") === normalizarTexto(nombreRegion)
+                ));
             const imagen = atractivos.find((lugar) => lugar.imagen)?.imagen ||
                 ((datos.lugares || []).find((lugar) =>
-                    normalizarTexto(lugar.region) === normalizarTexto(nombreRegion) && lugar.imagen
+                    normalizarTexto(lugar.region || lugar.municipio || "") === normalizarTexto(nombreRegion) && lugar.imagen
                 ) || {}).imagen;
             imagenRegionMapa.src = imagen || "../../img/lugares/atractivo.png";
             imagenRegionMapa.alt = atractivos[0] ? `Paisaje de ${nombreRegion}` : "";
+            document.getElementById("etiquetaRegionMapa").textContent =
+                esOaxaca ? `REGIÓN DE ${datos.nombre.toUpperCase()}` : `MUNICIPIO DE ${datos.nombre.toUpperCase()}`;
             document.getElementById("nombreRegionMapa").textContent = nombreRegion;
             document.getElementById("descripcionRegionMapa").textContent =
-                `Cultura, historia y experiencias de ${nombreRegion}.`;
-            document.getElementById("conteoAtractivosRegion").textContent = String(atractivos.length);
+                esOaxaca
+                    ? `Cultura, historia y experiencias de ${nombreRegion}.`
+                    : `Conoce los lugares y servicios disponibles en ${nombreRegion}.`;
+            document.getElementById("conteoAtractivosRegion").textContent =
+                String(esOaxaca ? atractivos.length : ((datos.lugares || []).length));
             document.getElementById("conteoHotelesRegion").textContent = String(
-                (datos.hoteles || []).filter((item) =>
-                    normalizarTexto(item.region) === normalizarTexto(nombreRegion)
-                ).length
+                esOaxaca
+                    ? (datos.hoteles || []).filter((item) => normalizarTexto(item.region) === normalizarTexto(nombreRegion)).length
+                    : (datos.hoteles || []).length
             );
             document.getElementById("conteoComidaRegion").textContent = String(
-                (datos.restaurantes || []).filter((item) =>
-                    normalizarTexto(item.region) === normalizarTexto(nombreRegion)
-                ).length
+                esOaxaca
+                    ? (datos.restaurantes || []).filter((item) => normalizarTexto(item.region) === normalizarTexto(nombreRegion)).length
+                    : (datos.restaurantes || []).length
             );
+            document.getElementById("btnExplorarRegion").innerHTML =
+                `${esOaxaca ? "Ver región" : "Ver municipio"} <span aria-hidden="true">→</span>`;
+            cardRegionMapa.hidden = false;
             cardRegionMapa.hidden = false;
         }
 
-        btnExplorarRegion.addEventListener("click", () => navegarARegion(regionSeleccionadaMapa));
+        btnExplorarRegion.addEventListener("click", () => {
+            if (valorEstado === "oaxaca") return navegarARegion(regionSeleccionadaMapa);
+            if (municipioSeleccionado) seleccionarMunicipioPorNombre?.(municipioSeleccionado);
+        });
         btnExplorarRegionLista.addEventListener("click", () => navegarARegion(regionSeleccionadaMapa));
         document.getElementById("cerrarCardRegion").addEventListener("click", () => {
             cardRegionMapa.hidden = true;
@@ -1030,33 +1040,21 @@
             if (!datoRegiones || !datoMunicipios || !datoClima) return;
 
             if (!municipio) {
-                datoRegiones.textContent = "8";
-                datoMunicipios.textContent = "570";
-                datoClima.textContent = "24°C";
-                datoRegiones.nextElementSibling.innerHTML = "Regiones<br>Culturales";
-                datoMunicipios.nextElementSibling.textContent = "Municipios";
-                datoClima.nextElementSibling.textContent = "Soleado";
+                datoRegiones.textContent = datoRegiones.dataset.total || (valorEstado === "oaxaca" ? "570" : "--");
+                datoMunicipios.textContent = String((datos.lugares || []).length);
+                datoClima.textContent = datos.capital || datos.nombre;
+                document.getElementById("datoRegionesLabel").textContent = "Municipios";
+                document.getElementById("datoMunicipiosLabel").textContent = "Lugares";
+                document.getElementById("datoClimaLabel").textContent = "Capital";
                 return;
             }
 
-            const climaMunicipios = {
-                "oaxaca de juarez": ["24°C", "Soleado"],
-                "santo domingo xoxocotlan": ["23°C", "Despejado"],
-                "xoxocotlan": ["23°C", "Despejado"],
-                "santa cruz xoxocotlan": ["23°C", "Despejado"],
-                "huatulco": ["29°C", "Soleado"],
-                "puerto escondido": ["30°C", "Soleado"],
-                "hierve el agua": ["21°C", "Templado"],
-                "monte alban": ["22°C", "Soleado"]
-            };
-            const clima = climaMunicipios[normalizarTexto(municipio)] || ["24°C", "Templado"];
-
-            datoRegiones.textContent = region || "Valles";
+            datoRegiones.textContent = municipio;
             datoMunicipios.textContent = "1";
-            datoClima.textContent = clima[0];
-            datoRegiones.nextElementSibling.textContent = "Región";
-            datoMunicipios.nextElementSibling.textContent = "Municipio";
-            datoClima.nextElementSibling.textContent = clima[1];
+            datoClima.textContent = datos.capital || datos.nombre;
+            document.getElementById("datoRegionesLabel").textContent = "Municipio";
+            document.getElementById("datoMunicipiosLabel").textContent = "Selección";
+            document.getElementById("datoClimaLabel").textContent = "Capital";
         }
 
         function buscarLugarEnEstado(consulta, bounds, signal) {
@@ -1511,6 +1509,9 @@
                 const geo = resultado.geo;
                 regionesPorCodigo = resultado.regiones;
                 nombresMunicipiosPorCodigo = resultado.nombres;
+                const datoRegiones = document.getElementById("datoRegiones");
+                if (datoRegiones) datoRegiones.dataset.total = String(geo.features.length);
+                actualizarDatosMapa();
                 const distinguirMunicipios =
                     valorEstado === "baja-california" ||
                     valorEstado === "baja-california-sur";
@@ -1571,6 +1572,7 @@
                             fillColor: "#ffb347",
                             fillOpacity: 0.65
                         });
+                        actualizarCardRegion(nombre);
                     }
 
                     municipioSeleccionado = nombre;
@@ -1691,7 +1693,7 @@
                         }
 
                         capa.bindTooltip(nombreMunicipio, {
-                            permanent: valorEstado !== "morelos",
+                            permanent: false,
                             direction: "center",
                             className: "tooltip-estado tooltip-municipio"
                         });
@@ -1724,6 +1726,7 @@
                         : "";
                     municipioSeleccionado = municipio.nombre;
                     actualizarDatosMapa(municipio.nombre, nombreRegion);
+                    if (valorEstado !== "oaxaca") actualizarCardRegion(municipio.nombre);
                     mapa.flyToBounds(municipio.capa.getBounds().pad(0.28), {
                         padding: [24, 24],
                         maxZoom: 12
@@ -1755,6 +1758,12 @@
                 mapa.setMaxBounds(limitesEstado);
                 mapa.setMinZoom(mapa.getZoom());
                 zoomEstadoMapa = mapa.getZoom();
+
+                const municipioSolicitado =
+                    new URLSearchParams(location.search).get("municipio") || "";
+                if (municipioSolicitado && seleccionarMunicipioPorNombre) {
+                    seleccionarMunicipioPorNombre(municipioSolicitado);
+                }
 
                 if (valorEstado === "oaxaca") {
                     Object.entries(regionesOaxaca).forEach(([nombre, localidades]) => {

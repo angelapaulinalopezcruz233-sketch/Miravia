@@ -17,6 +17,40 @@ document.addEventListener('DOMContentLoaded', () => {
     jalisco: [['puerto-vallarta', 'Puerto Vallarta']], yucatan: [['merida', 'Mérida']], puebla: [['puebla', 'Puebla']],
     chiapas: [['tuxtla', 'Tuxtla Gutiérrez'], ['san-cristobal', 'San Cristóbal de las Casas']]
   };
+  const municipiosCache = {};
+  const cargarMunicipiosPorEstado = async (valorEstado) => {
+    municipio.innerHTML = '<option value="">Selecciona un municipio</option>';
+    municipio.disabled = true;
+    municipio.hidden = false;
+    if (labelMunicipio) labelMunicipio.style.display = 'block';
+
+    if (!valorEstado) {
+      municipio.hidden = true;
+      municipio.disabled = true;
+      if (labelMunicipio) labelMunicipio.style.display = 'none';
+      return;
+    }
+
+    try {
+      if (!municipiosCache[valorEstado]) {
+        const respuesta = await fetch(`datos/municipios/${encodeURIComponent(valorEstado)}.geojson`);
+        if (!respuesta.ok) throw new Error(`No se pudo cargar ${valorEstado}`);
+        const geojson = await respuesta.json();
+        municipiosCache[valorEstado] = Array.from(new Set(
+          geojson.features
+            .map((feature) => feature.properties.NOMGEO)
+            .filter(Boolean)
+        )).sort((a, b) => a.localeCompare(b, 'es'));
+      }
+
+      municipiosCache[valorEstado].forEach((nombre) => municipio.add(new Option(nombre, nombre)));
+      municipio.disabled = false;
+    } catch (error) {
+      console.warn('Municipios no disponibles desde GeoJSON:', error);
+      (municipios[valorEstado] || []).forEach(([valor, texto]) => municipio.add(new Option(texto, texto)));
+      municipio.disabled = !municipio.options.length || municipio.options.length === 1;
+    }
+  };
   const estado = document.getElementById('estado'), municipio = document.getElementById('municipio'), region = document.getElementById('region'), labelRegion = document.getElementById('labelRegion'), labelMunicipio = document.getElementById('labelMunicipio'), explorar = document.getElementById('btnExplorar'), buscador = document.querySelector('.hero-buscador input');
   const selectorChip = document.getElementById('selectorChip');
   const selectorEncabezado = document.getElementById('selectorEncabezado');
@@ -28,7 +62,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const nombre = estadoElegido.replace(/-/g, ' ').replace(/\b\w/g, (letra) => letra.toUpperCase());
     window.setTimeout(() => notificar(`¡Excelente elección! Mira las ideas de viaje para ${nombre}.`), 450);
   }
-  const irADestino = (valor) => { window.location.href = destinos[valor] || `vista/estados/estado.html?estado=${encodeURIComponent(valor)}`; };
+  const irADestino = (valor, municipioSeleccionado = '') => {
+    const parametros = new URLSearchParams({ estado: valor });
+    if (municipioSeleccionado) parametros.set('municipio', municipioSeleccionado);
+    window.location.href = `vista/estados/estado.html?${parametros.toString()}`;
+  };
 
   /* =========================================
      LOGO MIRAVIA → INICIO (PANTALLA DE VIAJE)
@@ -99,10 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (labelRegion) labelRegion.style.display = 'none';
       }
 
-      (municipios[estado.value] || []).forEach(([valor, texto]) => municipio.add(new Option(texto, valor)));
-      municipio.hidden = !estado.value;
-      municipio.disabled = !estado.value;
-      if (labelMunicipio) labelMunicipio.style.display = estado.value ? 'block' : 'none';
+      cargarMunicipiosPorEstado(estado.value);
     });
 
     if (region) {
@@ -127,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (!municipio.value) return notificar('Selecciona un municipio para continuar.');
-      irADestino(estado.value);
+      irADestino(estado.value, municipio.value);
     });
   }
 

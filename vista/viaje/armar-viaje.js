@@ -124,6 +124,8 @@ document.addEventListener("DOMContentLoaded", () => {
         document.querySelector(".cabecera").style.backgroundImage =
             `linear-gradient(90deg, rgba(6, 47, 42, 0.9), rgba(6, 47, 42, 0.58) 58%, rgba(6, 47, 42, 0.2)), url("${urlImagenCabecera}")`;
     }
+    const rutaDestinoResumen = document.getElementById("rutaDestinoResumen");
+    if (rutaDestinoResumen) rutaDestinoResumen.textContent = `${donde}, ${datos.nombre}`;
 
     function coincideConZona(opcion, lugar, municipio = "") {
         const zonaSeleccionada = (lugar && lugar.region) || regionSeleccionada;
@@ -213,7 +215,8 @@ document.addEventListener("DOMContentLoaded", () => {
     ------------------------------------------ */
 
     const TOTAL_PASOS = 5;
-    let pasoActual = parametros.get("paso") === "1" ? 1 : 5;
+    const pasoSolicitado = Number(parametros.get("paso"));
+    let pasoActual = [1, 2, 3, 4, 5].includes(pasoSolicitado) ? pasoSolicitado : 5;
 
     const indicadores = Array.from(document.querySelectorAll(".paso-ind[data-paso]"));
     const pasos = indicadores.map((indicador) =>
@@ -246,13 +249,25 @@ document.addEventListener("DOMContentLoaded", () => {
             tarjeta.setAttribute("tabindex", "0");
             tarjeta.setAttribute("aria-pressed", String(plan.hotel === hotel));
             if (plan.hotel === hotel) tarjeta.classList.add("elegida");
+            const imagenHotel = hotel.imagen || "../../img/lugares/hotel.png";
             tarjeta.innerHTML =
-                `<div class="hospedaje-foto"><img src="../../img/lugares/hotel.png" alt="" loading="lazy"><span class="tipo-etiqueta">${hotel.tipo}</span></div>` +
+                `<div class="hospedaje-foto"><img src="${imagenHotel}" alt="Hotel de Oaxaca, imagen ilustrativa" loading="lazy"><span class="tipo-etiqueta">${hotel.tipo}</span>` +
+                `${hotel.fuenteImagen ? `<a class="credito-imagen-hospedaje" href="${hotel.fuenteImagen}" target="_blank" rel="noopener noreferrer">${hotel.creditoImagen || "Crédito de la imagen"}</a>` : ""}</div>` +
                 `<div class="hospedaje-cuerpo"><h3>${hotel.nombre}</h3>` +
                 `<p class="ubicacion">${hotel.ubicacion}</p>` +
                 `<p class="descripcion">${hotel.descripcion}</p>` +
                 `<div class="hospedaje-pie"><span class="calificacion">★ <strong>${hotel.calificacion}</strong><small> calificación</small></span>` +
                 `<span class="precio"><small>Desde / noche</small><strong>${hotel.precio}</strong></span></div></div>`;
+            const creditoImagen = tarjeta.querySelector(".credito-imagen-hospedaje");
+            if (creditoImagen) {
+                creditoImagen.addEventListener("click", (evento) => evento.stopPropagation());
+            }
+            tarjeta.querySelector(".hospedaje-foto img").addEventListener("error", (evento) => {
+                if (!evento.currentTarget.dataset.respaldo) {
+                    evento.currentTarget.dataset.respaldo = "1";
+                    evento.currentTarget.src = "../../img/lugares/hotel.png";
+                }
+            });
 
             const seleccionarHospedaje = () => {
                 tarjetasHoteles.querySelectorAll(".tarjeta").forEach((item) =>
@@ -320,15 +335,42 @@ document.addEventListener("DOMContentLoaded", () => {
             tarjeta.setAttribute("role", "button");
             tarjeta.setAttribute("aria-pressed", String(plan.lugares.includes(lugar)));
             if (plan.lugares.includes(lugar)) tarjeta.classList.add("elegida");
-            const imagenLugar = lugar.imagen || datos.imagenPortada || "../../img/lugares/atractivo.png";
+            const claveLugar = String(lugar.nombre || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLocaleLowerCase("es")
+                .trim();
+            const imagenesLugar = {
+                "monte alban": "../../img/lugares/monte-alban.png",
+                "hierve el agua": "../../img/lugares/hierve-el-agua.png",
+                "puerto escondido": "../../img/lugares/puerto-escondido.png",
+                "mitla": "../../img/lugares/mitla.jpg",
+                "zona arqueologica de mitla": "../../img/lugares/mitla.jpg",
+                "arbol del tule": "../../img/lugares/arbol-del-tule.jpg",
+                "mazunte": "../../img/lugares/puerto-escondido.png",
+                "bahias de huatulco": "../../img/lugares/puerto-escondido.png",
+                "ixtlan de juarez": "../../img/lugares/hierve-el-agua.png",
+                "capulalpam de mendez": "../../img/lugares/hierve-el-agua.png",
+                "guelatao de juarez": "../../img/lugares/atractivo.png",
+                "pueblos mancomunados": "../../img/lugares/hierve-el-agua.png",
+                "teotitlan del valle": "../../img/lugares/teotitlan-del-valle.jpg",
+                "oaxaca de juarez": "../../img/lugares/oaxaca-de-juarez.jpg"
+            };
+            const imagenLugar = lugar.imagen || imagenesLugar[claveLugar] || datos.imagenPortada || "../../img/lugares/atractivo.png";
             tarjeta.innerHTML =
-                `<div class="lugar-foto"><img src="${imagenLugar}" alt="" loading="lazy"></div>` +
+                `<div class="lugar-foto"><img src="${imagenLugar}" alt="${lugar.nombre}" loading="lazy"></div>` +
                 `<div class="lugar-cuerpo"><h3>${lugar.nombre}</h3>` +
                 `<p class="descripcion">${lugar.descripcion || ""}</p>` +
                 `<div class="lugar-meta">` +
                 `${lugar.region ? `<p class="ubicacion">Región ${lugar.region}</p>` : "<span></span>"}` +
                 `<span class="lugar-accion">${plan.lugares.includes(lugar) ? "✓ Seleccionado" : "+ Agregar a mi plan"}</span>` +
                 `</div></div>`;
+            tarjeta.querySelector(".lugar-foto img").addEventListener("error", (evento) => {
+                if (!evento.currentTarget.dataset.respaldo) {
+                    evento.currentTarget.dataset.respaldo = "1";
+                    evento.currentTarget.src = "../../img/lugares/atractivo.png";
+                }
+            });
             const alternarLugar = () => {
                 const indice = plan.lugares.indexOf(lugar);
                 if (indice >= 0) {
@@ -1276,7 +1318,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         alcancesTransporte.replaceChildren();
         catalogo.filter((opcion) => disponibles.has(opcion.value)).forEach((opcion) => {
-            const tarjeta = document.createElement("div");
+            const tarjeta = document.createElement("button");
+            tarjeta.type = "button";
+            tarjeta.className = "opcion-transporte";
+            tarjeta.dataset.modo = opcion.value;
+            tarjeta.setAttribute("aria-pressed", String(modoTransporte.value === opcion.value));
+            if (modoTransporte.value === opcion.value) tarjeta.classList.add("seleccionada");
             const icono = document.createElement("span");
             const nombre = document.createElement("strong");
             const detalle = document.createElement("small");
@@ -1285,6 +1332,15 @@ document.addEventListener("DOMContentLoaded", () => {
             nombre.textContent = opcion.nombre;
             detalle.textContent = opcion.detalle;
             tarjeta.append(icono, nombre, detalle);
+            tarjeta.addEventListener("click", () => {
+                modoTransporte.value = opcion.value;
+                modoTransporte.dispatchEvent(new Event("change", { bubbles: true }));
+                alcancesTransporte.querySelectorAll(".opcion-transporte").forEach((elemento) => {
+                    const seleccionado = elemento.dataset.modo === opcion.value;
+                    elemento.classList.toggle("seleccionada", seleccionado);
+                    elemento.setAttribute("aria-pressed", String(seleccionado));
+                });
+            });
             alcancesTransporte.appendChild(tarjeta);
         });
 
@@ -1313,6 +1369,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const modoRecomendado = disponibles.has(recomendado) ? recomendado : "carro";
         modoTransporte.value = modoRecomendado;
         planRuta.modo = modoRecomendado;
+        alcancesTransporte.querySelectorAll(".opcion-transporte").forEach((tarjeta) => {
+            const seleccionado = tarjeta.dataset.modo === modoRecomendado;
+            tarjeta.classList.toggle("seleccionada", seleccionado);
+            tarjeta.setAttribute("aria-pressed", String(seleccionado));
+        });
         planRuta.calculada = false;
         calcularCostoGasolina();
         const nombreModo = modoTransporte.options[modoTransporte.selectedIndex].text;
