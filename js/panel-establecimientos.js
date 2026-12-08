@@ -8,6 +8,10 @@ const LABEL_TIPO = { hotel: 'Hotel', restaurante: 'Restaurante', atraccion: 'Atr
 let mapa;
 let marcador;
 let establecimientoEnEdicion = null;
+let capasMapa;
+let solicitudGeocodificacion = 0;
+let establecimientosDisponibles = null;
+const CENTRO_MEXICO = [23.6345, -102.5528];
 
 function escaparHTML(valor) {
     return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
@@ -65,18 +69,29 @@ function verEstablecimiento(id) {
     window.location.href = `establecimiento.html?id=${encodeURIComponent(id)}`;
 }
 
+async function obtenerEstablecimientosDisponibles(refrescar = false) {
+    if (establecimientosDisponibles !== null && !refrescar) {
+        return establecimientosDisponibles;
+    }
+
+    const respuesta = await fetch('../api/establecimientos.php', { credentials: 'same-origin' });
+    const resultado = await respuesta.json();
+    if (!respuesta.ok || !resultado.ok) {
+        throw new Error(resultado.error || 'No se pudieron consultar tus establecimientos.');
+    }
+
+    establecimientosDisponibles = resultado.establecimientos;
+    return establecimientosDisponibles;
+}
+
 // 2. RENDERIZAR TARJETAS INICIALES
 async function renderEstablecimientos() {
     const grid = document.getElementById('grid-establecimientos');
     if (!grid) return;
 
     try {
-        const respuesta = await fetch('../api/establecimientos.php', { credentials: 'same-origin' });
-        const resultado = await respuesta.json();
-        if (!respuesta.ok || !resultado.ok) {
-            throw new Error(resultado.error || 'No se pudieron cargar tus establecimientos.');
-        }
-        grid.innerHTML = resultado.establecimientos.map(e => crearTarjetaHTML(e)).join('');
+        const establecimientos = await obtenerEstablecimientosDisponibles(true);
+        grid.innerHTML = establecimientos.map(e => crearTarjetaHTML(e)).join('');
     } catch (error) {
         console.error('Error cargando establecimientos:', error);
         grid.textContent = 'No se pudieron cargar los establecimientos. Intenta actualizar la página.';
@@ -104,8 +119,252 @@ function mostrarImagenesGuardadas(establecimiento) {
     contenedor.hidden = false;
 }
 
+function actualizarCoordenadas(posicion) {
+    document.getElementById('input-lat').value = posicion.lat;
+    document.getElementById('input-lng').value = posicion.lng;
+}
+
+function mostrarEstadoBusqueda(mensaje) {
+    const resultados = document.getElementById('resultados-mapa');
+    resultados.replaceChildren();
+    const estado = document.createElement('p');
+    estado.className = 'ayuda-mapa';
+    estado.textContent = mensaje;
+    resultados.appendChild(estado);
+}
+
+function normalizarBusqueda(texto) {
+    return String(texto ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+}
+
+function distanciaEdicion(primera, segunda) {
+    if (Math.abs(primera.length - segunda.length) > 2) return 3;
+
+    let filaAnterior = Array.from({ length: segunda.length + 1 }, (_, indice) => indice);
+    for (let indicePrimera = 1; indicePrimera <= primera.length; indicePrimera++) {
+        const filaActual = [indicePrimera];
+        for (let indiceSegunda = 1; indiceSegunda <= segunda.length; indiceSegunda++) {
+            const costo = primera[indicePrimera - 1] === segunda[indiceSegunda - 1] ? 0 : 1;
+            filaActual[indiceSegunda] = Math.min(
+                filaActual[indiceSegunda - 1] + 1,
+                filaAnterior[indiceSegunda] + 1,
+                filaAnterior[indiceSegunda - 1] + costo
+            );
+        }
+        filaAnterior = filaActual;
+    }
+
+    return filaAnterior[segunda.length];
+}
+
+function encontrarEstablecimientosLocales(consulta, establecimientos) {
+    const consultaNormalizada = normalizarBusqueda(consulta);
+    const terminos = consultaNormalizada.split(/\s+/).filter(Boolean);
+    if (!consultaNormalizada || terminos.length === 0) return [];
+
+    return establecimientos.map((establecimiento) => {
+        const nombre = normalizarBusqueda(establecimiento.nombre);
+        const campos = [
+            establecimiento.nombre,
+            establecimiento.direccion,
+            establecimiento.municipio,
+            establecimiento.estado,
+            establecimiento.tipo
+        ].map(normalizarBusqueda).filter(Boolean);
+        const textoCompleto = campos.join(' ');
+        const tokens = textoCompleto.split(/\s+/);
+        const coincidenciaDeFrase = campos.some((campo) => campo.includes(consultaNormalizada));
+        const todosLosTerminosCoinciden = terminos.every((termino) => tokens.some((token) => {
+            if (termino === token) return true;
+            if (termino.length < 4 || token.length < 4) return false;
+            return distanciaEdicion(termino, token) <= (termino.length >= 8 ? 2 : 1);
+        }));
+
+        if (!coincidenciaDeFrase && !todosLosTerminosCoinciden) return null;
+
+        let puntuacion = todosLosTerminosCoinciden ? 100 : 0;
+        if (nombre === consultaNormalizada) puntuacion += 1000;
+        else if (nombre.includes(consultaNormalizada)) puntuacion += 500;
+        else if (coincidenciaDeFrase) puntuacion += 250;
+
+        return { establecimiento, puntuacion };
+    }).filter(Boolean)
+        .sort((a, b) => b.puntuacion - a.puntuacion)
+        .slice(0, 10)
+        .map((coincidencia) => coincidencia.establecimiento);
+}
+
+function crearGrupoResultados(contenedor, titulo) {
+    const grupo = document.createElement('section');
+    grupo.className = 'grupo-resultados-mapa';
+    const encabezado = document.createElement('h3');
+    encabezado.textContent = titulo;
+    grupo.appendChild(encabezado);
+    contenedor.appendChild(grupo);
+    return grupo;
+}
+
+function agregarOpcionResultado(grupo, nombre, detalle, seleccionar) {
+    const opcion = document.createElement('button');
+    opcion.type = 'button';
+    opcion.className = 'resultado-mapa';
+    const titulo = document.createElement('strong');
+    titulo.textContent = nombre;
+    opcion.appendChild(titulo);
+    if (detalle) {
+        const descripcion = document.createElement('span');
+        descripcion.textContent = detalle;
+        opcion.appendChild(descripcion);
+    }
+    opcion.addEventListener('click', seleccionar);
+    grupo.appendChild(opcion);
+}
+
+function etiquetaUbicacion(propiedades) {
+    const tipos = {
+        country: 'País',
+        state: 'Estado',
+        county: 'Municipio',
+        city: 'Ciudad',
+        district: 'Zona',
+        suburb: 'Colonia',
+        street: 'Calle',
+        house: 'Dirección',
+        village: 'Localidad',
+        town: 'Localidad'
+    };
+    const nombre = propiedades.name
+        || [propiedades.housenumber, propiedades.street].filter(Boolean).join(' ')
+        || propiedades.street
+        || propiedades.osm_value
+        || 'Lugar sin nombre';
+    const zona = [
+        propiedades.city || propiedades.district || propiedades.county,
+        propiedades.state,
+        propiedades.country
+    ].filter((valor) => valor && valor !== nombre).join(', ');
+
+    return { nombre, zona, tipo: tipos[propiedades.type] || '' };
+}
+
+function nivelZoomUbicacion(propiedades) {
+    if (['country', 'state', 'county'].includes(propiedades.type)) return 8;
+    if (['city', 'district', 'village', 'town'].includes(propiedades.type)) return 14;
+    if (propiedades.type === 'street') return 17;
+    return 18;
+}
+
+async function autocompletarDireccion(posicion) {
+    const solicitud = ++solicitudGeocodificacion;
+    actualizarCoordenadas(posicion);
+    document.getElementById('input-direccion').value = '';
+
+    try {
+        const parametros = new URLSearchParams({
+            lat: posicion.lat,
+            lon: posicion.lng
+        });
+        const respuesta = await fetch(`https://photon.komoot.io/reverse?${parametros}`);
+        if (!respuesta.ok) {
+            throw new Error(`El servicio de direcciones respondió con HTTP ${respuesta.status}.`);
+        }
+
+        const resultado = await respuesta.json();
+        if (solicitud !== solicitudGeocodificacion) return;
+        const propiedades = resultado.features?.[0]?.properties;
+        if (!propiedades) {
+            mostrarToast('No se encontró una dirección para ese punto. Puedes escribirla manualmente.', 'error');
+            return;
+        }
+
+        const etiqueta = etiquetaUbicacion(propiedades);
+        document.getElementById('input-direccion').value = [etiqueta.nombre, etiqueta.zona].filter(Boolean).join(', ');
+    } catch (error) {
+        if (solicitud !== solicitudGeocodificacion) return;
+        console.error('Error buscando dirección para las coordenadas:', error);
+        mostrarToast('No se pudo obtener la dirección. Las coordenadas del pin sí quedaron seleccionadas.', 'error');
+    }
+}
+
+function colocarMarcador(posicion, buscarDireccion = true) {
+    if (marcador) mapa.removeLayer(marcador);
+
+    marcador = L.marker(posicion, {
+        draggable: true,
+        title: 'Ubicación del establecimiento'
+    }).addTo(mapa);
+    actualizarCoordenadas(posicion);
+    marcador.on('dragend', (evento) => {
+        void autocompletarDireccion(evento.target.getLatLng());
+    });
+
+    if (buscarDireccion) {
+        void autocompletarDireccion(posicion);
+    }
+}
+
+function seleccionarCapaMapa(nombreCapa) {
+    const seleccionada = capasMapa[nombreCapa];
+    if (!seleccionada) return;
+
+    Object.entries(capasMapa).forEach(([nombre, capa]) => {
+        const activa = nombre === nombreCapa;
+        if (activa && !mapa.hasLayer(capa)) capa.addTo(mapa);
+        if (!activa && mapa.hasLayer(capa)) mapa.removeLayer(capa);
+    });
+    document.querySelectorAll('.mapa-capas button').forEach((boton) => {
+        const activo = boton.dataset.capa === nombreCapa;
+        boton.classList.toggle('activo', activo);
+        boton.setAttribute('aria-pressed', String(activo));
+    });
+}
+
+function configurarMapa() {
+    if (mapa) return;
+
+    mapa = L.map('mapa').setView(CENTRO_MEXICO, 5);
+    const imagenSatelital = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+            maxZoom: 21,
+            maxNativeZoom: 19,
+            attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics y otros proveedores'
+        }
+    );
+    const etiquetasSatelitales = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+        {
+            maxZoom: 21,
+            maxNativeZoom: 19,
+            attribution: 'Límites y lugares &copy; Esri'
+        }
+    );
+    const satelite = L.layerGroup([imagenSatelital, etiquetasSatelitales]).addTo(mapa);
+    const calles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    });
+    capasMapa = { satelite, calles };
+
+    mapa.on('click', (evento) => {
+        colocarMarcador(evento.latlng);
+    });
+
+    document.querySelectorAll('.mapa-capas button').forEach((boton) => {
+        boton.addEventListener('click', () => {
+            seleccionarCapaMapa(boton.dataset.capa);
+        });
+    });
+}
+
 // 3. LÓGICA DEL MODAL Y MAPA
 async function abrirModal(id = null) {
+    solicitudGeocodificacion++;
     const formulario = document.getElementById('form-establecimiento');
     const titulo = document.getElementById('modal-titulo');
     const botonGuardar = document.getElementById('btn-guardar-establecimiento');
@@ -118,45 +377,15 @@ async function abrirModal(id = null) {
     document.getElementById('imagenes-guardadas').hidden = true;
     document.getElementById('lista-imagenes-guardadas').replaceChildren();
     document.getElementById('modal-establecimiento').classList.add('active');
-    
-    // Inicializar mapa (si no existe)
-    if (!mapa) {
-        // Coordenadas por defecto (Centro de México)
-        mapa = L.map('mapa').setView([23.6345, -102.5528], 5);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap'
-        }).addTo(mapa);
-
-        // Evento: Clic en el mapa pone el pin rojo y autocompleta
-        mapa.on('click', async function(e) {
-            const lat = e.latlng.lat;
-            const lng = e.latlng.lng;
-
-            // Guardar coordenadas en inputs ocultos
-            document.getElementById('input-lat').value = lat;
-            document.getElementById('input-lng').value = lng;
-
-            // Poner o mover el pin rojo
-            if (marcador) { mapa.removeLayer(marcador); }
-            marcador = L.marker([lat, lng]).addTo(mapa);
-
-            // Autocompletar dirección con geocodificación inversa (Nominatim API)
-            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`;
-            try {
-                const res = await fetch(url, { headers: { 'Accept-Language': 'es' } });
-                const data = await res.json();
-                document.getElementById('input-direccion').value = data.display_name || `${lat}, ${lng}`;
-            } catch (error) {
-                console.error("Error buscando dirección", error);
-            }
-        });
-    }
+    document.getElementById('resultados-mapa').replaceChildren();
+    configurarMapa();
+    seleccionarCapaMapa('satelite');
 
     if (marcador) {
         mapa.removeLayer(marcador);
         marcador = null;
     }
-    mapa.setView([23.6345, -102.5528], 5);
+    mapa.setView(CENTRO_MEXICO, 5);
 
     if (id) {
         titulo.textContent = 'Editar información del negocio';
@@ -186,8 +415,8 @@ async function abrirModal(id = null) {
                 && Number.isFinite(Number(establecimientoEnEdicion.lat))
                 && Number.isFinite(Number(establecimientoEnEdicion.lng))) {
                 const posicion = [Number(establecimientoEnEdicion.lat), Number(establecimientoEnEdicion.lng)];
-                mapa.setView(posicion, 13);
-                marcador = L.marker(posicion).addTo(mapa);
+                mapa.setView(posicion, 17);
+                colocarMarcador(L.latLng(posicion), false);
             }
         } catch (error) {
             console.error('Error cargando datos para editar:', error);
@@ -203,7 +432,7 @@ async function abrirModal(id = null) {
         if (marcador) { mapa.removeLayer(marcador); marcador = null; }
         document.getElementById('input-lat').value = '';
         document.getElementById('input-lng').value = '';
-        mapa.setView([23.6345, -102.5528], 5);
+        mapa.setView(CENTRO_MEXICO, 5);
     }
 
     // Refrescar el mapa para que cargue bien en el modal
@@ -286,34 +515,167 @@ async function confirmarEliminacion() {
     }
 }
 
-// 4. BUSCADOR DEL MAPA (API Nominatim)
+// 4. BUSCADOR DEL MAPA (Photon: búsqueda tolerante a errores y referencias)
 async function buscarLugar() {
-    const query = document.getElementById('buscador-input').value;
-    if (!query) return;
+    const consulta = document.getElementById('buscador-input').value.trim();
+    const boton = document.getElementById('btn-buscar-lugar');
+    if (!consulta) {
+        mostrarEstadoBusqueda('Escribe una dirección, colonia, negocio o punto de referencia.');
+        return;
+    }
 
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`;
+    const solicitud = ++solicitudGeocodificacion;
+    const textoOriginal = boton.innerHTML;
+    boton.disabled = true;
+    boton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+    mostrarEstadoBusqueda('Buscando ubicaciones similares...');
+
+    const resultados = document.getElementById('resultados-mapa');
+    let coincidenciasLocales = [];
+
     try {
-        const res = await fetch(url);
-        const data = await res.json();
-        
-        if (data.length > 0) {
-            const lat = data[0].lat;
-            const lon = data[0].lon;
-            
-            mapa.setView([lat, lon], 14);
-            
-            if (marcador) { mapa.removeLayer(marcador); }
-            marcador = L.marker([lat, lon]).addTo(mapa);
-            
-            // También guardamos las coordenadas en los inputs ocultos
-            document.getElementById('input-lat').value = lat;
-            document.getElementById('input-lng').value = lon;
-            document.getElementById('input-direccion').value = data[0].display_name;
+        let errorConsultaLocal = false;
+
+        try {
+            const establecimientos = await obtenerEstablecimientosDisponibles();
+            coincidenciasLocales = encontrarEstablecimientosLocales(consulta, establecimientos);
+        } catch (error) {
+            errorConsultaLocal = true;
+            console.error('Error buscando establecimientos registrados:', error);
+        }
+
+        if (solicitud !== solicitudGeocodificacion) return;
+        resultados.replaceChildren();
+        if (coincidenciasLocales.length > 0) {
+            const grupoLocal = crearGrupoResultados(resultados, 'Establecimientos registrados en Miravia');
+            coincidenciasLocales.forEach((establecimiento) => {
+                const detalle = [
+                    establecimiento.direccion,
+                    establecimiento.municipio,
+                    establecimiento.estado,
+                    LABEL_TIPO[establecimiento.tipo] || establecimiento.tipo
+                ].filter(Boolean).join(' · ');
+                agregarOpcionResultado(grupoLocal, establecimiento.nombre, detalle, () => {
+                    const lat = Number(establecimiento.lat);
+                    const lng = Number(establecimiento.lng);
+                    if (!Number.isFinite(lat) || lat < -90 || lat > 90
+                        || !Number.isFinite(lng) || lng < -180 || lng > 180) {
+                        mostrarToast(
+                            `“${establecimiento.nombre}” no tiene coordenadas válidas guardadas. Busca su dirección y coloca el pin en el mapa.`,
+                            'error'
+                        );
+                        return;
+                    }
+
+                    solicitudGeocodificacion++;
+                    boton.disabled = false;
+                    boton.innerHTML = textoOriginal;
+                    const posicion = L.latLng(lat, lng);
+                    colocarMarcador(posicion, false);
+                    mapa.setView(posicion, 18);
+                    document.getElementById('input-direccion').value =
+                        establecimiento.direccion
+                        || [establecimiento.municipio, establecimiento.estado].filter(Boolean).join(', ');
+                    resultados.replaceChildren();
+                });
+            });
+            boton.disabled = false;
+            boton.innerHTML = textoOriginal;
         } else {
-            mostrarToast('No se encontró el lugar. Intenta con otro nombre.', 'error');
+            const estado = document.createElement('p');
+            estado.className = 'ayuda-mapa';
+            estado.textContent = 'Buscando direcciones y lugares en el mapa...';
+            resultados.appendChild(estado);
+        }
+
+        let lugares = [];
+        try {
+            const parametros = new URLSearchParams({
+                q: consulta,
+                limit: '10'
+            });
+            const respuesta = await fetch(`https://photon.komoot.io/api/?${parametros}`);
+            if (!respuesta.ok) {
+                throw new Error(`El servicio de búsqueda respondió con HTTP ${respuesta.status}.`);
+            }
+
+            const resultado = await respuesta.json();
+            if (solicitud !== solicitudGeocodificacion) return;
+            lugares = (resultado.features || []).filter((lugar) =>
+                Array.isArray(lugar.geometry?.coordinates)
+                && lugar.geometry.coordinates.length >= 2
+                && lugar.properties
+            );
+        } catch (error) {
+            if (solicitud !== solicitudGeocodificacion) return;
+            console.error('Error buscando direcciones y lugares:', error);
+            if (coincidenciasLocales.length === 0) {
+                mostrarEstadoBusqueda('No se pudo completar la búsqueda. Revisa tu conexión e inténtalo de nuevo.');
+                return;
+            }
+            const aviso = document.createElement('p');
+            aviso.className = 'ayuda-mapa';
+            aviso.textContent = 'No se pudieron buscar otros lugares, pero puedes elegir los establecimientos registrados arriba.';
+            resultados.appendChild(aviso);
+            return;
+        }
+
+        if (solicitud !== solicitudGeocodificacion) return;
+        lugares.sort((a, b) => {
+            const aEsAreaAmplia = ['country', 'state', 'county'].includes(a.properties.type);
+            const bEsAreaAmplia = ['country', 'state', 'county'].includes(b.properties.type);
+            return Number(aEsAreaAmplia) - Number(bEsAreaAmplia);
+        });
+
+        if (lugares.length > 0) {
+            const grupoMapa = crearGrupoResultados(resultados, 'Direcciones y lugares del mapa');
+            lugares.forEach((lugar) => {
+                const etiqueta = etiquetaUbicacion(lugar.properties);
+                const detalle = [
+                    etiqueta.zona,
+                    etiqueta.tipo && `Tipo: ${etiqueta.tipo}`
+                ].filter(Boolean).join(' · ');
+                agregarOpcionResultado(grupoMapa, etiqueta.nombre, detalle, () => {
+                    const [lng, lat] = lugar.geometry.coordinates;
+                    const posicion = L.latLng(Number(lat), Number(lng));
+                    if (!Number.isFinite(posicion.lat) || !Number.isFinite(posicion.lng)) {
+                        mostrarEstadoBusqueda('No se pudieron leer las coordenadas de ese resultado. Elige otro.');
+                        return;
+                    }
+
+                    solicitudGeocodificacion++;
+                    boton.disabled = false;
+                    boton.innerHTML = textoOriginal;
+                    colocarMarcador(posicion, false);
+                    mapa.setView(posicion, nivelZoomUbicacion(lugar.properties));
+                    document.getElementById('input-direccion').value =
+                        [etiqueta.nombre, etiqueta.zona].filter(Boolean).join(', ');
+                    resultados.replaceChildren();
+                });
+            });
+        }
+
+        if (lugares.length === 0 && coincidenciasLocales.length === 0) {
+            mostrarEstadoBusqueda(errorConsultaLocal
+                ? 'No hubo coincidencias en el mapa y no se pudieron consultar tus establecimientos guardados.'
+                : 'No encontramos coincidencias. Prueba con el nombre registrado, otra forma de escribirlo o añade colonia y ciudad.');
+        } else if (errorConsultaLocal) {
+            const aviso = document.createElement('p');
+            aviso.className = 'ayuda-mapa';
+            aviso.textContent = 'No se pudieron consultar los establecimientos registrados en Miravia.';
+            resultados.appendChild(aviso);
         }
     } catch (error) {
-        console.error("Error buscando lugar", error);
+        if (solicitud !== solicitudGeocodificacion) return;
+        console.error('Error buscando ubicaciones:', error);
+        if (coincidenciasLocales.length === 0) {
+            mostrarEstadoBusqueda('No se pudo completar la búsqueda. Revisa tu conexión e inténtalo de nuevo.');
+        }
+    } finally {
+        if (solicitud === solicitudGeocodificacion) {
+            boton.disabled = false;
+            boton.innerHTML = textoOriginal;
+        }
     }
 }
 
@@ -394,4 +756,10 @@ function mostrarToast(mensaje, tipo = 'exito') {
 // Inicializar al cargar la página
 document.addEventListener('DOMContentLoaded', () => {
     renderEstablecimientos();
+    document.getElementById('buscador-input').addEventListener('keydown', (evento) => {
+        if (evento.key === 'Enter') {
+            evento.preventDefault();
+            void buscarLugar();
+        }
+    });
 });

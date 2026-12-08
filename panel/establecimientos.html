@@ -81,12 +81,16 @@
             <div class="form-group">
                 <label>Ubicación en el mapa *</label>
                 <div class="buscador-mapa">
-                    <input type="text" id="buscador-input" placeholder="Busca tu ciudad (ej. Puerto Escondido)">
-                    <button type="button" onclick="buscarLugar()"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <input type="search" id="buscador-input" placeholder="Busca una dirección, lugar o referencia" autocomplete="off" aria-label="Buscar ubicación">
+                    <button type="button" id="btn-buscar-lugar" onclick="buscarLugar()" aria-label="Buscar ubicación"><i class="fa-solid fa-magnifying-glass"></i></button>
                 </div>
-                <div id="mapa" style="height: 250px; width: 100%; border-radius: 8px; margin-top: 10px; z-index: 1;"></div>
-                
-                <!-- ESTOS SON LOS INPUTS OCULTOS QUE FALTABAN -->
+                <div id="resultados-mapa" class="resultados-mapa" aria-live="polite"></div>
+                <div class="mapa-capas" role="group" aria-label="Tipo de mapa">
+                    <button type="button" class="activo" data-capa="satelite" aria-pressed="true"><i class="fa-solid fa-satellite"></i> Satélite</button>
+                    <button type="button" data-capa="calles" aria-pressed="false"><i class="fa-solid fa-map"></i> Calles</button>
+                </div>
+                <div id="mapa" role="application" aria-label="Mapa para seleccionar la ubicación"></div>
+                <p class="ayuda-mapa">La búsqueda tolera errores de escritura. Confirma el resultado y mueve el pin hasta la entrada exacta.</p>
                 <input type="hidden" id="input-lat" name="lat" value="">
                 <input type="hidden" id="input-lng" name="lng" value="">
             </div>
