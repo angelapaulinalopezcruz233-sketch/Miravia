@@ -347,8 +347,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 "mitla": "../../img/lugares/mitla.jpg",
                 "zona arqueologica de mitla": "../../img/lugares/mitla.jpg",
                 "arbol del tule": "../../img/lugares/arbol-del-tule.jpg",
-                "mazunte": "../../img/lugares/puerto-escondido.png",
-                "bahias de huatulco": "../../img/lugares/puerto-escondido.png",
+                "mazunte": "../../img/lugares/mazunte.jpg",
+                "zipolite": "../../img/lugares/zipolite.jpg",
+                "bahias de huatulco": "../../img/lugares/huatulco.jpg",
                 "ixtlan de juarez": "../../img/lugares/hierve-el-agua.png",
                 "capulalpam de mendez": "../../img/lugares/hierve-el-agua.png",
                 "guelatao de juarez": "../../img/lugares/atractivo.png",
@@ -358,7 +359,8 @@ document.addEventListener("DOMContentLoaded", () => {
             };
             const imagenLugar = lugar.imagen || imagenesLugar[claveLugar] || datos.imagenPortada || "../../img/lugares/atractivo.png";
             tarjeta.innerHTML =
-                `<div class="lugar-foto"><img src="${imagenLugar}" alt="${lugar.nombre}" loading="lazy"></div>` +
+                `<div class="lugar-foto"><img src="${imagenLugar}" alt="${lugar.nombre}" loading="lazy">` +
+                `${lugar.fuenteImagen ? `<a class="credito-imagen-hospedaje" href="${lugar.fuenteImagen}" target="_blank" rel="noopener noreferrer">${lugar.creditoImagen || "Crédito de la imagen"}</a>` : ""}</div>` +
                 `<div class="lugar-cuerpo"><h3>${lugar.nombre}</h3>` +
                 `<p class="descripcion">${lugar.descripcion || ""}</p>` +
                 `<div class="lugar-meta">` +
@@ -371,6 +373,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     evento.currentTarget.src = "../../img/lugares/atractivo.png";
                 }
             });
+            const creditoImagen = tarjeta.querySelector(".credito-imagen-hospedaje");
+            if (creditoImagen) creditoImagen.addEventListener("click", (evento) => evento.stopPropagation());
             const alternarLugar = () => {
                 const indice = plan.lugares.indexOf(lugar);
                 if (indice >= 0) {
@@ -391,6 +395,7 @@ document.addEventListener("DOMContentLoaded", () => {
             };
             tarjeta.addEventListener("click", alternarLugar);
             tarjeta.addEventListener("keydown", (evento) => {
+                if (evento.target.closest("a")) return;
                 if (evento.key === "Enter" || evento.key === " ") {
                     evento.preventDefault();
                     alternarLugar();

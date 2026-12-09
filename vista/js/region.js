@@ -85,8 +85,9 @@
             "puerto escondido": "../../img/lugares/puerto-escondido.png",
             "mitla": "../../img/lugares/mitla.jpg",
             "arbol del tule": "../../img/lugares/arbol-del-tule.jpg",
-            "mazunte": "../../img/lugares/puerto-escondido.png",
-            "bahias de huatulco": "../../img/lugares/puerto-escondido.png",
+            "mazunte": "../../img/lugares/mazunte.jpg",
+            "zipolite": "../../img/lugares/zipolite.jpg",
+            "bahias de huatulco": "../../img/lugares/huatulco.jpg",
             "oaxaca de juarez": "../../img/lugares/oaxaca-de-juarez.jpg"
         };
         return imagenes[clave] || "../../img/lugares/atractivo.png";
@@ -175,18 +176,22 @@
                     <h3>${escapar(lugar.nombre)}</h3>
                     <p>${escapar(lugar.descripcion)}</p>
                     <span class="meta-lugar">${escapar(lugar.ubicacion || regionKey)}</span>
+                    ${lugar.fuenteImagen ? `<a class="credito-imagen-destino" href="${escapar(lugar.fuenteImagen)}" target="_blank" rel="noopener noreferrer">${escapar(lugar.creditoImagen || "Crédito de la imagen")}</a>` : ""}
                 </div>
                 <button class="favorito-region${guardado ? " guardado" : ""}" type="button" aria-label="${guardado ? "Quitar de" : "Agregar a"} favoritos">${guardado ? "♥" : "♡"}</button>`;
             tarjeta.addEventListener("click", (evento) => {
-                if (evento.target.closest(".favorito-region")) return;
+                if (evento.target.closest(".favorito-region, .credito-imagen-destino")) return;
                 irAPlanearViaje(lugar);
             });
             tarjeta.addEventListener("keydown", (evento) => {
+                if (evento.target.closest("a")) return;
                 if (evento.key === "Enter" || evento.key === " ") {
                     evento.preventDefault();
                     irAPlanearViaje(lugar);
                 }
             });
+            const creditoImagen = tarjeta.querySelector(".credito-imagen-destino");
+            if (creditoImagen) creditoImagen.addEventListener("click", (evento) => evento.stopPropagation());
             tarjeta.querySelector(".favorito-region").addEventListener("click", (evento) => {
                 evento.stopPropagation();
                 alternarFavorito(lugar.nombre);

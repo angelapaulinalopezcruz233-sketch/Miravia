@@ -53,6 +53,7 @@ main { max-width: 1500px; margin: 0 auto; padding: 12px 18px 18px; }
 .info-lugar h3 { margin: 0 0 4px; overflow: hidden; color: #263f40; font-size: 14px; line-height: 1.35; text-overflow: ellipsis; }
 .info-lugar p { display: -webkit-box; margin: 0 0 6px; overflow: hidden; color: #536967; font-size: 13px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .info-lugar .meta-lugar { color: #526966; font-size: 12px; }
+.credito-imagen-destino { display: inline-block; margin-top: 4px; color: #47796f; font-size: 10px; text-decoration: underline; }
 .tipo-lugar { display: inline-block; margin-bottom: 4px; padding: 3px 6px; border-radius: 8px; background: #edf7f3; color: #216b5d; font-size: 12px; font-weight: 800; text-transform: uppercase; }
 .favorito-region { position: absolute; top: 5px; right: 5px; display: grid; width: 36px; height: 36px; place-items: center; border: 0; border-radius: 50%; background: #fff; color: #667d79; font-size: 20px; cursor: pointer; }
 .favorito-region.guardado { color: #d84f55; }

@@ -1698,6 +1698,7 @@ body {
 }
 
 .lugar-foto {
+    position: relative;
     height: 112px;
     overflow: hidden;
     background: #e5efeb;
