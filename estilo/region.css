@@ -36,11 +36,8 @@ main { max-width: 1500px; margin: 0 auto; padding: 12px 18px 18px; }
 .titulo-region .paso { display: inline-block; margin-bottom: 4px; color: #0c7366; font-size: 14px; font-weight: 800; }
 .titulo-region h1 { margin: 0; color: #173c3d; font-size: clamp(26px, 2.2vw, 32px); line-height: 1.15; }
 .titulo-region p { margin: 5px 0 0; color: #536c6c; font-size: 15px; line-height: 1.45; }
-.volver-estado { min-height: 44px; padding: 10px 16px; border: 1px solid #d6e5e0; border-radius: 24px; background: #fff; color: #0c6d62; font-size: 14px; font-weight: 700; white-space: nowrap; }
-
-.filtros-region { display: flex; gap: 9px; margin: 0 0 12px; overflow-x: auto; scrollbar-width: thin; }
-.filtro { min-height: 44px; flex: 0 0 auto; padding: 9px 15px; border: 1px solid #e0e9e6; border-radius: 22px; background: #fff; color: #435d5d; font-size: 14px; font-weight: 700; cursor: pointer; }
-.filtro.activo { border-color: #0d8c76; background: #0d8c76; color: #fff; }
+.volver-estado { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; margin-top: 10px; padding: 10px 16px; border: 1px solid #d6e5e0; border-radius: 24px; background: #fff; color: #0c6d62; font-size: 15px; font-weight: 700; white-space: nowrap; transition: background .16s, border-color .16s, transform .16s; }
+.volver-estado:hover { transform: translateY(-1px); border-color: #b7d9d0; background: #fbfefd; }
 
 .explorador { display: grid; grid-template-columns: minmax(330px, 380px) minmax(0, 1fr); height: min(72vh, 690px); min-height: 470px; overflow: hidden; border: 1px solid #e0eae7; border-radius: 14px; background: #fff; box-shadow: 0 8px 28px rgba(27, 62, 57, .08); }
 .lista-region { display: flex; min-height: 0; flex-direction: column; border-right: 1px solid #e3ebe9; }
@@ -76,7 +73,7 @@ main { max-width: 1500px; margin: 0 auto; padding: 12px 18px 18px; }
 .resumen-mapa #resumenConteo { color: #126c5e; font-size: 13px; font-weight: 700; }
 .resumen-mapa button { min-height: 44px; flex: 0 0 auto; padding: 10px 14px; border: 0; border-radius: 22px; background: #0d806e; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; transition: background .16s, transform .16s; }
 .resumen-mapa button:hover { transform: translateY(-1px); background: #096b5d; }
-.resumen-mapa button:focus-visible, .filtro:focus-visible, .volver-estado:focus-visible, .favorito-region:focus-visible { outline: 3px solid #f3a64a; outline-offset: 2px; }
+.resumen-mapa button:focus-visible, .volver-estado:focus-visible, .favorito-region:focus-visible { outline: 3px solid #f3a64a; outline-offset: 2px; }
 .capas-mapa { position: absolute; z-index: 500; right: 12px; bottom: 14px; display: flex; gap: 2px; padding: 3px; border: 1px solid #e0e8e5; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px #274a4422; }
 .capas-mapa button { min-height: 40px; padding: 7px 10px; border: 0; border-radius: 5px; background: transparent; color: #405b59; font-size: 13px; cursor: pointer; }
 .capas-mapa button.activo { background: #e9f4f0; color: #0e7567; font-weight: 800; }
@@ -90,7 +87,7 @@ main { max-width: 1500px; margin: 0 auto; padding: 12px 18px 18px; }
     .titulo-region { align-items: flex-start; }
     .titulo-region h1 { font-size: 25px; }
     .titulo-region p { max-width: 280px; font-size: 14px; line-height: 1.4; }
-    .volver-estado { padding: 9px 12px; font-size: 13px; }
+    .volver-estado { min-height: 44px; padding: 9px 13px; font-size: 14px; }
     .explorador { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(190px, 38%) minmax(280px, 1fr); height: calc(100vh - 206px); min-height: 510px; }
     .lista-region { min-width: 0; border-right: 0; border-bottom: 1px solid #e3ebe9; }
     .tarjetas-region { display: flex; min-width: 0; gap: 8px; overflow-x: auto; overflow-y: hidden; padding-bottom: 8px; }
@@ -107,8 +104,7 @@ main { max-width: 1500px; margin: 0 auto; padding: 12px 18px 18px; }
     .titulo-region { margin-bottom: 8px; }
     .titulo-region .paso { font-size: 12px; }
     .titulo-region p { font-size: 14px; }
-    .volver-estado { max-width: 130px; white-space: normal; text-align: center; }
-    .filtros-region { margin-bottom: 8px; }
+    .volver-estado { min-height: 42px; padding: 8px 11px; font-size: 13px; }
     .explorador { height: calc(100vh - 250px); }
     .resumen-mapa { width: calc(100% - 20px); }
     .resumen-mapa button { padding: 10px 11px; font-size: 13px; }

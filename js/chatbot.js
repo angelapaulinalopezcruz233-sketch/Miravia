@@ -16,6 +16,8 @@
       background:linear-gradient(135deg,#0e7c6b,#12b48f);color:#fff;font-size:26px;cursor:pointer;
       box-shadow:0 10px 28px rgba(14,124,107,.45);transition:transform .2s ease}
     .chat-flotante:hover{transform:scale(1.08)}
+    .chat-flotante::after{content:'MIRI';position:absolute;right:-12px;bottom:-2px;background:#113a40;color:#fff;font-size:9px;font-weight:800;
+      line-height:1;padding:4px 6px;border-radius:99px;border:2px solid #fff}
     .chat-panel{position:fixed;left:22px;bottom:94px;z-index:9991;width:min(340px,calc(100vw - 44px));height:440px;
       max-height:calc(100vh - 130px);background:#fff;border-radius:20px;box-shadow:0 24px 64px rgba(0,0,0,.3);
       display:flex;flex-direction:column;overflow:hidden;opacity:0;pointer-events:none;transform:translateY(16px);transition:.25s ease}
@@ -54,7 +56,7 @@
   panel.innerHTML = `
     <div class="chat-cabecera">
       <div class="chat-avatar">🤖</div>
-      <div><strong>Miria · Asistente MIRAVIA</strong><small>En línea · te ayudo a planear tu viaje</small></div>
+      <div><strong>MIRI · Asistente MIRAVIA</strong><small>En línea · conoce todo el sistema</small></div>
       <button class="chat-cerrar" type="button" aria-label="Cerrar chat">✕</button>
     </div>
     <div class="chat-mensajes"></div>
@@ -80,62 +82,30 @@
   /* ------------------------------------------
      BASE DE CONOCIMIENTO DEL ASISTENTE
   ------------------------------------------ */
-  const responder = (pregunta) => {
-    const texto = pregunta.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-
-    const tiene = (...palabras) => palabras.some((palabra) => texto.includes(palabra));
-
-    if (tiene('hola', 'buenas', 'buen dia', 'buenas tardes', 'buenas noches'))
-      return '¡Hola! 👋 Soy Miria, tu asistente de viajes. Puedo recomendarte destinos, hoteles o comida. ¿Qué te gustaría explorar hoy?';
-
-    if (tiene('hotel', 'hosped', 'dormir', 'alojam'))
-      return '🏨 En la sección Hospedaje encuentras hoteles en Oaxaca de Juárez con precios desde $650 por noche.\nPuedes filtrar por tipo, precio y calificación, y reservar desde "Ver detalles". ¿Quieres que te lleve ahí?';
-    if (tiene('reserv', 'reserva'))
-      return 'Para reservar: entra a Hospedaje, presiona "Ver detalles" en el hotel que te guste, elige fechas y huéspedes, y presiona "Reservar ahora". Tu reserva aparecerá en "Mis viajes". 🗓️';
-
-    if (tiene('comida', 'comer', 'restaurant', 'gastronom', 'taco', 'mole', 'tamales'))
-      return '🍴 En la sección Comida tienes restaurantes oaxaqueños, mercados y cafeterías desde $120 por persona.\nPuedes filtrar por tipo de cocina y precio. ¿Te llevo a esa sección?';
-
-    if (tiene('destino', 'estado', 'visitar', 'lugares', 'atracc'))
-      return '🗺️ En el explorador de destinos puedes elegir cualquiera de los 28 estados de México y ver sus lugares turísticos.\nPor ahora Chiapas y Oaxaca tienen municipios con información completa. ¿Te llevo al explorador?';
-
-    if (tiene('oaxaca'))
-      return '🏛️ ¡Oaxaca de Juárez es una joya! No te pierdas el Templo de Santo Domingo, el Mercado Benito Juárez, Monte Albán y Hierve el Agua.\nEn la página del destino tienes el mapa con los puntos turísticos marcados. 📍';
-
-    if (tiene('chiapas', 'san cristobal', 'tuxtla', 'canyon', 'cañon'))
-      return '🌲 Chiapas te espera con San Cristóbal de las Casas, Tuxtla Gutiérrez y el Cañón del Sumidero.\nEntra al explorador de destinos, selecciona Chiapas y luego un municipio.';
-
-    if (tiene('playa', 'cancun', 'quintana', 'caribe'))
-      return '🏖️ Si buscas playa, Cancún y la Riviera Maya (Quintana Roo) son ideales: aguas cristalinas y zonas arqueológicas.\nPronto tendremos su página dedicada. Mientras tanto explora el explorador de estados.';
-
-    if (tiene('precio', 'cuanto cuesta', 'costo', 'barato', 'presupuesto', 'economico'))
-      return '💰 Precios de referencia:\n· Hoteles: desde $650 MXN por noche\n· Comida: desde $120 MXN por persona\n· Cabañas: desde $900 MXN\nPuedes filtrar por tu presupuesto en las secciones de Hospedaje y Comida.';
-
-    if (tiene('favorito', 'corazon', 'corazón'))
-      return '♡ Guarda tus destinos favoritos con el corazón que aparece en cada tarjeta. Los verás reunidos en "Mis viajes". ♥';
-
-    if (tiene('mis viaje', 'plan', 'itinerario', 'reserva cancel'))
-      return '🧳 En "Mis viajes" (menú superior) encuentras 3 cosas:\n· Tus reservas de hotel con fechas y totales\n· Tu plan de viaje con los lugares guardados\n· Tus favoritos\nTambién puedes cancelar reservas desde ahí.';
-
-    if (tiene('cancel'))
-      return 'Puedes cancelar una reserva desde "Mis viajes": presiona la ✕ junto a la reserva que ya no quieres. Sin costos extras. ✅';
-
-    if (tiene('mapa', 'ubicacion', 'ubicación', 'donde estoy', 'dónde estoy', 'gps'))
-      return '📍 La página principal muestra tu ubicación actual en el mapa (si permites el acceso a tu ubicación en el navegador).\nDesde ahí puedes moverte por el mapa con los botones + y −.';
-
-    if (tiene('filtr', 'buscar', 'busqueda', 'búsqueda'))
-      return '🔎 Para encontrar lo que buscas:\n· Usa la barra de búsqueda de la página principal para destinos\n· En Hospedaje y Comida usa los filtros de tipo, precio y calificación\n· Presiona "Aplicar filtros" y "Limpiar" para restablecer.';
-
-    if (tiene('gracias', 'perfecto', 'excelente', 'genial'))
-      return '¡Con gusto! 🌟 Si necesitas algo más, aquí estoy. ¡Que tengas un excelente viaje! 🇲🇽';
-
-    if (tiene('adios', 'adiós', 'chao', 'hasta luego', 'bye'))
-      return '¡Hasta pronto! ✈️ Recuerda guardar tus destinos favoritos. ¡Buen viaje!';
-
-    if (tiene('ayuda', 'que puedes hacer', 'qué puedes hacer', 'como funcionas', 'cómo funcionas'))
-      return 'Soy Miria y puedo ayudarte con:\n· 🗺️ Recomendaciones de destinos y estados\n· 🏨 Información de hoteles y cómo reservar\n· 🍴 Dónde comer\n· 💰 Precios y presupuestos\n· 🧳 Tus reservas, planes y favoritos\nEscribe tu pregunta o toca una sugerencia.';
-
-    return 'Hmm, no estoy seguro de entender. 🤔 Puedo ayudarte con destinos, hoteles, comida, precios o tus reservas.\nPrueba tocando una de las sugerencias que aparecen abajo. 💬';
+  const responder = async (pregunta) => {
+    try {
+      const respuesta = await fetch(RAIZ + 'api/chatbot.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pregunta })
+      });
+      const datos = await respuesta.json();
+      if (!respuesta.ok || !datos.ok) throw new Error(datos.error || 'MIRI no pudo responder.');
+      return {
+        texto: datos.respuesta,
+        redirigir: datos.redirigir,
+        botonRedireccion: datos.boton_redireccion,
+        preguntarRedireccion: Boolean(datos.preguntar_redireccion)
+      };
+    } catch (error) {
+      console.error(error);
+      return {
+        texto: 'Ahora mismo no puedo consultar la información del sistema. Revisa tu conexión e inténtalo de nuevo.',
+        redirigir: null,
+        botonRedireccion: null,
+        preguntarRedireccion: false
+      };
+    }
   };
 
   const SUGERENCIAS = [
@@ -146,26 +116,49 @@
     { texto: '❓ ¿Qué puedes hacer?', accion: null }
   ];
 
-  const responderYAgregar = (pregunta) => {
+  const responderYAgregar = async (pregunta) => {
     agregarMensaje(pregunta, true);
-    const respuesta = responder(pregunta);
-    window.setTimeout(() => {
-      agregarMensaje(respuesta, false);
-      const llevaA = respuesta.match(/¿Te llevo a esa sección\?|¿Te llevo al explorador\?|¿Quieres que te lleve ahí\?/);
-      if (llevaA) {
+    const cargando = document.createElement('div');
+    cargando.className = 'chat-msg bot';
+    cargando.textContent = 'MIRI está revisando MIRAVIA…';
+    mensajes.appendChild(cargando);
+    mensajes.scrollTop = mensajes.scrollHeight;
+
+    const resultado = await responder(pregunta);
+    const respuesta = resultado.texto;
+    cargando.remove();
+    agregarMensaje(respuesta, false);
+
+    if (resultado.preguntarRedireccion) {
+      const acciones = document.createElement('div');
+      acciones.className = 'chat-sugerencias';
+      acciones.style.padding = '0';
+      ['Sí', 'No'].forEach((respuestaBoton) => {
         const boton = document.createElement('button');
         boton.type = 'button';
-        boton.textContent = 'Sí, llévame ➜';
-        boton.style.cssText = 'align-self:flex-start;border:none;background:#0e7c6b;color:#fff;font-weight:700;font-size:12.5px;padding:7px 13px;border-radius:99px;cursor:pointer';
+        boton.textContent = respuestaBoton;
         boton.addEventListener('click', () => {
-          if (/hotel|hosped/.test(respuesta)) location.href = RAIZ + 'vista/pagina/hoteles.html';
-          else if (/Comida|restaurant/.test(respuesta)) location.href = RAIZ + 'vista/pagina/comida.html';
-          else location.href = RAIZ + 'inicio.html?destinos=1';
+          acciones.remove();
+          responderYAgregar(respuestaBoton);
         });
-        mensajes.appendChild(boton);
-        mensajes.scrollTop = mensajes.scrollHeight;
-      }
-    }, 550);
+        acciones.appendChild(boton);
+      });
+      mensajes.appendChild(acciones);
+      mensajes.scrollTop = mensajes.scrollHeight;
+    } else if (resultado.redirigir) {
+      const acciones = document.createElement('div');
+      acciones.className = 'chat-sugerencias';
+      acciones.style.padding = '0';
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.textContent = resultado.botonRedireccion || 'Visitar destino';
+      boton.addEventListener('click', () => {
+        window.location.href = RAIZ + resultado.redirigir;
+      });
+      acciones.appendChild(boton);
+      mensajes.appendChild(acciones);
+      mensajes.scrollTop = mensajes.scrollHeight;
+    }
   };
 
   const pintarSugerencias = () => {
@@ -197,7 +190,7 @@
   });
 
   const bienvenida = () => {
-    agregarMensaje('¡Hola! 👋 Soy Miria, tu asistente de MIRAVIA.\nPuedo ayudarte con destinos, hoteles, comida, precios y tus reservas. Escribe o toca una sugerencia. 😊', false);
+    agregarMensaje('¡Hola! 👋 Soy MIRI, tu asistente de MIRAVIA.\nConozco los destinos, municipios, hoteles, restaurantes, atracciones y funciones del sistema. ¿Qué te gustaría revisar? 😊', false);
   };
 
   document.body.appendChild(botonFlotante);
