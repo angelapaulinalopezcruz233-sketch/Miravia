@@ -7,16 +7,17 @@
 }
 
 :root {
-    --turquesa: #0ea5a5;
-    --turquesa-oscuro: #0b7d7d;
-    --azul: #2563eb;
-    --verde: #16a34a;
-    --naranja: #ea580c;
-    --morado: #7c3aed;
-    --gris-fondo: #f4f6f9;
-    --gris-borde: #e5e7eb;
-    --gris-texto: #6b7280;
-    --texto: #1f2937;
+    --turquesa: #0F9D9A;
+    --turquesa-oscuro: #0F766E;
+    --azul: #2563EB;
+    --verde: #22C55E;
+    --naranja: #F59E0B;
+    --morado: #2563EB;
+    --gris-fondo: #F8FAFC;
+    --gris-sidebar: #F1F5F9;
+    --gris-borde: #E2E8F0;
+    --gris-texto: #64748B;
+    --texto: #0F172A;
     --blanco: #ffffff;
 }
 
@@ -34,7 +35,7 @@ body {
 /* ===== SIDEBAR ===== */
 .sidebar {
     width: 250px;
-    background: var(--blanco);
+    background: var(--gris-sidebar);
     border-right: 1px solid var(--gris-borde);
     display: flex;
     flex-direction: column;
@@ -85,7 +86,7 @@ body {
 }
 
 .menu-item:hover {
-    background: #f0fdfa;
+    background: #CCFBF1;
     color: var(--turquesa-oscuro);
 }
 
@@ -341,10 +342,10 @@ body {
     font-weight: 600;
 }
 
-.badge.confirmada { background: #dcfce7; color: #166534; }
-.badge.pendiente  { background: #fef9c3; color: #854d0e; }
-.badge.completada { background: #dbeafe; color: #1e40af; }
-.badge.cancelada  { background: #fee2e2; color: #991b1b; }
+.badge.confirmada { background: #DCFCE7; color: #166534; border: 1px solid #22C55E; }
+.badge.pendiente  { background: #FFFBEB; color: #854D0E; border: 1px solid #F59E0B; }
+.badge.completada { background: #DCFCE7; color: #166534; border: 1px solid #22C55E; }
+.badge.cancelada  { background: #FEF2F2; color: #991B1B; border: 1px solid #EF4444; }
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 900px) {
@@ -557,7 +558,7 @@ body {
 }
 
 /* ===== BADGES ADICIONALES ===== */
-.badge.cobrada { background: #dcfce7; color: #166534; }
+.badge.cobrada { background: #DCFCE7; color: #166534; border: 1px solid #22C55E; }
 
 /* ===== BOTÓN MINI (en tabla) ===== */
 .btn-mini {
@@ -587,7 +588,7 @@ body {
     font-size: 0.85rem;
 }
 /* ===== BADGE PAGADO ===== */
-.badge.pagado { background: #dcfce7; color: #166534; }
+.badge.pagado { background: #DCFCE7; color: #166534; border: 1px solid #22C55E; }
 
 /* ===== TABLA CON SCROLL HORIZONTAL ===== */
 .tabla-scroll {
@@ -994,8 +995,8 @@ body {
     font-size: 1.6rem;
 }
 .estab-icono.hotel       { background: #2563eb; }
-.estab-icono.restaurante { background: #ea580c; }
-.estab-icono.atraccion   { background: #7c3aed; }
+.estab-icono.restaurante { background: #F59E0B; }
+.estab-icono.atraccion   { background: #2563EB; }
 
 .estab-estado {
     background: #dcfce7;
@@ -1172,7 +1173,7 @@ input:checked + .slider:before { transform: translateX(22px); }
     transform: translateY(0);
 }
 .toast-exito { background: var(--verde); }
-.toast-error { background: #dc2626; }
+.toast-error { background: #EF4444; }
 
 .imagenes-guardadas {
     margin-top: 12px;

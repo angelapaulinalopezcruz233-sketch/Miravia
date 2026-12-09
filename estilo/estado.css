@@ -6,8 +6,8 @@ code vista/estados/estado.html/* =========================================
 
 body {
     font-family: "Segoe UI", Arial, sans-serif;
-    background: #f4faf8;
-    color: #1d3f3a;
+    background: #F8FAFC;
+    color: #0F172A;
     overflow-x: hidden;
 }
 
@@ -31,7 +31,7 @@ a { text-decoration: none; color: inherit; }
     gap: 10px;
     font-size: 22px;
     font-weight: 800;
-    color: #0e7c6b;
+    color: #0F9D9A;
 }
 
 .barra-marca {
@@ -53,7 +53,7 @@ a { text-decoration: none; color: inherit; }
     align-items: center;
     gap: 14px;
     padding: 6px 20px;
-    background: linear-gradient(135deg, #0c5a4d, #12b48f);
+    background: linear-gradient(135deg, #0F9D9A 0%, #2563EB 100%);
     color: #fff;
     text-align: center;
 }
@@ -342,7 +342,7 @@ a { text-decoration: none; color: inherit; }
 }
 
 .tarjeta-destino-region:focus-visible {
-    outline: 3px solid #0e7c6b;
+    outline: 3px solid #0F9D9A;
     outline-offset: 3px;
 }
 
@@ -708,10 +708,10 @@ a { text-decoration: none; color: inherit; }
     display: block;
     margin: 12px auto 4px;
     padding: 10px 20px;
-    border: 1.5px solid #0e7c6b;
+    border: 1.5px solid #0F9D9A;
     border-radius: 99px;
     background: #fff;
-    color: #0c5a4d;
+    color: #0F9D9A;
     font: inherit;
     font-size: 14px;
     font-weight: 800;
@@ -745,7 +745,7 @@ a { text-decoration: none; color: inherit; }
     flex: 0 0 auto;
     background: #e2f6ef;
     border: 1px solid #c5e9dd;
-    color: #0e7c6b;
+    color: #0F9D9A;
     font-weight: 800;
     padding: 10px 18px;
     border-radius: 99px;
@@ -893,7 +893,7 @@ a { text-decoration: none; color: inherit; }
 
 .resultado-busqueda-mapa:hover,
 .resultado-busqueda-mapa:focus-visible {
-    border-color: #0e7c6b;
+    border-color: #0F9D9A;
     background: #f2f8f6;
     outline: none;
 }
@@ -1095,7 +1095,7 @@ a { text-decoration: none; color: inherit; }
 .tipo-etiqueta {
     align-self: flex-start;
     background: #e2f6ef;
-    color: #0e7c6b;
+    color: #0F9D9A;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.08em;
@@ -1124,7 +1124,7 @@ a { text-decoration: none; color: inherit; }
 
 .btn-detalles {
     border: none;
-    background: #0e7c6b;
+    background: #0F9D9A;
     color: #fff;
     font-weight: 800;
     padding: 10px 16px;
@@ -1133,7 +1133,7 @@ a { text-decoration: none; color: inherit; }
     font-size: 13.5px;
 }
 
-.btn-detalles:hover { background: #0c5a4d; }
+.btn-detalles:hover { background: #0F766E; }
 
 /* FOOTER */
 
@@ -1266,5 +1266,166 @@ a { text-decoration: none; color: inherit; }
     .mapa-principal #mapaEstado {
         height: 70vh;
         min-height: 420px;
+    }
+}
+
+.barra {
+    justify-content: flex-start;
+    padding: 12px clamp(16px, 4vw, 48px);
+}
+
+.barra-marca {
+    gap: clamp(16px, 3vw, 28px);
+}
+
+.migas-estado {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #0F172A;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.miga-mexico {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: #0F9D9A;
+    color: #fff;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.miga-mexico:hover {
+    transform: translateY(-1px);
+    background: #0F766E;
+}
+
+.separador-migas {
+    color: #64748B;
+    font-size: 20px;
+}
+
+.hero-estado {
+    min-height: 0;
+    display: block;
+    padding: 14px clamp(16px, 4vw, 48px);
+    background: #F1F5F9;
+    color: #0F172A;
+    text-align: left;
+}
+
+.hero-contenido {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.hero-contenido .buscador-mapa {
+    width: min(760px, 100%);
+    margin: 0;
+}
+
+.mapa-caja.mapa-principal {
+    margin-top: 0;
+}
+
+@media (max-width: 480px) {
+    .barra {
+        padding: 10px 12px;
+    }
+
+    .barra-marca {
+        gap: 12px;
+    }
+
+    .barra .logo {
+        gap: 6px;
+        font-size: 17px;
+    }
+
+    .barra .logo .logo-icono {
+        font-size: 20px;
+    }
+
+    .migas-estado {
+        gap: 6px;
+        font-size: 13px;
+    }
+
+    .miga-mexico {
+        min-height: 36px;
+        padding: 0 12px;
+    }
+
+    .hero-estado {
+        padding: 10px 12px;
+    }
+}
+
+.card-region-mapa {
+    z-index: 1100;
+    width: min(350px, calc(100vw - 32px));
+    max-height: calc(100% - 16px);
+    overflow-y: auto;
+}
+
+.hero-estado {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) 160px;
+    gap: 16px;
+    padding: 18px max(20px, calc((100vw - 1200px) / 2));
+    text-align: left;
+}
+
+.hero-contenido {
+    max-width: none;
+    margin: 0;
+}
+
+.hero-estado h1 {
+    margin: 0;
+    font-size: clamp(20px, 2.2vw, 26px);
+    line-height: 1.2;
+    text-align: left;
+}
+
+.hero-estado h1 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.hero-estado h1 a:hover {
+    color: #E0F2FE;
+}
+
+.hero-contenido .buscador-mapa {
+    width: min(575px, 100%);
+    margin: 10px 0 0;
+}
+
+.hero-estado > .datos-mapa {
+    align-self: center;
+}
+
+@media (max-width: 760px) {
+    .hero-estado {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        padding: 16px;
+    }
+
+    .hero-contenido .buscador-mapa {
+        width: min(575px, 100%);
+        margin: 10px 0 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-estado {
+        gap: 8px;
+        padding: 14px 12px;
     }
 }

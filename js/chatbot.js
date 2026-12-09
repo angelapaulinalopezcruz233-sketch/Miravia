@@ -13,14 +13,14 @@
   const estilos = document.createElement('style');
   estilos.textContent = `
     .chat-flotante{position:fixed;left:22px;bottom:22px;z-index:9990;width:60px;height:60px;border:none;border-radius:50%;
-      background:linear-gradient(135deg,#0e7c6b,#12b48f);color:#fff;font-size:26px;cursor:pointer;
-      box-shadow:0 10px 28px rgba(14,124,107,.45);transition:transform .2s ease}
+      background:#14B8A6;color:#fff;font-size:26px;cursor:pointer;
+      box-shadow:0 10px 28px rgba(20,184,166,.4);transition:transform .2s ease}
     .chat-flotante:hover{transform:scale(1.08)}
     .chat-panel{position:fixed;left:22px;bottom:94px;z-index:9991;width:min(340px,calc(100vw - 44px));height:440px;
-      max-height:calc(100vh - 130px);background:#fff;border-radius:20px;box-shadow:0 24px 64px rgba(0,0,0,.3);
+      max-height:calc(100vh - 130px);background:rgba(255,255,255,.75);backdrop-filter:blur(20px);border-radius:20px;box-shadow:0 24px 64px rgba(0,0,0,.3);
       display:flex;flex-direction:column;overflow:hidden;opacity:0;pointer-events:none;transform:translateY(16px);transition:.25s ease}
     .chat-panel.abierto{opacity:1;pointer-events:auto;transform:translateY(0)}
-    .chat-cabecera{background:linear-gradient(135deg,#0e7c6b,#12b48f);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+    .chat-cabecera{background:#14B8A6;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
     .chat-cabecera .chat-avatar{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:20px}
     .chat-cabecera strong{display:block;font-size:15px}
     .chat-cabecera small{opacity:.85;font-size:12px}
@@ -28,15 +28,15 @@
     .chat-mensajes{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f4faf8}
     .chat-msg{max-width:82%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.5}
     .chat-msg.bot{background:#fff;color:#1d3f3a;border-bottom-left-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.06);white-space:pre-line}
-    .chat-msg.usuario{background:#0e7c6b;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+    .chat-msg.usuario{background:#14B8A6;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
     .chat-sugerencias{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px;background:#f4faf8}
-    .chat-sugerencias button{border:1.5px solid #bfe3d9;background:#fff;color:#0e7c6b;font-weight:700;font-size:12px;
+    .chat-sugerencias button{border:1.5px solid #99F6E4;background:#fff;color:#0F766E;font-weight:700;font-size:12px;
       padding:6px 11px;border-radius:99px;cursor:pointer}
     .chat-sugerencias button:hover{background:#e2f6ef}
     .chat-entrada{display:flex;gap:8px;padding:10px;border-top:1.5px solid #e4f1ec;background:#fff}
     .chat-entrada input{flex:1;padding:10px 13px;border:1.5px solid #cfe5df;border-radius:99px;font-family:inherit;font-size:13.5px;outline:none}
-    .chat-entrada input:focus{border-color:#12b48f}
-    .chat-entrada button{width:42px;height:42px;border:none;border-radius:50%;background:#0e7c6b;color:#fff;font-size:17px;cursor:pointer}
+    .chat-entrada input:focus{border-color:#14B8A6}
+    .chat-entrada button{width:42px;height:42px;border:none;border-radius:50%;background:#14B8A6;color:#fff;font-size:17px;cursor:pointer}
   `;
   document.head.appendChild(estilos);
 
@@ -156,7 +156,7 @@
         const boton = document.createElement('button');
         boton.type = 'button';
         boton.textContent = 'Sí, llévame ➜';
-        boton.style.cssText = 'align-self:flex-start;border:none;background:#0e7c6b;color:#fff;font-weight:700;font-size:12.5px;padding:7px 13px;border-radius:99px;cursor:pointer';
+        boton.style.cssText = 'align-self:flex-start;border:none;background:#14B8A6;color:#fff;font-weight:700;font-size:12.5px;padding:7px 13px;border-radius:99px;cursor:pointer';
         boton.addEventListener('click', () => {
           if (/hotel|hosped/.test(respuesta)) location.href = RAIZ + 'vista/pagina/hoteles.html';
           else if (/Comida|restaurant/.test(respuesta)) location.href = RAIZ + 'vista/pagina/comida.html';

@@ -4,22 +4,23 @@
 
 :root {
 
-    --aqua: #00BFA6;
-    --aqua-light: #DFF8F3;
+    --aqua: #0F9D9A;
+    --aqua-light: #CCFBF1;
 
-    --green: #2DBE7F;
-    --green-dark: #087F5B;
+    --green: #22C55E;
+    --green-dark: #0F766E;
 
-    --yellow: #FFC857;
+    --yellow: #F59E0B;
+    --blue: #2563EB;
 
-    --background: #F4FBF9;
+    --background: #F8FAFC;
 
-    --text: #123B36;
-    --text-light: #66817B;
+    --text: #0F172A;
+    --text-light: #64748B;
 
     --white: #FFFFFF;
 
-    --border: #DCEBE7;
+    --border: #E2E8F0;
 
     --shadow: 0 8px 25px rgba(18, 59, 54, 0.08);
 
@@ -305,13 +306,7 @@ main {
 
     align-items: center;
 
-    background:
-        linear-gradient(
-            120deg,
-            #DFF8F3 0%,
-            #EAFBF5 55%,
-            #D2F2E6 100%
-        );
+    background: linear-gradient(135deg, #0F9D9A 0%, #2563EB 100%);
 }
 
 
@@ -355,7 +350,7 @@ main {
 
     letter-spacing: -2px;
 
-    color: var(--text);
+    color: var(--white);
 
     margin-bottom: 20px;
 }
@@ -363,7 +358,7 @@ main {
 
 .hero h1 span {
 
-    color: var(--aqua);
+    color: #F59E0B;
 }
 
 
@@ -373,7 +368,7 @@ main {
 
     font-size: 16px;
 
-    color: var(--text-light);
+    color: rgba(255, 255, 255, 0.9);
 
     margin-bottom: 28px;
 }
@@ -485,7 +480,7 @@ main {
 
     border-radius: 30px;
 
-    background: rgba(255,255,255,0.7);
+    background: rgba(255,255,255,0.85);
 
     color: var(--text);
 
@@ -543,7 +538,7 @@ main {
 
     top: 30px;
 
-    background: rgba(0,191,166,0.13);
+    background: rgba(255,255,255,0.08);
 }
 
 
@@ -557,7 +552,7 @@ main {
 
     top: 90px;
 
-    background: rgba(45,190,127,0.15);
+    background: rgba(255,255,255,0.12);
 }
 
 

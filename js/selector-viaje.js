@@ -43,6 +43,9 @@ document.addEventListener("DOMContentLoaded", () => {
         { valor: "zacatecas",          nombre: "Zacatecas",          coords: [22.77, -102.58], color: "#d32f2f" }
     ];
 
+    const marcadoresPorEstado = new Map();
+    let estadoActivo = null;
+
     /* ------------------------------------------
        ESTADO MÁS CERCANO AL PUNTO TOCADO
     ------------------------------------------ */
@@ -74,14 +77,15 @@ document.addEventListener("DOMContentLoaded", () => {
     function seleccionarEstado(estado, marcador = null) {
         if (marcadorActivo) {
             marcadorActivo.getElement()?.querySelector(".marcador-estado")?.classList.remove("marcador-estado--seleccionado");
-            marcadorActivo.closeTooltip();
+            marcadorActivo.closePopup();
         }
         if (!estado) return;
 
+        estadoActivo = estado;
         if (marcador) {
             marcadorActivo = marcador;
             marcadorActivo.getElement()?.querySelector(".marcador-estado")?.classList.add("marcador-estado--seleccionado");
-            marcadorActivo.openTooltip();
+            marcadorActivo.openPopup();
         }
 
         document.dispatchEvent(new CustomEvent("miravia:estado-elegido", {
@@ -97,11 +101,39 @@ document.addEventListener("DOMContentLoaded", () => {
     function crearIconoEstado(estado) {
         return L.divIcon({
             className: "marcador-estado-contenedor",
-            html: `<span class="marcador-estado"><img src="imagenes/estados/iconos/${estado.valor}.jpg" alt="" draggable="false"></span>`,
-            iconSize: [38, 38],
-            iconAnchor: [19, 19],
-            tooltipAnchor: [0, -19]
+            html: `<span class="marcador-estado" aria-hidden="true"></span>`,
+            iconSize: [25, 25],
+            iconAnchor: [12, 12]
         });
+    }
+
+    function escaparHtml(valor) {
+        return String(valor || "").replace(/[&<>"']/g, (caracter) => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[caracter]);
+    }
+
+    function contenidoPopupEstado(estado) {
+        const datosEstado = typeof DATOS_ESTADOS !== "undefined"
+            ? DATOS_ESTADOS.obtener(estado.valor)
+            : null;
+        const experiencias = datosEstado && Array.isArray(datosEstado.lugares)
+            ? datosEstado.lugares.length
+            : 0;
+        const descripcion = datosEstado && datosEstado.descripcion
+            ? datosEstado.descripcion
+            : `Descubre los destinos y experiencias de ${estado.nombre}.`;
+
+        return `<div class="popup-estado-tarjeta">
+            <img src="imagenes/estados/iconos/${estado.valor}.jpg" alt="" draggable="false">
+            <div class="popup-estado-contenido">
+                <span class="popup-estado-etiqueta">Estado seleccionado</span>
+                <h2>${escaparHtml(estado.nombre)}</h2>
+                <p>${escaparHtml(descripcion)}</p>
+                <strong>${experiencias} experiencias para explorar</strong>
+                <button class="popup-estado-detalles" type="button" data-estado="${escaparHtml(estado.valor)}">Ver detalles</button>
+            </div>
+        </div>`;
     }
 
     function crearMarcadoresEstados(mapa) {
@@ -118,10 +150,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 className: "tooltip-estado",
                 offset: [0, -22]
             });
+            marcador.bindPopup(contenidoPopupEstado(estado), {
+                className: "popup-estado",
+                closeButton: false,
+                autoPan: false,
+                maxWidth: 210,
+                minWidth: 168
+            });
             marcador.on("click", (evento) => {
                 L.DomEvent.stopPropagation(evento);
                 seleccionarEstado(estado, marcador);
             });
+            marcadoresPorEstado.set(estado.valor, marcador);
         });
     }
 
@@ -140,9 +180,20 @@ document.addEventListener("DOMContentLoaded", () => {
         mapa.on("click", (clic) => {
             if (modoElegirPendiente && !estadoElegidoBloqueado) {
                 const estado = estadoCercano(clic.latlng.lat, clic.latlng.lng);
-                if (estado) seleccionarEstado(estado);
+                if (estado) seleccionarEstado(estado, marcadoresPorEstado.get(estado.valor));
             }
         });
+    });
+
+    document.addEventListener("click", (evento) => {
+        const botonDetalles = evento.target instanceof Element
+            ? evento.target.closest(".popup-estado-detalles")
+            : null;
+        const valorEstado = botonDetalles && botonDetalles.dataset.estado;
+        if (!valorEstado || !ESTADOS.some((estado) => estado.valor === valorEstado)) return;
+
+        localStorage.setItem("miravia_estado", valorEstado);
+        window.location.href = `vista/estados/estado.html?estado=${encodeURIComponent(valorEstado)}`;
     });
 
     /* Banderas compartidas con la pantalla de inicio.

@@ -3,8 +3,8 @@
 :root {
     font-family: "Segoe UI", Arial, sans-serif;
     font-size: 16px;
-    color: #183b3d;
-    background: #f3f8f7;
+    color: #0F172A;
+    background: #F8FAFC;
     font-synthesis: none;
 }
 
@@ -22,10 +22,10 @@ button, input { font: inherit; }
     border-bottom: 1px solid #e6eeeb;
 }
 
-.marca { color: #0c6d62; font-size: 19px; font-weight: 900; white-space: nowrap; }
+.marca { color: #0F9D9A; font-size: 19px; font-weight: 900; white-space: nowrap; }
 .marca span { margin-right: 5px; font-size: 19px; }
 .migas { display: flex; align-items: center; gap: 8px; color: #718384; font-size: 14px; white-space: nowrap; }
-.migas strong { color: #0c6d62; }
+.migas strong { color: #0F9D9A; }
 .busqueda-region { display: flex; align-items: center; gap: 8px; width: min(320px, 30vw); height: 42px; margin-left: auto; padding: 0 12px; border: 1px solid #e0e9e6; border-radius: 22px; color: #607575; }
 .busqueda-region span { font-size: 22px; line-height: 1; }
 .busqueda-region input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #263f40; font-size: 14px; }
@@ -40,7 +40,7 @@ main { max-width: 1500px; margin: 0 auto; padding: 12px 18px 18px; }
 
 .filtros-region { display: flex; gap: 9px; margin: 0 0 12px; overflow-x: auto; scrollbar-width: thin; }
 .filtro { min-height: 44px; flex: 0 0 auto; padding: 9px 15px; border: 1px solid #e0e9e6; border-radius: 22px; background: #fff; color: #435d5d; font-size: 14px; font-weight: 700; cursor: pointer; }
-.filtro.activo { border-color: #0d8c76; background: #0d8c76; color: #fff; }
+.filtro.activo { border-color: #0F9D9A; background: #0F9D9A; color: #fff; }
 
 .explorador { display: grid; grid-template-columns: minmax(330px, 380px) minmax(0, 1fr); height: min(72vh, 690px); min-height: 470px; overflow: hidden; border: 1px solid #e0eae7; border-radius: 14px; background: #fff; box-shadow: 0 8px 28px rgba(27, 62, 57, .08); }
 .lista-region { display: flex; min-height: 0; flex-direction: column; border-right: 1px solid #e3ebe9; }
@@ -57,6 +57,8 @@ main { max-width: 1500px; margin: 0 auto; padding: 12px 18px 18px; }
 .info-lugar p { display: -webkit-box; margin: 0 0 6px; overflow: hidden; color: #536967; font-size: 13px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .info-lugar .meta-lugar { color: #526966; font-size: 12px; }
 .tipo-lugar { display: inline-block; margin-bottom: 4px; padding: 3px 6px; border-radius: 8px; background: #edf7f3; color: #216b5d; font-size: 12px; font-weight: 800; text-transform: uppercase; }
+.agregar-itinerario { display: block; margin-top: 7px; padding: 5px 8px; border: 1px solid #0F9D9A; border-radius: 18px; background: #fff; color: #0F766E; font-size: 11px; font-weight: 800; cursor: pointer; }
+.agregar-itinerario[aria-pressed="true"] { background: #CCFBF1; }
 .favorito-region { position: absolute; top: 5px; right: 5px; display: grid; width: 36px; height: 36px; place-items: center; border: 0; border-radius: 50%; background: #fff; color: #667d79; font-size: 20px; cursor: pointer; }
 .favorito-region.guardado { color: #d84f55; }
 .sin-resultados { margin: 14px; color: #536967; font-size: 14px; line-height: 1.5; }
@@ -64,8 +66,8 @@ main { max-width: 1500px; margin: 0 auto; padding: 12px 18px 18px; }
 .mapa-region-caja { position: relative; min-width: 0; background: #e1eeec; }
 #mapaRegion { width: 100%; height: 100%; }
 .marcador-region { border: 0; background: transparent; }
-.marcador-region span { display: block; width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; background: #0f9b82; box-shadow: 0 1px 5px #294f4c88; }
-.marcador-region.seleccionado span { width: 20px; height: 20px; border-color: #fff; background: #fc8f44; box-shadow: 0 0 0 5px #fc8f4440; }
+.marcador-region span { display: block; width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; background: #2563EB; box-shadow: 0 1px 5px #294f4c88; }
+.marcador-region.seleccionado span { width: 20px; height: 20px; border-color: #fff; background: #F59E0B; box-shadow: 0 0 0 5px #F59E0B40; }
 .leaflet-popup-content-wrapper { border-radius: 9px; }
 .leaflet-popup-content { margin: 10px 13px; color: #284847; font: 700 12px "Segoe UI", Arial, sans-serif; }
 .resumen-mapa { position: absolute; z-index: 500; bottom: 14px; left: 14px; display: flex; align-items: center; gap: 12px; width: min(390px, calc(100% - 28px)); padding: 14px; border: 1px solid #d6e5e0; border-radius: 14px; background: rgba(255,255,255,.98); box-shadow: 0 6px 20px #274a4430; }
@@ -76,7 +78,7 @@ main { max-width: 1500px; margin: 0 auto; padding: 12px 18px 18px; }
 .resumen-mapa #resumenConteo { color: #126c5e; font-size: 13px; font-weight: 700; }
 .resumen-mapa button { min-height: 44px; flex: 0 0 auto; padding: 10px 14px; border: 0; border-radius: 22px; background: #0d806e; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; transition: background .16s, transform .16s; }
 .resumen-mapa button:hover { transform: translateY(-1px); background: #096b5d; }
-.resumen-mapa button:focus-visible, .filtro:focus-visible, .volver-estado:focus-visible, .favorito-region:focus-visible { outline: 3px solid #f3a64a; outline-offset: 2px; }
+.resumen-mapa button:focus-visible, .filtro:focus-visible, .volver-estado:focus-visible, .favorito-region:focus-visible, .agregar-itinerario:focus-visible { outline: 3px solid #f3a64a; outline-offset: 2px; }
 .capas-mapa { position: absolute; z-index: 500; right: 12px; bottom: 14px; display: flex; gap: 2px; padding: 3px; border: 1px solid #e0e8e5; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px #274a4422; }
 .capas-mapa button { min-height: 40px; padding: 7px 10px; border: 0; border-radius: 5px; background: transparent; color: #405b59; font-size: 13px; cursor: pointer; }
 .capas-mapa button.activo { background: #e9f4f0; color: #0e7567; font-weight: 800; }

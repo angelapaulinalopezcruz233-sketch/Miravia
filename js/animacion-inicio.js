@@ -18,10 +18,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const textoUbicacion = document.getElementById("textoUbicacion");
     const cajaUbicacion = document.getElementById("estadoUbicacion");
     const elegirDestino = document.getElementById("elegirDestino");
+    const filtrosDestinos = document.getElementById("filtrosDestinos");
     const logo = document.getElementById("logoMiravia");
 
-    const VISTA_MEXICO = { centro: [23.9, -102.5], zoom: 5 };
-    const LIMITES_MEXICO = [[13.5, -121.5], [34.5, -84.0]];
+    const VISTA_MEXICO = { centro: [22.8, -102.2], zoom: 5.5 };
+    const LIMITES_MEXICO = [[13.5, -120.5], [34.5, -84.0]];
 
     // "?destinos=1" en el link: llega de otra
     // página pulsando destinos → solo el mapa.
@@ -30,7 +31,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let mapa = null;
     let mapaListo = false;
-    let navegando = false;
     let tierraReproduciendo = false;
     let animacionTierraActiva = true;
     let secuenciaId = 0;
@@ -207,7 +207,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         mapa = L.map("mapaInicio", {
-            zoomControl: true,
+            zoomControl: false,
             attributionControl: true,
             detectRetina: true,
             scrollWheelZoom: true,
@@ -220,9 +220,14 @@ document.addEventListener("DOMContentLoaded", () => {
             maxBoundsViscosity: 1.0
         }).setView(VISTA_MEXICO.centro, VISTA_MEXICO.zoom);
 
-        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            maxZoom: 12,
-            attribution: "&copy; OpenStreetMap contributors"
+        L.control.zoom({ position: "topright" }).addTo(mapa);
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+            maxZoom: 19,
+            attribution: "Tiles &copy; Esri"
+        }).addTo(mapa);
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+            maxZoom: 19,
+            attribution: "Labels &copy; Esri"
         }).addTo(mapa);
 
         mapaListo = true;
@@ -256,6 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // La pregunta aparece con el mapa.
         elegirDestino.hidden = false;
+        if (filtrosDestinos) filtrosDestinos.hidden = false;
         gsap.from(elegirDestino, { opacity: 0, y: 20, duration: 0.7, delay: 0.2 });
 
         // La selección de estados queda activa.
@@ -377,13 +383,8 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("miravia:estado-elegido", (evento) => {
         const { valor } = evento.detail;
 
-        if (navegando || !valor) {
-            return;
-        }
-        navegando = true;
+        if (!valor) return;
         localStorage.setItem("miravia_estado", valor);
-        window.location.href =
-            `vista/estados/estado.html?estado=${encodeURIComponent(valor)}`;
     });
 
     window.addEventListener("resize", () => {
