@@ -76,10 +76,10 @@
                     </button>
                 </div>
 
-                <form class="formulario" onsubmit="event.preventDefault(); alert('Datos guardados (mock)');">
+                <form class="formulario">
                     <div class="campo">
                         <label>Nombre completo</label>
-                        <input type="text" class="select input-full" value="Carlos Ramírez">
+                        <input type="text" class="select input-full" value="Carlos Ramírez" required minlength="3">
                     </div>
                     <div class="campo">
                         <label>Nombre de usuario</label>
@@ -87,7 +87,7 @@
                     </div>
                     <div class="campo">
                         <label>Correo electrónico</label>
-                        <input type="email" class="select input-full" value="carlos@miravia.mx">
+                        <input type="email" class="select input-full" value="carlos@miravia.mx" required>
                     </div>
                     <div class="campo">
                         <label>Teléfono</label>
@@ -105,18 +105,18 @@
                     <h3>Cambiar contraseña</h3>
                 </div>
 
-                <form class="formulario" onsubmit="event.preventDefault(); alert('Contraseña actualizada (mock)');">
+                <form class="formulario">
                     <div class="campo">
                         <label>Contraseña actual</label>
-                        <input type="password" class="select input-full" placeholder="••••••••">
+                        <input type="password" class="select input-full" placeholder="••••••••" required>
                     </div>
                     <div class="campo">
                         <label>Nueva contraseña</label>
-                        <input type="password" class="select input-full" placeholder="••••••••">
+                        <input type="password" class="select input-full" placeholder="••••••••" required minlength="8">
                     </div>
                     <div class="campo">
                         <label>Confirmar nueva contraseña</label>
-                        <input type="password" class="select input-full" placeholder="••••••••">
+                        <input type="password" class="select input-full" placeholder="••••••••" required minlength="8">
                     </div>
                     <button type="submit" class="btn-primario btn-full">
                         <i class="fa-solid fa-lock"></i> Actualizar contraseña
@@ -156,6 +156,7 @@
 </div>
 
 <script src="../js/panel-mock.js"></script>
+<script src="../js/panel-common.js"></script>
 <script src="../js/panel-perfil.js"></script>
 </body>
 </html>

@@ -7,8 +7,14 @@ header('Content-Type: application/json; charset=utf-8');
 
 $estado = trim((string) ($_GET['estado'] ?? ''));
 $municipio = trim((string) ($_GET['municipio'] ?? ''));
+$latitud = isset($_GET['lat']) ? filter_var($_GET['lat'], FILTER_VALIDATE_FLOAT) : null;
+$longitud = isset($_GET['lng']) ? filter_var($_GET['lng'], FILTER_VALIDATE_FLOAT) : null;
+$tieneCoordenadas = $latitud !== null || $longitud !== null;
 
-if ($estado === '' || $municipio === '') {
+if ($estado === '' || (!$tieneCoordenadas && $municipio === '') ||
+    ($tieneCoordenadas && ($latitud === false || $longitud === false ||
+        $latitud === null || $longitud === null || $latitud < -90 || $latitud > 90 ||
+        $longitud < -180 || $longitud > 180))) {
     http_response_code(400);
     echo json_encode(['error' => 'Faltan los datos de ubicación.'], JSON_UNESCAPED_UNICODE);
     exit;
@@ -16,9 +22,39 @@ if ($estado === '' || $municipio === '') {
 
 try {
     $pdo = conectarBaseDatos();
+    $normalizarMunicipio = static fn (string $valor): string => mb_strtolower(
+        str_replace(
+            ['á', 'é', 'í', 'ó', 'ú', 'ü', 'ñ'],
+            ['a', 'e', 'i', 'o', 'u', 'u', 'n'],
+            trim($valor)
+        ),
+        'UTF-8'
+    );
+    $municipioBuscado = $normalizarMunicipio($municipio);
+
+    $municipio = match ($municipioBuscado) {
+        'huatulco', 'bahias de huatulco', 'bahias de huatulco oaxaca' => 'Santa María Huatulco',
+        default => $municipio,
+    };
+
+    $distanciaSql = $tieneCoordenadas
+        ? '(6371 * 2 * ASIN(SQRT(
+                POWER(SIN(RADIANS(e.lat - :latitud1) / 2), 2) +
+                COS(RADIANS(:latitud2)) * COS(RADIANS(e.lat)) *
+                POWER(SIN(RADIANS(e.lng - :longitud) / 2), 2)
+            )))'
+        : 'NULL';
+    $filtroMunicipio = $tieneCoordenadas ? '' : 'AND m.nombre = :municipio';
+    $filtroDistancia = $tieneCoordenadas
+        ? ($municipio !== ''
+            ? 'HAVING distancia_km <= 75 OR municipio = :municipio_cercano'
+            : 'HAVING distancia_km <= 75')
+        : '';
     $consulta = $pdo->prepare(
-        'SELECT e.id, e.nombre, e.tipo, e.descripcion, e.direccion,
-                e.precio_desde, e.prioridad_manual,
+        "SELECT e.id, e.nombre, e.tipo, e.descripcion, e.direccion,
+                e.precio_desde,
+                e.lat, e.lng,
+                $distanciaSql AS distancia_km,
                 COALESCE(AVG(r.calificacion), 0) AS calificacion_promedio,
                 COUNT(r.id) AS cantidad_resenas,
                 m.nombre AS municipio, es.nombre AS estado
@@ -29,17 +65,30 @@ try {
          WHERE e.tipo = :tipo
            AND e.activo = 1
            AND es.slug = :estado
-           AND m.nombre = :municipio
+           $filtroMunicipio
          GROUP BY e.id, e.nombre, e.tipo, e.descripcion, e.direccion,
-                  e.precio_desde, e.prioridad_manual, e.calificacion_promedio,
+                  e.precio_desde, e.lat, e.lng, e.calificacion_promedio,
                   m.nombre, es.nombre
-         ORDER BY e.prioridad_manual DESC, calificacion_promedio DESC, e.nombre'
+         $filtroDistancia
+         ORDER BY calificacion_promedio DESC, e.nombre"
     );
-    $consulta->execute([
+    $parametrosConsulta = [
         'tipo' => 'hotel',
         'estado' => $estado,
-        'municipio' => $municipio,
-    ]);
+    ];
+    if ($tieneCoordenadas) {
+        $parametrosConsulta += [
+            'latitud1' => $latitud,
+            'latitud2' => $latitud,
+            'longitud' => $longitud,
+        ];
+        if ($municipio !== '') {
+            $parametrosConsulta['municipio_cercano'] = $municipio;
+        }
+    } else {
+        $parametrosConsulta['municipio'] = $municipio;
+    }
+    $consulta->execute($parametrosConsulta);
 
     echo json_encode(
         ['hoteles' => $consulta->fetchAll()],

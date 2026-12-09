@@ -12,6 +12,67 @@ function responderActualizarEstablecimiento(int $codigo, array $respuesta): neve
     exit;
 }
 
+function resolverUbicacionActualizada(PDO $pdo, ?float $lat, ?float $lng): array
+{
+    if ($lat === null || $lng === null) return [null, null];
+
+    $contexto = stream_context_create([
+        'http' => [
+            'timeout' => 5,
+            'header' => "User-Agent: Miravia/1.0\r\n",
+        ],
+    ]);
+    $respuesta = @file_get_contents(
+        "https://photon.komoot.io/reverse?lat={$lat}&lon={$lng}",
+        false,
+        $contexto
+    );
+    if ($respuesta === false) return [null, null];
+
+    $datos = json_decode($respuesta, true);
+    $propiedades = $datos['features'][0]['properties'] ?? [];
+    $estadoNombre = trim((string) ($propiedades['state'] ?? ''));
+    $municipioNombre = trim((string) (
+        $propiedades['county']
+        ?? $propiedades['city']
+        ?? $propiedades['district']
+        ?? $propiedades['municipality']
+        ?? ''
+    ));
+
+    $estadoId = null;
+    if ($estadoNombre !== '') {
+        $estado = $pdo->prepare('SELECT id FROM estados WHERE nombre = :nombre OR slug = :slug LIMIT 1');
+        $estado->execute([
+            'nombre' => $estadoNombre,
+            'slug' => strtolower(str_replace(' ', '-', $estadoNombre)),
+        ]);
+        $resultadoEstado = $estado->fetchColumn();
+        $estadoId = $resultadoEstado !== false ? (int) $resultadoEstado : null;
+    }
+
+    $municipioId = null;
+    if ($estadoId !== null && $municipioNombre !== '') {
+        $municipio = $pdo->prepare(
+            'SELECT id FROM municipios
+             WHERE estado_id = :estado_id
+               AND (nombre = :nombre OR nombre LIKE :contiene)
+             ORDER BY CASE WHEN nombre = :nombre_exacto THEN 0 ELSE 1 END
+             LIMIT 1'
+        );
+        $municipio->execute([
+            'estado_id' => $estadoId,
+            'nombre' => $municipioNombre,
+            'nombre_exacto' => $municipioNombre,
+            'contiene' => '%' . $municipioNombre . '%',
+        ]);
+        $resultadoMunicipio = $municipio->fetchColumn();
+        $municipioId = $resultadoMunicipio !== false ? (int) $resultadoMunicipio : null;
+    }
+
+    return [$estadoId, $municipioId];
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     responderActualizarEstablecimiento(405, ['ok' => false, 'error' => 'Método no permitido.']);
 }
@@ -112,6 +173,16 @@ try {
     $buscar->execute(['id' => $id]);
     if (!$buscar->fetch()) {
         responderActualizarEstablecimiento(404, ['ok' => false, 'error' => 'No encontramos este establecimiento.']);
+    }
+
+    if (array_key_exists('lat', $cambios) || array_key_exists('lng', $cambios)) {
+        $latGuardada = $cambios['lat'] ?? null;
+        $lngGuardada = $cambios['lng'] ?? null;
+        if ($latGuardada !== null && $lngGuardada !== null) {
+            [$estadoId, $municipioId] = resolverUbicacionActualizada($pdo, $latGuardada, $lngGuardada);
+            if ($estadoId !== null) $cambios['estado_id'] = $estadoId;
+            if ($municipioId !== null) $cambios['municipio_id'] = $municipioId;
+        }
     }
 
     $rutasPerfil = guardarArchivosImagen($perfilPendiente);

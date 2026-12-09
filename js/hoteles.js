@@ -6,10 +6,19 @@ const cargarHotelesRegistrados = async () => {
   if (!lista || !estadoListado || !contador) return;
 
   try {
+    const parametrosUrl = new URLSearchParams(window.location.search);
+    const estado = parametrosUrl.get('estado') || 'oaxaca';
+    const municipio = parametrosUrl.get('municipio') || 'Oaxaca de Juárez';
     const parametros = new URLSearchParams({
-      estado: 'oaxaca',
-      municipio: 'Oaxaca de Juárez'
+      estado,
+      municipio
     });
+    document.querySelector('.barra-resultados span')?.replaceChildren(
+      document.createTextNode(`${municipio}, ${estado === 'oaxaca' ? 'Oaxaca' : estado}`)
+    );
+    document.querySelector('.encabezado-copy h1')?.replaceChildren(
+      document.createTextNode(`¿Dónde te gustaría dormir en ${municipio}?`)
+    );
     const respuesta = await fetch(`../../api/hoteles.php?${parametros.toString()}`);
     if (!respuesta.ok) {
       throw new Error(`La consulta de alojamientos respondió ${respuesta.status}.`);
