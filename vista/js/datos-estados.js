@@ -241,14 +241,30 @@ const DATOS_ESTADOS = {
         region: "Costa",
         lat: 15.6657,
         lon: -96.5540,
-        descripcion: "Pueblo costero de ritmo tranquilo, playas y el Centro Mexicano de la Tortuga."
+        descripcion: "Pueblo costero de ritmo tranquilo, playas y el Centro Mexicano de la Tortuga.",
+        imagen: "../../img/lugares/mazunte.jpg",
+        creditoImagen: "Tvdp77 · CC BY-SA 4.0",
+        fuenteImagen: "https://commons.wikimedia.org/wiki/File:Mazunte_beach_from_the_Turtle_Center.jpg"
+      },
+      {
+        nombre: "Zipolite",
+        region: "Costa",
+        lat: 15.6660,
+        lon: -96.5150,
+        descripcion: "Playa reconocida por su ambiente relajado y su extensa costa.",
+        imagen: "../../img/lugares/zipolite.jpg",
+        creditoImagen: "Saharalyn · CC BY-SA 4.0",
+        fuenteImagen: "https://commons.wikimedia.org/wiki/File:Zipolite_View.jpg"
       },
       {
         nombre: "Bahías de Huatulco",
         region: "Costa",
         lat: 15.7703,
         lon: -96.1350,
-        descripcion: "Nueve bahías, playas del Pacífico y recorridos en lancha por la costa oaxaqueña."
+        descripcion: "Nueve bahías, playas del Pacífico y recorridos en lancha por la costa oaxaqueña.",
+        imagen: "../../img/lugares/huatulco.jpg",
+        creditoImagen: "Gzzz · CC BY-SA 4.0",
+        fuenteImagen: "https://commons.wikimedia.org/wiki/File:Bah%C3%ADa_Tangolunda.jpg"
       },
       {
         nombre: "Teotitlán del Valle",

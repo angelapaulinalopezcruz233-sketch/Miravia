@@ -71,6 +71,7 @@ CREATE TABLE IF NOT EXISTS establecimientos (
     imagen_principal VARCHAR(255) NULL,
     lat DECIMAL(9,6) NULL,
     lng DECIMAL(9,6) NULL,
+    imagen_principal VARCHAR(255) NULL,
     precio_desde DECIMAL(10,2) NULL,
     calificacion_promedio DECIMAL(3,2) NOT NULL DEFAULT 0.00,
     prioridad_manual TINYINT(1) NOT NULL DEFAULT 0,

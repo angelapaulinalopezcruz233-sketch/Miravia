@@ -32,8 +32,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const fuente = datos;
-    const hotelesCatalogo = Array.isArray(fuente.hoteles) ? fuente.hoteles : [];
-    const restaurantesCatalogo = Array.isArray(fuente.restaurantes) ? fuente.restaurantes : [];
+    const hotelesCatalogo = Array.isArray(fuente.hoteles) ? fuente.hoteles.slice() : [];
+    const restaurantesCatalogo = Array.isArray(fuente.restaurantes) ? fuente.restaurantes.slice() : [];
     let lugaresDisponibles = Array.isArray(fuente.lugares) ? fuente.lugares.slice() : [];
     const normalizarZona = (valor) => String(valor || "")
         .normalize("NFD")
@@ -131,6 +131,32 @@ document.addEventListener("DOMContentLoaded", () => {
     if (rutaDestinoResumen) rutaDestinoResumen.textContent = `${donde}, ${datos.nombre}`;
 
     function coincideConZona(opcion, lugar, municipio = "") {
+        if (opcion.registrado) {
+            const latitudOpcion = Number(opcion.lat);
+            const longitudOpcion = Number(opcion.lon);
+            const puntos = (plan.lugares.length ? plan.lugares : [lugar])
+                .map((destino) => ({
+                    lat: Number(destino && destino.lat),
+                    lon: Number(destino && (destino.lon || destino.lng))
+                }))
+                .filter((punto) => Number.isFinite(punto.lat) && Number.isFinite(punto.lon));
+
+            if (puntos.length && Number.isFinite(latitudOpcion) && Number.isFinite(longitudOpcion)) {
+                return puntos.some((punto) =>
+                    distanciaEntreCoordenadas(punto.lat, punto.lon, latitudOpcion, longitudOpcion) <= 75
+                );
+            }
+            if (tieneCentroReferencia && Number.isFinite(latitudOpcion) && Number.isFinite(longitudOpcion)) {
+                return distanciaEntreCoordenadas(
+                    Number(latitudReferencia),
+                    Number(longitudReferencia),
+                    latitudOpcion,
+                    longitudOpcion
+                ) <= 75;
+            }
+            return true;
+        }
+
         const zonaSeleccionada = (lugar && lugar.region) || regionSeleccionada;
         if (zonaSeleccionada && opcion.region) {
             return normalizarZona(opcion.region) === normalizarZona(zonaSeleccionada);
@@ -144,6 +170,80 @@ document.addEventListener("DOMContentLoaded", () => {
             nombreOpcion.includes(destino) ||
             partesUbicacion.some((parte) => destino.includes(parte))
         );
+    }
+
+    async function cargarOpcionesRegistradas() {
+        const municipioConsulta = valorMunicipio || lugarInicial || regionSeleccionada || "";
+        const parametros = new URLSearchParams({ estado: valorEstado });
+        if (municipioConsulta) parametros.set("municipio", municipioConsulta);
+        if (tieneCentroReferencia) {
+            parametros.set("lat", String(latitudReferencia));
+            parametros.set("lng", String(longitudReferencia));
+        }
+        if (!municipioConsulta && !tieneCentroReferencia) return;
+
+        try {
+            const [respuestaHoteles, respuestaRestaurantes] = await Promise.all([
+                fetch(`../../api/hoteles.php?${parametros}`),
+                fetch(`../../api/restaurantes.php?${parametros}`)
+            ]);
+
+            if (respuestaHoteles.ok) {
+                const datosHoteles = await respuestaHoteles.json();
+                if (Array.isArray(datosHoteles.hoteles)) {
+                    const registrados = datosHoteles.hoteles.map((hotel) => ({
+                        id: hotel.id,
+                        registrado: true,
+                        municipio: hotel.municipio,
+                        nombre: hotel.nombre,
+                        tipo: "Hotel",
+                        ubicacion: hotel.direccion || `${hotel.municipio || ""}, ${hotel.estado || ""}`,
+                        descripcion: hotel.descripcion || "Hospedaje registrado en Miravia.",
+                        calificacion: Number(hotel.calificacion_promedio) || 0,
+                        precio: Number(hotel.precio_desde) > 0
+                            ? `$${Number(hotel.precio_desde).toLocaleString("es-MX")}`
+                            : "Consultar precio",
+                        region: "",
+                        lat: Number(hotel.lat),
+                        lon: Number(hotel.lng)
+                    }));
+                    if (registrados.length) {
+                        hotelesCatalogo.splice(0, hotelesCatalogo.length, ...registrados);
+                    }
+                }
+            }
+
+            if (respuestaRestaurantes.ok) {
+                const datosRestaurantes = await respuestaRestaurantes.json();
+                if (Array.isArray(datosRestaurantes.restaurantes)) {
+                    const registrados = datosRestaurantes.restaurantes.map((restaurante) => ({
+                        id: restaurante.id,
+                        registrado: true,
+                        municipio: restaurante.municipio,
+                        nombre: restaurante.nombre,
+                        tipo: "Restaurante",
+                        ubicacion: restaurante.direccion || `${restaurante.municipio || ""}, ${restaurante.estado || ""}`,
+                        descripcion: restaurante.descripcion || "Lugar registrado en Miravia.",
+                        calificacion: Number(restaurante.calificacion_promedio) || 0,
+                        precio: Number(restaurante.precio_desde) > 0
+                            ? `$${Number(restaurante.precio_desde).toLocaleString("es-MX")}`
+                            : "Consultar precio",
+                        region: "",
+                        lat: Number(restaurante.lat),
+                        lon: Number(restaurante.lng)
+                    }));
+                    if (registrados.length) {
+                        restaurantesCatalogo.splice(0, restaurantesCatalogo.length, ...registrados);
+                    }
+                }
+            }
+
+            if (typeof actualizarOpcionesPorZona === "function") {
+                actualizarOpcionesPorZona();
+            }
+        } catch (error) {
+            console.error("No se pudieron cargar las opciones registradas del destino.", error);
+        }
     }
 
     const hotelesDisponibles = hotelesCatalogo.filter((opcion) =>
@@ -229,6 +329,8 @@ document.addEventListener("DOMContentLoaded", () => {
         document.querySelector("#paso3 h2").textContent = `Paso 3 · Comida cerca de ${destinos}`;
         actualizarTotal();
     }
+
+    void cargarOpcionesRegistradas();
 
     /* ------------------------------------------
        PASOS
@@ -367,8 +469,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 "mitla": "../../img/lugares/mitla.jpg",
                 "zona arqueologica de mitla": "../../img/lugares/mitla.jpg",
                 "arbol del tule": "../../img/lugares/arbol-del-tule.jpg",
-                "mazunte": "../../img/lugares/puerto-escondido.png",
-                "bahias de huatulco": "../../img/lugares/puerto-escondido.png",
+                "mazunte": "../../img/lugares/mazunte.jpg",
+                "zipolite": "../../img/lugares/zipolite.jpg",
+                "bahias de huatulco": "../../img/lugares/huatulco.jpg",
                 "ixtlan de juarez": "../../img/lugares/hierve-el-agua.png",
                 "capulalpam de mendez": "../../img/lugares/hierve-el-agua.png",
                 "guelatao de juarez": "../../img/lugares/atractivo.png",
@@ -378,7 +481,8 @@ document.addEventListener("DOMContentLoaded", () => {
             };
             const imagenLugar = lugar.imagen || imagenesLugar[claveLugar] || datos.imagenPortada || "../../img/lugares/atractivo.png";
             tarjeta.innerHTML =
-                `<div class="lugar-foto"><img src="${imagenLugar}" alt="${lugar.nombre}" loading="lazy"></div>` +
+                `<div class="lugar-foto"><img src="${imagenLugar}" alt="${lugar.nombre}" loading="lazy">` +
+                `${lugar.fuenteImagen ? `<a class="credito-imagen-hospedaje" href="${lugar.fuenteImagen}" target="_blank" rel="noopener noreferrer">${lugar.creditoImagen || "Crédito de la imagen"}</a>` : ""}</div>` +
                 `<div class="lugar-cuerpo"><h3>${lugar.nombre}</h3>` +
                 `<p class="descripcion">${lugar.descripcion || ""}</p>` +
                 `<div class="lugar-meta">` +
@@ -391,6 +495,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     evento.currentTarget.src = "../../img/lugares/atractivo.png";
                 }
             });
+            const creditoImagen = tarjeta.querySelector(".credito-imagen-hospedaje");
+            if (creditoImagen) creditoImagen.addEventListener("click", (evento) => evento.stopPropagation());
             const alternarLugar = () => {
                 const indice = plan.lugares.indexOf(lugar);
                 if (indice >= 0) {
@@ -411,6 +517,7 @@ document.addEventListener("DOMContentLoaded", () => {
             };
             tarjeta.addEventListener("click", alternarLugar);
             tarjeta.addEventListener("keydown", (evento) => {
+                if (evento.target.closest("a")) return;
                 if (evento.key === "Enter" || evento.key === " ") {
                     evento.preventDefault();
                     alternarLugar();

@@ -12,6 +12,78 @@ function responderGuardarEstablecimiento(int $codigo, array $respuesta): never
     exit;
 }
 
+function resolverUbicacionDeCoordenadas(PDO $pdo, ?float $lat, ?float $lng): array
+{
+    $estadoId = 1;
+    $municipioId = 1;
+
+    if ($lat === null || $lng === null) {
+        return [$estadoId, $municipioId];
+    }
+
+    $contexto = stream_context_create([
+        'http' => [
+            'timeout' => 5,
+            'header' => "User-Agent: Miravia/1.0\r\n",
+        ],
+    ]);
+    $respuesta = @file_get_contents(
+        "https://photon.komoot.io/reverse?lat={$lat}&lon={$lng}",
+        false,
+        $contexto
+    );
+    if ($respuesta === false) {
+        return [$estadoId, $municipioId];
+    }
+
+    $datos = json_decode($respuesta, true);
+    $propiedades = $datos['features'][0]['properties'] ?? [];
+    $estadoNombre = trim((string) ($propiedades['state'] ?? ''));
+    $municipioNombre = trim((string) (
+        $propiedades['county']
+        ?? $propiedades['city']
+        ?? $propiedades['district']
+        ?? $propiedades['municipality']
+        ?? ''
+    ));
+
+    if ($estadoNombre !== '') {
+        $estado = $pdo->prepare(
+            'SELECT id FROM estados
+             WHERE nombre = :nombre OR slug = :slug
+             LIMIT 1'
+        );
+        $estado->execute([
+            'nombre' => $estadoNombre,
+            'slug' => strtolower(str_replace(' ', '-', $estadoNombre)),
+        ]);
+        if ($idEstado = $estado->fetchColumn()) {
+            $estadoId = (int) $idEstado;
+        }
+    }
+
+    if ($municipioNombre !== '' && $estadoId > 0) {
+        $municipio = $pdo->prepare(
+            'SELECT id FROM municipios
+             WHERE estado_id = :estado_id
+               AND (nombre = :nombre OR nombre LIKE :contiene)
+             ORDER BY CASE WHEN nombre = :nombre_exacto THEN 0 ELSE 1 END
+             LIMIT 1'
+        );
+        $municipio->execute([
+            'estado_id' => $estadoId,
+            'nombre' => $municipioNombre,
+            'nombre_exacto' => $municipioNombre,
+            'contiene' => '%' . $municipioNombre . '%',
+        ]);
+        if ($idMunicipio = $municipio->fetchColumn()) {
+            $municipioId = (int) $idMunicipio;
+        }
+    }
+
+    return [$estadoId, $municipioId];
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     responderGuardarEstablecimiento(405, ['ok' => false, 'error' => 'Método no permitido.']);
 }
@@ -54,16 +126,19 @@ try {
     $imagenPrincipal = $rutasSubidas[0] ?? null;
 
     $pdo->beginTransaction();
+    [$estadoId, $municipioId] = resolverUbicacionDeCoordenadas($pdo, $lat, $lng);
     $insertar = $pdo->prepare(
         'INSERT INTO establecimientos
             (propietario_id, estado_id, municipio_id, tipo, nombre, slug, descripcion, direccion,
              lat, lng, imagen_principal, comision_porcentaje, activo)
          VALUES
-            (:propietario_id, 1, 1, :tipo, :nombre, :slug, :descripcion, :direccion,
+            (:propietario_id, :estado_id, :municipio_id, :tipo, :nombre, :slug, :descripcion, :direccion,
              :lat, :lng, :imagen_principal, 8.00, :activo)'
     );
     $insertar->execute([
         'propietario_id' => $propietarioId,
+        'estado_id' => $estadoId,
+        'municipio_id' => $municipioId,
         'tipo' => $tipo,
         'nombre' => $nombre,
         'slug' => $slug,
