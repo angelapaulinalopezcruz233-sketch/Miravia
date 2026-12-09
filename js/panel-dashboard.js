@@ -13,6 +13,10 @@ async function renderDashboard() {
 // ============================================
 async function renderTarjetas() {
     const datosResumen = await obtenerResumen();
+    const datosEstablecimientos = await obtenerEstablecimientos();
+    const totalEstablecimientos = datosEstablecimientos && Array.isArray(datosEstablecimientos.establecimientos)
+        ? datosEstablecimientos.establecimientos.length
+        : 0;
     
     let totalFacturado = 0;
     let totalComision = 0;
@@ -35,7 +39,7 @@ async function renderTarjetas() {
 
     const cards = document.querySelectorAll('.cards .card-value');
     if (cards.length >= 4) {
-        cards[0].textContent = totalReservaciones; // Establecimientos (por ahora)
+        cards[0].textContent = totalEstablecimientos;
         cards[1].textContent = totalReservaciones; // Reservaciones (mes)
         cards[2].textContent = '$' + formatearMonto(totalComision);
         cards[3].textContent = '$' + formatearMonto(totalNeto);

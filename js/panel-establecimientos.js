@@ -4,6 +4,16 @@
 
 const ICONOS_TIPO = { hotel: 'fa-hotel', restaurante: 'fa-utensils', atraccion: 'fa-ticket' };
 const LABEL_TIPO = { hotel: 'Hotel', restaurante: 'Restaurante', atraccion: 'Atracción' };
+const LUGARES_CONOCIDOS_MAPA = [
+    {
+        nombre: 'Santiago Apoala',
+        alias: ['Santiago Apoala Oaxaca', 'Cabañas de Santiago Apoala'],
+        zona: 'Santiago Apoala, Oaxaca, México',
+        detalle: 'Punto de referencia aproximado; mueve el pin hasta la entrada exacta.',
+        lat: 17.651,
+        lng: -97.136
+    }
+];
 
 let mapa;
 let marcador;
@@ -30,6 +40,10 @@ function crearTarjetaHTML(e) {
         ? `<img src="../${escaparHTML(e.imagen)}" alt="Foto de ${escaparHTML(e.nombre)}" style="width:100%; height:120px; object-fit:cover; border-radius:12px; margin-bottom:15px;">`
         : `<div class="estab-icono ${e.tipo}"><i class="fa-solid ${ICONOS_TIPO[e.tipo]}"></i></div>`;
 
+    const ubicacionExacta = e.direccion && String(e.direccion).trim()
+        ? e.direccion
+        : [e.municipio, e.estado].filter(Boolean).join(', ');
+
     return `
         <div class="card-establecimiento" id="card-${e.id}">
             <div class="estab-header">
@@ -40,7 +54,9 @@ function crearTarjetaHTML(e) {
             </div>
             <h3 class="estab-nombre">${escaparHTML(e.nombre)}</h3>
             <p class="estab-tipo">${LABEL_TIPO[e.tipo] || escaparHTML(e.tipo)}</p>
-            <p class="estab-ubicacion"><i class="fa-solid fa-location-dot"></i> ${escaparHTML(e.municipio || 'Ubicación')}, ${escaparHTML(e.estado || 'México')}</p>
+            <p class="estab-ubicacion" title="${escaparHTML(ubicacionExacta)}">
+                <i class="fa-solid fa-location-dot"></i> ${escaparHTML(ubicacionExacta)}
+            </p>
             
             <div class="estab-datos">
                 <div>
@@ -197,6 +213,17 @@ function encontrarEstablecimientosLocales(consulta, establecimientos) {
         .sort((a, b) => b.puntuacion - a.puntuacion)
         .slice(0, 10)
         .map((coincidencia) => coincidencia.establecimiento);
+}
+
+function encontrarLugaresConocidosLocales(consulta) {
+    const consultaNormalizada = normalizarBusqueda(consulta);
+    if (!consultaNormalizada) return [];
+
+    return LUGARES_CONOCIDOS_MAPA.filter((lugar) =>
+        [lugar.nombre, lugar.zona, ...lugar.alias]
+            .some((texto) => normalizarBusqueda(texto).includes(consultaNormalizada)
+                || consultaNormalizada.includes(normalizarBusqueda(texto)))
+    );
 }
 
 function crearGrupoResultados(contenedor, titulo) {
@@ -532,6 +559,7 @@ async function buscarLugar() {
 
     const resultados = document.getElementById('resultados-mapa');
     let coincidenciasLocales = [];
+    const lugaresLocales = encontrarLugaresConocidosLocales(consulta);
 
     try {
         let errorConsultaLocal = false;
@@ -546,6 +574,27 @@ async function buscarLugar() {
 
         if (solicitud !== solicitudGeocodificacion) return;
         resultados.replaceChildren();
+        if (lugaresLocales.length > 0) {
+            const grupoConocido = crearGrupoResultados(resultados, 'Lugares conocidos de Oaxaca');
+            lugaresLocales.forEach((lugar) => {
+                agregarOpcionResultado(
+                    grupoConocido,
+                    lugar.nombre,
+                    lugar.detalle,
+                    () => {
+                        solicitudGeocodificacion++;
+                        boton.disabled = false;
+                        boton.innerHTML = textoOriginal;
+                        const posicion = L.latLng(lugar.lat, lugar.lng);
+                        colocarMarcador(posicion, false);
+                        mapa.setView(posicion, 14);
+                        document.getElementById('input-direccion').value = lugar.zona;
+                        resultados.replaceChildren();
+                    }
+                );
+            });
+        }
+
         if (coincidenciasLocales.length > 0) {
             const grupoLocal = crearGrupoResultados(resultados, 'Establecimientos registrados en Miravia');
             coincidenciasLocales.forEach((establecimiento) => {
@@ -583,18 +632,28 @@ async function buscarLugar() {
             boton.innerHTML = textoOriginal;
         } else {
             const estado = document.createElement('p');
-            estado.className = 'ayuda-mapa';
+            estado.className = 'ayuda-mapa estado-buscador-mapa';
             estado.textContent = 'Buscando direcciones y lugares en el mapa...';
             resultados.appendChild(estado);
         }
 
         let lugares = [];
+        let usoRespaldoGeografico = false;
         try {
             const parametros = new URLSearchParams({
                 q: consulta,
                 limit: '10'
             });
-            const respuesta = await fetch(`https://photon.komoot.io/api/?${parametros}`);
+            const controlador = new AbortController();
+            const temporizador = window.setTimeout(() => controlador.abort(), 8000);
+            let respuesta;
+            try {
+                respuesta = await fetch(`https://photon.komoot.io/api/?${parametros}`, {
+                    signal: controlador.signal
+                });
+            } finally {
+                window.clearTimeout(temporizador);
+            }
             if (!respuesta.ok) {
                 throw new Error(`El servicio de búsqueda respondió con HTTP ${respuesta.status}.`);
             }
@@ -609,18 +668,58 @@ async function buscarLugar() {
         } catch (error) {
             if (solicitud !== solicitudGeocodificacion) return;
             console.error('Error buscando direcciones y lugares:', error);
-            if (coincidenciasLocales.length === 0) {
-                mostrarEstadoBusqueda('No se pudo completar la búsqueda. Revisa tu conexión e inténtalo de nuevo.');
+            resultados.querySelector('.estado-buscador-mapa')?.remove();
+            try {
+                const parametrosAlternativos = new URLSearchParams({ q: consulta });
+                const respuestaAlternativa = await fetch(
+                    `../api/geocodificar_lugar.php?${parametrosAlternativos}`,
+                    { credentials: 'same-origin' }
+                );
+                const datosAlternativos = await respuestaAlternativa.json();
+                if (!respuestaAlternativa.ok || !Array.isArray(datosAlternativos.features)) {
+                    throw new Error(datosAlternativos.error || 'Falló la búsqueda alternativa.');
+                }
+                if (solicitud !== solicitudGeocodificacion) return;
+                lugares = datosAlternativos.features.filter((lugar) =>
+                    Array.isArray(lugar.geometry?.coordinates)
+                    && lugar.geometry.coordinates.length >= 2
+                    && lugar.properties
+                );
+                usoRespaldoGeografico = lugares.length > 0;
+            } catch (errorAlternativo) {
+                if (solicitud !== solicitudGeocodificacion) return;
+                console.error('También falló el servicio alternativo de ubicaciones:', errorAlternativo);
+                if (coincidenciasLocales.length === 0 && lugaresLocales.length === 0) {
+                    mostrarEstadoBusqueda('Los servicios de búsqueda no están disponibles temporalmente. Puedes colocar el pin manualmente en el mapa.');
+                    return;
+                }
+                const aviso = document.createElement('p');
+                aviso.className = 'ayuda-mapa';
+                aviso.textContent = 'No se pudieron consultar otros lugares; puedes elegir una ubicación conocida o colocar el pin manualmente.';
+                resultados.appendChild(aviso);
                 return;
             }
-            const aviso = document.createElement('p');
-            aviso.className = 'ayuda-mapa';
-            aviso.textContent = 'No se pudieron buscar otros lugares, pero puedes elegir los establecimientos registrados arriba.';
-            resultados.appendChild(aviso);
-            return;
         }
 
         if (solicitud !== solicitudGeocodificacion) return;
+        if (lugaresLocales.length > 0) {
+            const nombresLocales = new Set(lugaresLocales.map((lugar) => normalizarBusqueda(lugar.nombre)));
+            lugares = lugares.filter((lugar) =>
+                !nombresLocales.has(normalizarBusqueda(lugar.properties.name || ''))
+            );
+        }
+        if (usoRespaldoGeografico && lugares.length > 0) {
+            const atribucion = document.createElement('p');
+            atribucion.className = 'ayuda-mapa';
+            atribucion.append('Resultados alternativos: datos de ');
+            const enlaceAtribucion = document.createElement('a');
+            enlaceAtribucion.href = 'https://www.openstreetmap.org/copyright';
+            enlaceAtribucion.target = '_blank';
+            enlaceAtribucion.rel = 'noopener noreferrer';
+            enlaceAtribucion.textContent = 'OpenStreetMap';
+            atribucion.appendChild(enlaceAtribucion);
+            resultados.appendChild(atribucion);
+        }
         lugares.sort((a, b) => {
             const aEsAreaAmplia = ['country', 'state', 'county'].includes(a.properties.type);
             const bEsAreaAmplia = ['country', 'state', 'county'].includes(b.properties.type);
@@ -655,7 +754,7 @@ async function buscarLugar() {
             });
         }
 
-        if (lugares.length === 0 && coincidenciasLocales.length === 0) {
+        if (lugares.length === 0 && coincidenciasLocales.length === 0 && lugaresLocales.length === 0) {
             mostrarEstadoBusqueda(errorConsultaLocal
                 ? 'No hubo coincidencias en el mapa y no se pudieron consultar tus establecimientos guardados.'
                 : 'No encontramos coincidencias. Prueba con el nombre registrado, otra forma de escribirlo o añade colonia y ciudad.');
