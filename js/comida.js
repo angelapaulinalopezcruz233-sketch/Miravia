@@ -86,8 +86,13 @@ const crearTarjetaRestaurante = (restaurante) => {
   const imagen = document.createElement('div');
   imagen.className = 'comida-imagen';
   const imagenRestaurante = document.createElement('img');
-  imagenRestaurante.src = '../../img/lugares/comedor.png';
+  imagenRestaurante.src = restaurante.imagen
+    ? (/^https?:\/\//i.test(restaurante.imagen) || restaurante.imagen.startsWith('../') ? restaurante.imagen : `../../${restaurante.imagen}`)
+    : '../../img/lugares/comedor.png';
   imagenRestaurante.alt = `Restaurante: ${restaurante.nombre}`;
+  imagenRestaurante.addEventListener('error', () => {
+    imagenRestaurante.src = '../../img/lugares/comedor.png';
+  }, { once: true });
   imagen.appendChild(imagenRestaurante);
 
   const informacion = document.createElement('div');

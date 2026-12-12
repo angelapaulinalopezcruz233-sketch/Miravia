@@ -2332,3 +2332,202 @@ body {
         height: 180px;
     }
 }
+
+.hospedaje-cuerpo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.hospedaje-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.hospedaje-select {
+    display: flex;
+    width: 100%;
+    flex: 1;
+    flex-direction: column;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.hospedaje-select:focus-visible {
+    outline: 3px solid #9ff3e0;
+    outline-offset: -3px;
+}
+
+.hospedaje-card .descripcion {
+    min-height: 0;
+    margin-bottom: 12px;
+}
+
+.hospedaje-pie {
+    margin-top: auto;
+}
+
+.btn-ver-establecimiento {
+    width: calc(100% - 36px);
+    margin: 0 18px 18px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #0e8e77;
+    color: #fff;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.btn-ver-establecimiento:hover,
+.btn-ver-establecimiento:focus-visible {
+    background: #087f5b;
+}
+
+.modal-establecimiento {
+    width: min(760px, calc(100% - 28px));
+    max-height: min(90vh, 900px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 0;
+    border-radius: 20px;
+    color: #123b36;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+}
+
+.modal-establecimiento::backdrop {
+    background: rgba(10, 30, 40, 0.62);
+    backdrop-filter: blur(3px);
+}
+
+.modal-establecimiento-contenido {
+    position: relative;
+    padding: 24px;
+}
+
+.modal-establecimiento-cerrar {
+    position: absolute;
+    z-index: 1;
+    top: 12px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #123b36;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+.detalle-portada {
+    display: block;
+    width: 100%;
+    max-height: 340px;
+    margin-bottom: 20px;
+    border-radius: 14px;
+    object-fit: cover;
+}
+
+.modal-establecimiento h2 {
+    margin-bottom: 6px;
+    color: #123b36;
+    font-size: clamp(22px, 4vw, 30px);
+}
+
+.detalle-tipo {
+    margin-bottom: 4px;
+    color: #087f5b;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.detalle-ubicacion,
+.detalle-descripcion,
+.detalle-resumen,
+.detalle-seccion p {
+    margin-top: 8px;
+    color: #54736a;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.detalle-descripcion,
+.detalle-resena p:last-child {
+    white-space: pre-line;
+}
+
+.detalle-resumen {
+    color: #0c5a4d;
+    font-weight: 800;
+}
+
+.detalle-seccion {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #ddece8;
+}
+
+.detalle-seccion h3 {
+    margin-bottom: 10px;
+    color: #123b36;
+}
+
+.detalle-galeria {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+}
+
+.detalle-galeria img {
+    width: 100%;
+    height: 150px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.detalle-resenas {
+    display: grid;
+    gap: 10px;
+}
+
+.detalle-resena {
+    padding: 14px;
+    border-radius: 12px;
+    background: #f4fbf8;
+}
+
+.detalle-resena small {
+    display: block;
+    margin-top: 3px;
+    color: #70837f;
+}
+
+.detalle-resena .detalle-estrellas {
+    margin: 8px 0 4px;
+    color: #bd7417;
+}
+
+.detalle-error {
+    padding: 20px 0;
+    color: #9a3030;
+}
+
+@media (max-width: 560px) {
+    .modal-establecimiento-contenido {
+        padding: 18px;
+    }
+
+    .detalle-portada {
+        max-height: 230px;
+    }
+}

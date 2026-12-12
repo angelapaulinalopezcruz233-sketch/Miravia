@@ -974,12 +974,105 @@
         const btnExplorarRegion = document.getElementById("btnExplorarRegion");
         const btnExplorarRegionLista = document.getElementById("btnExplorarRegionLista");
 
-        function navegarARegion(nombreRegion, lugar = "", latitud = "", longitud = "") {
+        let establecimientosEstado = [];
+
+        async function cargarEstablecimientosEstado() {
+            try {
+                const resp = await fetch(`../../api/establecimientos_municipio.php?estado=${encodeURIComponent(valorEstado)}&todos=1`);
+                if (!resp.ok) return;
+                const datosApi = await resp.json();
+                if (datosApi.ok && Array.isArray(datosApi.establecimientos)) {
+                    establecimientosEstado = datosApi.establecimientos;
+                }
+            } catch (error) {
+                console.warn("No se pudieron cargar los establecimientos del estado:", error);
+            }
+        }
+        void cargarEstablecimientosEstado();
+
+        function escaparHtmlEstado(texto) {
+            return String(texto || "").replace(/[&<>"']/g, (c) => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            })[c]);
+        }
+
+        function imagenEstablecimientoEstado(item) {
+            if (item.imagen) {
+                return /^https?:\/\//i.test(item.imagen) || item.imagen.startsWith("../")
+                    ? item.imagen
+                    : `../../${item.imagen}`;
+            }
+            if (item.tipo === "hotel") return "../../img/lugares/hotel.png";
+            if (item.tipo === "restaurante") return "../../img/lugares/comedor.png";
+            return "../../img/lugares/atractivo.png";
+        }
+
+        async function mostrarEstablecimientosDeMunicipio(nombreMunicipio) {
+            const miBusqueda = ++idBusqueda;
+            try {
+                const params = new URLSearchParams({
+                    estado: valorEstado,
+                    municipio: nombreMunicipio
+                });
+                const resp = await fetch(`../../api/establecimientos_municipio.php?${params.toString()}`);
+                if (!resp.ok || miBusqueda !== idBusqueda) return;
+                const datosApi = await resp.json();
+                if (miBusqueda !== idBusqueda || !datosApi.ok) return;
+
+                const lista = datosApi.establecimientos || [];
+                const convertir = (item) => ({
+                    nombre: item.nombre,
+                    tipo: item.tipo === "hotel" ? "Hotel" : (item.tipo === "restaurante" ? "Restaurante" : "Atracción"),
+                    extra: [
+                        item.direccion || item.municipio,
+                        Number(item.precio_desde) > 0 ? `Desde $${Number(item.precio_desde).toLocaleString("es-MX")}` : "",
+                        Number(item.calificacion_promedio) > 0 ? `★ ${Number(item.calificacion_promedio).toFixed(1)}` : ""
+                    ].filter(Boolean).join(" · "),
+                    imagen: imagenEstablecimientoEstado(item),
+                    lat: item.lat,
+                    lon: item.lng
+                });
+
+                const hoteles = (datosApi.hoteles || []).map(convertir);
+                const restaurantes = (datosApi.restaurantes || []).map(convertir);
+                const atracciones = (datosApi.atracciones || []).map(convertir);
+
+                if (!cardRegionMapa.hidden) {
+                    document.getElementById("conteoAtractivosRegion").textContent = String(atracciones.length);
+                    document.getElementById("conteoHotelesRegion").textContent = String(hoteles.length);
+                    document.getElementById("conteoComidaRegion").textContent = String(restaurantes.length);
+                }
+
+                if (lista.length > 0) {
+                    const bloques = [
+                        seccionReal("🏨", "Hoteles registrados", hoteles, 30),
+                        seccionReal("🍽️", "Restaurantes registrados", restaurantes, 30),
+                        seccionReal("🎟️", "Atracciones registradas", atracciones, 30)
+                    ].filter(Boolean).join("");
+                    panelConDatos(
+                        nombreMunicipio,
+                        `${lista.length} ${lista.length === 1 ? "lugar registrado" : "lugares registrados"} en ${nombreMunicipio}`,
+                        bloques
+                    );
+                } else {
+                    panelConDatos(
+                        nombreMunicipio,
+                        `Sin establecimientos registrados aún`,
+                        `<p class="panel-nota">Aún no hay hoteles, restaurantes o atracciones registrados por administradores en ${escaparHtmlEstado(nombreMunicipio)}.</p>`
+                    );
+                }
+            } catch (error) {
+                console.warn("No se pudieron consultar establecimientos del municipio:", error);
+            }
+        }
+
+        function navegarARegion(nombreRegion, lugar = "", latitud = "", longitud = "", municipio = "") {
             const region = String(nombreRegion || regionSeleccionadaMapa || "")
                 .replace(/^región\s+/i, "")
                 .trim();
             if (!region) return;
             const parametros = new URLSearchParams({ estado: valorEstado, region });
+            if (municipio) parametros.set("municipio", municipio);
             if (lugar) parametros.set("lugar", lugar);
             if (latitud) parametros.set("lat", latitud);
             if (longitud) parametros.set("lon", longitud);
@@ -1142,33 +1235,84 @@
                 `📍 ${nombre}: ubicación encontrada en ${datos.nombre}.`;
         }
 
+        function distanciaEdicionEstado(a, b) {
+            if (Math.abs(a.length - b.length) > 3) return 4;
+            const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+            for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+            for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+            for (let i = 1; i <= a.length; i++) {
+                for (let j = 1; j <= b.length; j++) {
+                    const costo = a[i - 1] === b[j - 1] ? 0 : 1;
+                    let val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + costo);
+                    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+                        val = Math.min(val, dp[i - 2][j - 2] + 1);
+                    }
+                    dp[i][j] = val;
+                }
+            }
+            return dp[a.length][b.length];
+        }
+
+        function puntuarCoincidenciaEstado(termino, nombre) {
+            const nombreNorm = normalizarTexto(nombre);
+            if (!nombreNorm || !termino) return 0;
+            if (nombreNorm === termino) return 1000;
+            if (nombreNorm.startsWith(termino)) return 700;
+            if (nombreNorm.includes(termino)) return 500;
+            const compactoNombre = nombreNorm.replace(/\s+/g, "");
+            const compactoTermino = termino.replace(/\s+/g, "");
+            if (compactoTermino.length >= 4 && compactoNombre.includes(compactoTermino)) return 460;
+
+            const terminosQ = termino.split(/\s+/).filter(Boolean);
+            const tokensN = nombreNorm.split(/\s+/).filter(Boolean);
+            let aciertos = 0;
+            let puntos = 0;
+            terminosQ.forEach((tq) => {
+                let mejor = 0;
+                tokensN.forEach((tn) => {
+                    if (tq === tn) mejor = Math.max(mejor, 140);
+                    else if (tq.length >= 3 && tn.startsWith(tq)) mejor = Math.max(mejor, 100);
+                    else if (tq.length >= 4 && tn.length >= 4) {
+                        const maxD = Math.max(tq.length, tn.length) >= 8 ? 3 : Math.max(tq.length, tn.length) >= 5 ? 2 : 1;
+                        const d = distanciaEdicionEstado(tq, tn);
+                        if (d <= maxD) mejor = Math.max(mejor, 95 - d * 20);
+                    }
+                });
+                if (mejor > 0) {
+                    aciertos++;
+                    puntos += mejor;
+                }
+            });
+            return aciertos === terminosQ.length ? puntos : (aciertos > 0 && terminosQ.length > 1 ? Math.round(puntos * 0.5) : 0);
+        }
+
         function coincidenciasLocales(consulta) {
             const termino = normalizarTexto(consulta);
             if (!termino) return [];
 
             const coincidencias = new Map();
             const agregar = (nombre, tipo, lat = null, lon = null, extra = "") => {
-                const nombreNormalizado = normalizarTexto(nombre);
-                if (!nombreNormalizado || !(
-                    nombreNormalizado === termino ||
-                    nombreNormalizado.startsWith(termino) ||
-                    nombreNormalizado.includes(termino)
-                )) return;
+                const puntuacion = puntuarCoincidenciaEstado(termino, `${nombre} ${extra}`);
+                if (puntuacion < 75) return;
 
-                const clave = nombreNormalizado;
+                const clave = `${normalizarTexto(nombre)}|${tipo}`;
                 if (!coincidencias.has(clave)) {
                     coincidencias.set(clave, {
                         name: nombre,
                         display_name: `${nombre}${extra ? `, ${extra}` : `, ${datos.nombre}`}`,
                         lat: lat === null ? null : String(lat),
                         lon: lon === null ? null : String(lon),
-                        tipo
+                        tipo,
+                        puntuacion: puntuarCoincidenciaEstado(termino, nombre) * 2 + puntuacion
                     });
                 }
             };
 
             municipiosMapa.forEach((municipio) => agregar(municipio.nombre, "Municipio"));
-            Object.keys(regionesPorCodigo ? regionesPorCodigo : {}).forEach(() => {});
+            establecimientosEstado.forEach((est) => {
+                const labelTipo = est.tipo === "hotel" ? "Hotel" : (est.tipo === "restaurante" ? "Restaurante" : "Atracción");
+                agregar(est.nombre, labelTipo, est.lat, est.lng, est.municipio || est.direccion || "");
+            });
 
             if (valorEstado === "oaxaca") {
                 Object.keys(regionesOaxaca).forEach((region) =>
@@ -1192,17 +1336,34 @@
             );
 
             return Array.from(coincidencias.values())
-                .sort((a, b) => {
-                    const aExacta = normalizarTexto(a.name) === termino;
-                    const bExacta = normalizarTexto(b.name) === termino;
-                    return Number(bExacta) - Number(aExacta);
-                });
+                .sort((a, b) => b.puntuacion - a.puntuacion);
         }
 
         const formularioBusquedaLugar = document.getElementById("formBuscarLugar");
         const inputBusquedaLugar = document.getElementById("buscarLugar");
         const estadoBusquedaLugar = document.getElementById("estadoBusquedaLugar");
         const resultadosBusquedaLugar = document.getElementById("resultadosBusquedaLugar");
+
+        inputBusquedaLugar.addEventListener("input", function () {
+            const consulta = inputBusquedaLugar.value.trim();
+            resultadosBusquedaLugar.replaceChildren();
+            if (consulta.length < 2) {
+                estadoBusquedaLugar.textContent = "";
+                return;
+            }
+            const locales = coincidenciasLocales(consulta).slice(0, 6);
+            locales.forEach((resultado) => {
+                const boton = document.createElement("button");
+                boton.type = "button";
+                boton.className = "resultado-busqueda-mapa";
+                boton.textContent = `${resultado.tipo}: ${resultado.name}`;
+                boton.addEventListener("click", () => mostrarResultadoBusqueda(resultado));
+                resultadosBusquedaLugar.appendChild(boton);
+            });
+            estadoBusquedaLugar.textContent = locales.length
+                ? "Sugerencias encontradas (presiona Enter para ampliar búsqueda)."
+                : "";
+        });
 
         formularioBusquedaLugar.addEventListener("submit", async function (evento) {
             evento.preventDefault();
@@ -1259,11 +1420,18 @@
                 }
                 if (controladorActual.signal.aborted) return;
                 ultimaBusquedaLugar = Date.now();
-                const resultados = await buscarLugarEnEstado(
+                let resultados = await buscarLugarEnEstado(
                     consulta,
                     limitesEstadoMapa,
                     controladorActual.signal
                 );
+                if (resultados.length === 0 && locales.length > 0 && normalizarTexto(locales[0].name) !== normalizarTexto(consulta)) {
+                    resultados = await buscarLugarEnEstado(
+                        locales[0].name,
+                        limitesEstadoMapa,
+                        controladorActual.signal
+                    );
+                }
                 if (controladorBusquedaLugar !== controladorActual) return;
 
                 resultados.slice(0, 5).forEach((resultado) => {
@@ -1277,15 +1445,22 @@
                 if (resultados.length && !seleccionLocalRealizada) {
                     mostrarResultadoBusqueda(resultados[0]);
                     seleccionLocalRealizada = true;
+                } else if (!resultados.length && locales.length && !seleccionLocalRealizada) {
+                    const primero = locales[0];
+                    if (primero.tipo === "Municipio" || primero.tipo === "Región" || (primero.lat !== null && primero.lon !== null)) {
+                        mostrarResultadoBusqueda(primero);
+                        seleccionLocalRealizada = true;
+                    }
                 }
-                estadoBusquedaLugar.textContent = resultados.length
+                estadoBusquedaLugar.textContent = (resultados.length || locales.length)
                     ? "Elige un resultado para verlo en el mapa."
                     : `No encontramos resultados dentro de ${datos.nombre}. Prueba con otro nombre.`;
             } catch (error) {
                 if (error.name !== "AbortError" && controladorBusquedaLugar === controladorActual) {
                     console.error("No se pudo buscar el lugar en " + datos.nombre + ".", error);
-                    estadoBusquedaLugar.textContent =
-                        "No se pudo completar la búsqueda. Revisa tu conexión e inténtalo de nuevo.";
+                    estadoBusquedaLugar.textContent = locales.length
+                        ? "Mostrando coincidencias locales en el mapa."
+                        : "No se pudo completar la búsqueda. Revisa tu conexión e inténtalo de nuevo.";
                 }
             } finally {
                 if (controladorBusquedaLugar === controladorActual) {
@@ -1568,7 +1743,7 @@
                             fillOpacity: 0.88
                         });
                         if (nombreRegion) {
-                            navegarARegion(nombreRegion, nombre, centro.lat, centro.lng);
+                            navegarARegion(nombreRegion, nombre, centro.lat, centro.lng, nombre);
                             return;
                         }
                     } else {
@@ -1601,6 +1776,9 @@
                         lat: centro.lat,
                         lon: centro.lng
                     });
+                    if (valorEstado !== "oaxaca") {
+                        void mostrarEstablecimientosDeMunicipio(nombre);
+                    }
                     if (valorEstado === "oaxaca") {
                         const destinosMunicipio = (lugaresPorRegion[nombreRegion] || [])
                             .filter((lugar) => puntoDentroDelMunicipio(lugar, capa.feature.geometry))
@@ -1730,12 +1908,15 @@
                         ? encontrarRegion(municipio.capa.feature)
                         : "";
                     if (valorEstado === "oaxaca" && nombreRegion) {
-                        navegarARegion(nombreRegion, municipio.nombre, municipio.lat, municipio.lon);
+                        navegarARegion(nombreRegion, municipio.nombre, municipio.lat, municipio.lon, municipio.nombre);
                         return true;
                     }
                     municipioSeleccionado = municipio.nombre;
                     actualizarDatosMapa(municipio.nombre, nombreRegion);
-                    if (valorEstado !== "oaxaca") actualizarCardRegion(municipio.nombre);
+                    if (valorEstado !== "oaxaca") {
+                        actualizarCardRegion(municipio.nombre);
+                        void mostrarEstablecimientosDeMunicipio(municipio.nombre);
+                    }
                     mapa.flyToBounds(municipio.capa.getBounds().pad(0.28), {
                         padding: [24, 24],
                         maxZoom: 12

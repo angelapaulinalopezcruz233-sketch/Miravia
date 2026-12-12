@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/ubicacion_resolver.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -22,20 +23,11 @@ if ($estado === '' || (!$tieneCoordenadas && $municipio === '') ||
 
 try {
     $pdo = conectarBaseDatos();
-    $normalizarMunicipio = static fn (string $valor): string => mb_strtolower(
-        str_replace(
-            ['á', 'é', 'í', 'ó', 'ú', 'ü', 'ñ'],
-            ['a', 'e', 'i', 'o', 'u', 'u', 'n'],
-            trim($valor)
-        ),
-        'UTF-8'
-    );
-    $municipioBuscado = $normalizarMunicipio($municipio);
+    repararUbicacionesEstablecimientosSiFalta($pdo);
 
-    $municipio = match ($municipioBuscado) {
-        'huatulco', 'bahias de huatulco', 'bahias de huatulco oaxaca' => 'Santa María Huatulco',
-        default => $municipio,
-    };
+    $municipioCanonico = $municipio !== '' ? aliasMunicipioCanónico($municipio) : '';
+    $municipioRawNorm = normalizarTextoUbicacion($municipio);
+    $municipioCanonNorm = normalizarTextoUbicacion($municipioCanonico);
 
     $distanciaSql = $tieneCoordenadas
         ? '(6371 * 2 * ASIN(SQRT(
@@ -44,33 +36,31 @@ try {
                 POWER(SIN(RADIANS(e.lng - :longitud) / 2), 2)
             )))'
         : 'NULL';
-    $filtroMunicipio = $tieneCoordenadas ? '' : 'AND m.nombre = :municipio';
-    $filtroDistancia = $tieneCoordenadas
-        ? ($municipio !== ''
-            ? 'HAVING distancia_km <= 75 OR municipio = :municipio_cercano'
-            : 'HAVING distancia_km <= 75')
+
+    $filtroDistancia = ($tieneCoordenadas && $municipio === '')
+        ? 'HAVING distancia_km <= 20'
         : '';
+
     $consulta = $pdo->prepare(
         "SELECT e.id, e.nombre, e.tipo, e.descripcion, e.direccion,
-                e.precio_desde,
-                e.lat, e.lng,
+                e.precio_desde, e.imagen_principal AS imagen,
+                e.lat, e.lng, e.prioridad_manual,
                 $distanciaSql AS distancia_km,
                 COALESCE(AVG(r.calificacion), 0) AS calificacion_promedio,
                 COUNT(r.id) AS cantidad_resenas,
                 m.nombre AS municipio, es.nombre AS estado
          FROM establecimientos e
          INNER JOIN estados es ON es.id = e.estado_id
-         INNER JOIN municipios m ON m.id = e.municipio_id
+         LEFT JOIN municipios m ON m.id = e.municipio_id
          LEFT JOIN resenas r ON r.establecimiento_id = e.id
          WHERE e.tipo = :tipo
            AND e.activo = 1
            AND es.slug = :estado
-           $filtroMunicipio
          GROUP BY e.id, e.nombre, e.tipo, e.descripcion, e.direccion,
-                  e.precio_desde, e.lat, e.lng, e.calificacion_promedio,
-                  m.nombre, es.nombre
+                  e.precio_desde, e.imagen_principal, e.lat, e.lng, e.prioridad_manual,
+                  e.calificacion_promedio, m.nombre, es.nombre
          $filtroDistancia
-         ORDER BY calificacion_promedio DESC, e.nombre"
+         ORDER BY e.prioridad_manual DESC, calificacion_promedio DESC, e.nombre"
     );
     $parametrosConsulta = [
         'tipo' => 'restaurante',
@@ -82,16 +72,29 @@ try {
             'latitud2' => $latitud,
             'longitud' => $longitud,
         ];
-        if ($municipio !== '') {
-            $parametrosConsulta['municipio_cercano'] = $municipio;
-        }
-    } else {
-        $parametrosConsulta['municipio'] = $municipio;
     }
     $consulta->execute($parametrosConsulta);
+    $filas = $consulta->fetchAll();
+
+    if ($municipio !== '') {
+        $filas = array_values(array_filter($filas, static function (array $fila) use ($municipioRawNorm, $municipioCanonNorm): bool {
+            $munNorm = normalizarTextoUbicacion((string) ($fila['municipio'] ?? ''));
+            $dirNorm = normalizarTextoUbicacion((string) ($fila['direccion'] ?? ''));
+            if ($munNorm !== '' && ($munNorm === $municipioCanonNorm || $munNorm === $municipioRawNorm)) {
+                return true;
+            }
+            if ($munNorm !== '' && strlen($municipioRawNorm) >= 5 && (str_contains($munNorm, $municipioRawNorm) || str_contains($municipioRawNorm, $munNorm))) {
+                return true;
+            }
+            if ($dirNorm !== '' && strlen($municipioRawNorm) >= 5 && str_contains($dirNorm, $municipioRawNorm)) {
+                return true;
+            }
+            return false;
+        }));
+    }
 
     echo json_encode(
-        ['restaurantes' => $consulta->fetchAll()],
+        ['restaurantes' => $filas],
         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
     );
 } catch (Throwable $error) {

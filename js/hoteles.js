@@ -89,8 +89,13 @@ const crearTarjetaHotel = (hotel) => {
   const imagen = document.createElement('div');
   imagen.className = 'hotel-imagen';
   const imagenHotel = document.createElement('img');
-  imagenHotel.src = '../../img/lugares/hotel.png';
+  imagenHotel.src = hotel.imagen
+    ? (/^https?:\/\//i.test(hotel.imagen) || hotel.imagen.startsWith('../') ? hotel.imagen : `../../${hotel.imagen}`)
+    : '../../img/lugares/hotel.png';
   imagenHotel.alt = `Alojamiento: ${hotel.nombre}`;
+  imagenHotel.addEventListener('error', () => {
+    imagenHotel.src = '../../img/lugares/hotel.png';
+  }, { once: true });
   imagen.appendChild(imagenHotel);
 
   if (Number(hotel.prioridad_manual)) {

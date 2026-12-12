@@ -128,7 +128,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (rutaDestinoResumen) rutaDestinoResumen.textContent = `${donde}, ${datos.nombre}`;
 
     function coincideConZona(opcion, lugar, municipio = "") {
+        const municipioEfectivo = municipio || lugarInicial;
         if (opcion.registrado) {
+            const municipioSeleccionado = normalizarZona(municipioEfectivo);
+            if (municipioSeleccionado) {
+                const munOpcion = normalizarZona(opcion.municipio);
+                const dirOpcion = normalizarZona(opcion.ubicacion);
+                if (munOpcion === municipioSeleccionado) return true;
+                if (munOpcion && (munOpcion.includes(municipioSeleccionado) || municipioSeleccionado.includes(munOpcion))) return true;
+                if (dirOpcion && dirOpcion.includes(municipioSeleccionado)) return true;
+                return false;
+            }
+
             const latitudOpcion = Number(opcion.lat);
             const longitudOpcion = Number(opcion.lon);
             const puntos = (plan.lugares.length ? plan.lugares : [lugar])
@@ -140,7 +151,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (puntos.length && Number.isFinite(latitudOpcion) && Number.isFinite(longitudOpcion)) {
                 return puntos.some((punto) =>
-                    distanciaEntreCoordenadas(punto.lat, punto.lon, latitudOpcion, longitudOpcion) <= 75
+                    distanciaEntreCoordenadas(punto.lat, punto.lon, latitudOpcion, longitudOpcion) <= 20
                 );
             }
             if (tieneCentroReferencia && Number.isFinite(latitudOpcion) && Number.isFinite(longitudOpcion)) {
@@ -149,7 +160,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     Number(longitudReferencia),
                     latitudOpcion,
                     longitudOpcion
-                ) <= 75;
+                ) <= 20;
             }
             return true;
         }
@@ -170,68 +181,114 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function cargarOpcionesRegistradas() {
-        const municipioConsulta = valorMunicipio || lugarInicial || regionSeleccionada || "";
-        const parametros = new URLSearchParams({ estado: valorEstado });
-        if (municipioConsulta) parametros.set("municipio", municipioConsulta);
-        if (tieneCentroReferencia) {
-            parametros.set("lat", String(latitudReferencia));
-            parametros.set("lng", String(longitudReferencia));
-        }
+        const municipioConsulta = valorMunicipio || lugarInicial;
         if (!municipioConsulta && !tieneCentroReferencia) return;
 
         try {
-            const [respuestaHoteles, respuestaRestaurantes] = await Promise.all([
-                fetch(`../../api/hoteles.php?${parametros}`),
-                fetch(`../../api/restaurantes.php?${parametros}`)
-            ]);
+            let hotelesApi = null;
+            let restaurantesApi = null;
+            let atraccionesApi = null;
 
-            if (respuestaHoteles.ok) {
-                const datosHoteles = await respuestaHoteles.json();
-                if (Array.isArray(datosHoteles.hoteles)) {
-                    const registrados = datosHoteles.hoteles.map((hotel) => ({
-                        id: hotel.id,
-                        registrado: true,
-                        municipio: hotel.municipio,
-                        nombre: hotel.nombre,
-                        tipo: "Hotel",
-                        ubicacion: hotel.direccion || `${hotel.municipio || ""}, ${hotel.estado || ""}`,
-                        descripcion: hotel.descripcion || "Hospedaje registrado en Miravia.",
-                        calificacion: Number(hotel.calificacion_promedio) || 0,
-                        precio: Number(hotel.precio_desde) > 0
-                            ? `$${Number(hotel.precio_desde).toLocaleString("es-MX")}`
-                            : "Consultar precio",
-                        region: "",
-                        lat: Number(hotel.lat),
-                        lon: Number(hotel.lng)
-                    }));
-                    if (registrados.length) {
-                        hotelesCatalogo.splice(0, hotelesCatalogo.length, ...registrados);
+            if (municipioConsulta) {
+                const paramsMun = new URLSearchParams({
+                    estado: valorEstado,
+                    municipio: municipioConsulta
+                });
+                const respuestaMun = await fetch(`../../api/establecimientos_municipio.php?${paramsMun}`);
+                if (respuestaMun.ok) {
+                    const datosMun = await respuestaMun.json();
+                    if (datosMun.ok) {
+                        hotelesApi = Array.isArray(datosMun.hoteles) ? datosMun.hoteles : [];
+                        restaurantesApi = Array.isArray(datosMun.restaurantes) ? datosMun.restaurantes : [];
+                        atraccionesApi = Array.isArray(datosMun.atracciones) ? datosMun.atracciones : [];
                     }
+                }
+            } else {
+                const parametros = new URLSearchParams({ estado: valorEstado });
+                if (tieneCentroReferencia) {
+                    parametros.set("lat", String(latitudReferencia));
+                    parametros.set("lng", String(longitudReferencia));
+                }
+                const [respuestaHoteles, respuestaRestaurantes] = await Promise.all([
+                    fetch(`../../api/hoteles.php?${parametros}`),
+                    fetch(`../../api/restaurantes.php?${parametros}`)
+                ]);
+                if (respuestaHoteles.ok) {
+                    const datosHoteles = await respuestaHoteles.json();
+                    hotelesApi = Array.isArray(datosHoteles.hoteles) ? datosHoteles.hoteles : [];
+                }
+                if (respuestaRestaurantes.ok) {
+                    const datosRestaurantes = await respuestaRestaurantes.json();
+                    restaurantesApi = Array.isArray(datosRestaurantes.restaurantes) ? datosRestaurantes.restaurantes : [];
                 }
             }
 
-            if (respuestaRestaurantes.ok) {
-                const datosRestaurantes = await respuestaRestaurantes.json();
-                if (Array.isArray(datosRestaurantes.restaurantes)) {
-                    const registrados = datosRestaurantes.restaurantes.map((restaurante) => ({
-                        id: restaurante.id,
+            if (Array.isArray(hotelesApi)) {
+                const registrados = hotelesApi.map((hotel) => ({
+                    id: hotel.id,
+                    registrado: true,
+                    municipio: hotel.municipio,
+                    nombre: hotel.nombre,
+                    tipo: "Hotel",
+                    ubicacion: hotel.direccion || `${hotel.municipio || ""}, ${hotel.estado || ""}`,
+                    descripcion: hotel.descripcion || "Hospedaje registrado en Miravia.",
+                    calificacion: Number(hotel.calificacion_promedio) || 0,
+                    cantidadResenas: Number(hotel.cantidad_resenas) || 0,
+                    precio: Number(hotel.precio_desde) > 0
+                        ? `$${Number(hotel.precio_desde).toLocaleString("es-MX")}`
+                        : "Consultar precio",
+                    region: "",
+                    imagen: hotel.imagen || "",
+                    lat: Number(hotel.lat),
+                    lon: Number(hotel.lng)
+                }));
+                if (registrados.length || municipioConsulta) {
+                    hotelesCatalogo.splice(0, hotelesCatalogo.length, ...registrados);
+                }
+            }
+
+            if (Array.isArray(restaurantesApi)) {
+                const registrados = restaurantesApi.map((restaurante) => ({
+                    id: restaurante.id,
+                    registrado: true,
+                    municipio: restaurante.municipio,
+                    nombre: restaurante.nombre,
+                    tipo: "Restaurante",
+                    ubicacion: restaurante.direccion || `${restaurante.municipio || ""}, ${restaurante.estado || ""}`,
+                    descripcion: restaurante.descripcion || "Lugar registrado en Miravia.",
+                    calificacion: Number(restaurante.calificacion_promedio) || 0,
+                    cantidadResenas: Number(restaurante.cantidad_resenas) || 0,
+                    precio: Number(restaurante.precio_desde) > 0
+                        ? `$${Number(restaurante.precio_desde).toLocaleString("es-MX")}`
+                        : "Consultar precio",
+                    region: "",
+                    imagen: restaurante.imagen || "",
+                    lat: Number(restaurante.lat),
+                    lon: Number(restaurante.lng)
+                }));
+                if (registrados.length || municipioConsulta) {
+                    restaurantesCatalogo.splice(0, restaurantesCatalogo.length, ...registrados);
+                }
+            }
+
+            if (Array.isArray(atraccionesApi) && atraccionesApi.length) {
+                const clavesExistentes = new Set(lugaresDisponibles.map((l) => normalizarZona(l.nombre)));
+                atraccionesApi.forEach((atr) => {
+                    if (clavesExistentes.has(normalizarZona(atr.nombre))) return;
+                    lugaresDisponibles.unshift({
+                        id: atr.id,
                         registrado: true,
-                        municipio: restaurante.municipio,
-                        nombre: restaurante.nombre,
-                        tipo: "Restaurante",
-                        ubicacion: restaurante.direccion || `${restaurante.municipio || ""}, ${restaurante.estado || ""}`,
-                        descripcion: restaurante.descripcion || "Lugar registrado en Miravia.",
-                        calificacion: Number(restaurante.calificacion_promedio) || 0,
-                        precio: Number(restaurante.precio_desde) > 0
-                            ? `$${Number(restaurante.precio_desde).toLocaleString("es-MX")}`
-                            : "Consultar precio",
-                        region: "",
-                        lat: Number(restaurante.lat),
-                        lon: Number(restaurante.lng)
-                    }));
-                    if (registrados.length) {
-                        restaurantesCatalogo.splice(0, restaurantesCatalogo.length, ...registrados);
-                    }
+                        nombre: atr.nombre,
+                        descripcion: atr.descripcion || atr.direccion || "Atracción registrada en Miravia.",
+                        region: atr.municipio || municipioConsulta,
+                        imagen: atr.imagen ? `../../${atr.imagen}` : "../../img/lugares/atractivo.png",
+                        lat: Number(atr.lat),
+                        lon: Number(atr.lng)
+                    });
+                });
+                if (typeof tarjetasLugares !== "undefined" && tarjetasLugares) {
+                    tarjetasLugares.replaceChildren();
+                    pintarLugares();
                 }
             }
 
@@ -338,6 +395,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const contadorLugares = document.getElementById("contadorLugares");
     const nochesHospedaje = document.getElementById("nochesHospedaje");
     const calculoHospedaje = document.getElementById("calculoHospedaje");
+    const modalEstablecimiento = document.getElementById("modalEstablecimiento");
+    document.getElementById("cerrarModalEstablecimiento").addEventListener("click", () => {
+        modalEstablecimiento.close();
+    });
+    modalEstablecimiento.addEventListener("click", (evento) => {
+        if (evento.target === modalEstablecimiento) modalEstablecimiento.close();
+    });
 
     function pintarHoteles() {
         if (!hotelesDisponibles.length) {
@@ -347,24 +411,72 @@ document.addEventListener("DOMContentLoaded", () => {
         hotelesDisponibles.forEach((hotel) => {
             const tarjeta = document.createElement("article");
             tarjeta.className = "tarjeta hospedaje-card";
-            tarjeta.setAttribute("role", "button");
-            tarjeta.setAttribute("tabindex", "0");
-            tarjeta.setAttribute("aria-pressed", String(plan.hotel === hotel));
             if (plan.hotel === hotel) tarjeta.classList.add("elegida");
-            const imagenHotel = hotel.imagen || "../../img/lugares/hotel.png";
-            tarjeta.innerHTML =
-                `<div class="hospedaje-foto"><img src="${imagenHotel}" alt="Hotel de Oaxaca, imagen ilustrativa" loading="lazy"><span class="tipo-etiqueta">${hotel.tipo}</span>` +
-                `${hotel.fuenteImagen ? `<a class="credito-imagen-hospedaje" href="${hotel.fuenteImagen}" target="_blank" rel="noopener noreferrer">${hotel.creditoImagen || "Crédito de la imagen"}</a>` : ""}</div>` +
-                `<div class="hospedaje-cuerpo"><h3>${hotel.nombre}</h3>` +
-                `<p class="ubicacion">${hotel.ubicacion}</p>` +
-                `<p class="descripcion">${hotel.descripcion}</p>` +
-                `<div class="hospedaje-pie"><span class="calificacion">★ <strong>${hotel.calificacion}</strong><small> calificación</small></span>` +
-                `<span class="precio"><small>Desde / noche</small><strong>${hotel.precio}</strong></span></div></div>`;
-            const creditoImagen = tarjeta.querySelector(".credito-imagen-hospedaje");
-            if (creditoImagen) {
-                creditoImagen.addEventListener("click", (evento) => evento.stopPropagation());
+            const selectorHotel = document.createElement("button");
+            selectorHotel.className = "hospedaje-select";
+            selectorHotel.type = "button";
+            selectorHotel.setAttribute("aria-pressed", String(plan.hotel === hotel));
+            const fotografia = document.createElement("div");
+            fotografia.className = "hospedaje-foto";
+            const imagen = document.createElement("img");
+            imagen.src = hotel.imagen
+                ? (hotel.imagen.startsWith("../") || /^https?:\/\//i.test(hotel.imagen)
+                    ? hotel.imagen
+                    : `../../${hotel.imagen}`)
+                : "../../img/lugares/hotel.png";
+            imagen.alt = `Hotel: ${hotel.nombre}`;
+            imagen.loading = "lazy";
+            const tipo = document.createElement("span");
+            tipo.className = "tipo-etiqueta";
+            tipo.textContent = hotel.tipo;
+            fotografia.append(imagen, tipo);
+
+            const cuerpo = document.createElement("div");
+            cuerpo.className = "hospedaje-cuerpo";
+            const nombre = document.createElement("h3");
+            nombre.textContent = hotel.nombre;
+            const ubicacion = document.createElement("p");
+            ubicacion.className = "ubicacion";
+            ubicacion.textContent = hotel.ubicacion;
+            const descripcion = document.createElement("p");
+            descripcion.className = "descripcion";
+            descripcion.textContent = hotel.descripcion;
+            const pie = document.createElement("div");
+            pie.className = "hospedaje-pie";
+            const calificacion = document.createElement("span");
+            calificacion.className = "calificacion";
+            calificacion.append(document.createTextNode("★ "));
+            const valorCalificacion = document.createElement("strong");
+            valorCalificacion.textContent = Number(hotel.calificacion || 0).toFixed(1);
+            const etiquetaCalificacion = document.createElement("small");
+            const cantidadResenas = Number(hotel.cantidadResenas) || 0;
+            etiquetaCalificacion.textContent = ` ${cantidadResenas} ${cantidadResenas === 1 ? "reseña" : "reseñas"}`;
+            calificacion.append(valorCalificacion, etiquetaCalificacion);
+            const precio = document.createElement("span");
+            precio.className = "precio";
+            const etiquetaPrecio = document.createElement("small");
+            etiquetaPrecio.textContent = "Desde / noche";
+            const valorPrecio = document.createElement("strong");
+            valorPrecio.textContent = hotel.precio;
+            precio.append(etiquetaPrecio, valorPrecio);
+            pie.append(calificacion, precio);
+            cuerpo.append(nombre, ubicacion, descripcion, pie);
+
+            if (hotel.registrado) {
+                const botonDetalle = document.createElement("button");
+                botonDetalle.className = "btn-ver-establecimiento";
+                botonDetalle.type = "button";
+                botonDetalle.textContent = "Ver establecimiento";
+                botonDetalle.addEventListener("click", (evento) => {
+                    evento.stopPropagation();
+                    void mostrarDetalleEstablecimiento(hotel.id);
+                });
+                tarjeta.appendChild(botonDetalle);
             }
-            tarjeta.querySelector(".hospedaje-foto img").addEventListener("error", (evento) => {
+
+            selectorHotel.append(fotografia, cuerpo);
+            tarjeta.prepend(selectorHotel);
+            imagen.addEventListener("error", (evento) => {
                 if (!evento.currentTarget.dataset.respaldo) {
                     evento.currentTarget.dataset.respaldo = "1";
                     evento.currentTarget.src = "../../img/lugares/hotel.png";
@@ -372,28 +484,186 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             const seleccionarHospedaje = () => {
-                tarjetasHoteles.querySelectorAll(".tarjeta").forEach((item) =>
+                tarjetasHoteles.querySelectorAll(".hospedaje-select").forEach((item) =>
                     {
                         item.classList.remove("elegida");
+                        item.closest(".hospedaje-card").classList.remove("elegida");
                         item.setAttribute("aria-pressed", "false");
                     }
                 );
                 tarjeta.classList.add("elegida");
-                tarjeta.setAttribute("aria-pressed", "true");
+                selectorHotel.classList.add("elegida");
+                selectorHotel.setAttribute("aria-pressed", "true");
                 plan.hotel = hotel;
                 avisoSeleccion.textContent = "";
                 actualizarTotal();
             };
 
-            tarjeta.addEventListener("click", seleccionarHospedaje);
-            tarjeta.addEventListener("keydown", (evento) => {
-                if (evento.key === "Enter" || evento.key === " ") {
-                    evento.preventDefault();
-                    seleccionarHospedaje();
-                }
-            });
+            selectorHotel.addEventListener("click", seleccionarHospedaje);
             tarjetasHoteles.appendChild(tarjeta);
         });
+    }
+
+    async function mostrarDetalleEstablecimiento(id) {
+        const contenido = document.getElementById("detalleEstablecimiento");
+        contenido.replaceChildren();
+        const cargando = document.createElement("p");
+        cargando.className = "detalle-cargando";
+        cargando.textContent = "Cargando información del establecimiento...";
+        contenido.appendChild(cargando);
+        modalEstablecimiento.showModal();
+
+        try {
+            const respuesta = await fetch(`../../api/establecimiento_publico.php?id=${encodeURIComponent(id)}`);
+            const resultado = await respuesta.json();
+            if (!respuesta.ok || !resultado.ok || !resultado.establecimiento) {
+                throw new Error(resultado.error || "No se pudo cargar el establecimiento.");
+            }
+            const establecimiento = resultado.establecimiento;
+            contenido.replaceChildren();
+
+            const imagenPrincipal = establecimiento.imagen
+                ? `../../${establecimiento.imagen}`
+                : "../../img/lugares/hotel.png";
+            const portada = document.createElement("img");
+            portada.className = "detalle-portada";
+            portada.src = imagenPrincipal;
+            portada.alt = `Foto de ${establecimiento.nombre}`;
+            portada.addEventListener("error", () => {
+                portada.src = "../../img/lugares/hotel.png";
+            }, { once: true });
+            contenido.appendChild(portada);
+
+            const encabezado = document.createElement("header");
+            const tipoEstablecimiento = document.createElement("p");
+            tipoEstablecimiento.className = "detalle-tipo";
+            tipoEstablecimiento.textContent = establecimiento.tipo === "hotel" ? "Hotel" : establecimiento.tipo;
+            const titulo = document.createElement("h2");
+            titulo.id = "tituloDetalleEstablecimiento";
+            titulo.textContent = establecimiento.nombre;
+            const direccion = document.createElement("p");
+            direccion.className = "detalle-ubicacion";
+            const direccionCompleta = String(establecimiento.direccion || "");
+            const ubicacionNormalizada = normalizarZona(direccionCompleta);
+            const municipioCompleto = String(establecimiento.municipio || "");
+            const estadoCompleto = String(establecimiento.estado || "");
+            const partesUbicacion = [direccionCompleta];
+            if (municipioCompleto && !ubicacionNormalizada.includes(normalizarZona(municipioCompleto))) {
+                partesUbicacion.push(municipioCompleto);
+            }
+            if (estadoCompleto && !normalizarZona(partesUbicacion.join(", ")).includes(normalizarZona(estadoCompleto))) {
+                partesUbicacion.push(estadoCompleto);
+            }
+            direccion.textContent = partesUbicacion.filter(Boolean).join(", ");
+            encabezado.append(tipoEstablecimiento, titulo, direccion);
+            contenido.appendChild(encabezado);
+
+            const resumen = document.createElement("p");
+            resumen.className = "detalle-resumen";
+            const promedio = Number(establecimiento.calificacion_promedio) || 0;
+            resumen.textContent = `★ ${promedio.toFixed(1)} · ${Number(establecimiento.cantidad_resenas) || 0} reseñas` +
+                (Number(establecimiento.precio_desde) > 0
+                    ? ` · Desde ${Number(establecimiento.precio_desde).toLocaleString("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 })} por noche`
+                    : " · Precio: consultar");
+            contenido.appendChild(resumen);
+
+            if (establecimiento.descripcion) {
+                const descripcionCompleta = document.createElement("p");
+                descripcionCompleta.className = "detalle-descripcion";
+                descripcionCompleta.textContent = establecimiento.descripcion;
+                contenido.appendChild(descripcionCompleta);
+            }
+
+            const datosContacto = [
+                ["Teléfono", establecimiento.telefono],
+                ["Correo", establecimiento.correo],
+                ["Sitio web", establecimiento.sitio_web]
+            ].filter(([, valor]) => Boolean(valor));
+            if (datosContacto.length) {
+                const seccionContacto = document.createElement("section");
+                seccionContacto.className = "detalle-seccion";
+                const tituloContacto = document.createElement("h3");
+                tituloContacto.textContent = "Información de contacto";
+                seccionContacto.appendChild(tituloContacto);
+                datosContacto.forEach(([etiqueta, valor]) => {
+                    const linea = document.createElement("p");
+                    const nombreCampo = document.createElement("strong");
+                    nombreCampo.textContent = `${etiqueta}: `;
+                    const valorCampo = document.createElement("span");
+                    valorCampo.textContent = valor;
+                    linea.append(nombreCampo, valorCampo);
+                    seccionContacto.appendChild(linea);
+                });
+                contenido.appendChild(seccionContacto);
+            }
+
+            const imagenes = [...new Set([establecimiento.imagen, ...(establecimiento.imagenes || [])].filter(Boolean))];
+            if (imagenes.length) {
+                const seccionGaleria = document.createElement("section");
+                seccionGaleria.className = "detalle-seccion";
+                const tituloGaleria = document.createElement("h3");
+                tituloGaleria.textContent = "Galería";
+                const galeria = document.createElement("div");
+                galeria.className = "detalle-galeria";
+                imagenes.forEach((ruta, indice) => {
+                    const foto = document.createElement("img");
+                    foto.src = `../../${ruta}`;
+                    foto.alt = `Foto ${indice + 1} de ${establecimiento.nombre}`;
+                    foto.loading = "lazy";
+                    galeria.appendChild(foto);
+                });
+                seccionGaleria.append(tituloGaleria, galeria);
+                contenido.appendChild(seccionGaleria);
+            }
+
+            const seccionResenas = document.createElement("section");
+            seccionResenas.className = "detalle-seccion";
+            const tituloResenas = document.createElement("h3");
+            tituloResenas.textContent = "Reseñas y calificaciones";
+            seccionResenas.appendChild(tituloResenas);
+            const listaResenas = document.createElement("div");
+            listaResenas.className = "detalle-resenas";
+            seccionResenas.appendChild(listaResenas);
+            contenido.appendChild(seccionResenas);
+            try {
+                const respuestaResenas = await fetch(`../../api/resenas.php?establecimiento_id=${encodeURIComponent(id)}`);
+                const resultadoResenas = await respuestaResenas.json();
+                if (!respuestaResenas.ok || !Array.isArray(resultadoResenas.resenas)) {
+                    throw new Error(resultadoResenas.error || "No se pudieron cargar las reseñas.");
+                }
+                if (resultadoResenas.resenas.length) {
+                    resultadoResenas.resenas.forEach((resena) => {
+                        const tarjetaResena = document.createElement("article");
+                        tarjetaResena.className = "detalle-resena";
+                        const autor = document.createElement("strong");
+                        autor.textContent = resena.autor || "Visitante";
+                        const fecha = document.createElement("small");
+                        fecha.textContent = resena.creado_en
+                            ? new Date(String(resena.creado_en).replace(" ", "T")).toLocaleDateString("es-MX")
+                            : "";
+                        const calificacionResena = document.createElement("p");
+                        calificacionResena.className = "detalle-estrellas";
+                        calificacionResena.textContent = `${"★".repeat(Math.max(0, Math.min(5, Number(resena.calificacion) || 0)))}${"☆".repeat(5 - Math.max(0, Math.min(5, Number(resena.calificacion) || 0)))}`;
+                        const comentario = document.createElement("p");
+                        comentario.textContent = resena.comentario || "";
+                        tarjetaResena.append(autor, fecha, calificacionResena, comentario);
+                        listaResenas.appendChild(tarjetaResena);
+                    });
+                } else {
+                    listaResenas.textContent = "Todavía no hay reseñas para este establecimiento.";
+                }
+            } catch (error) {
+                console.error("No se pudieron cargar las reseñas del establecimiento.", error);
+                listaResenas.textContent = "No fue posible cargar las reseñas. Intenta de nuevo más tarde.";
+            }
+        } catch (error) {
+            console.error("No se pudo cargar la información del establecimiento.", error);
+            contenido.replaceChildren();
+            const mensajeError = document.createElement("p");
+            mensajeError.className = "detalle-error";
+            mensajeError.textContent = "No pudimos cargar la información del establecimiento. Intenta de nuevo.";
+            contenido.appendChild(mensajeError);
+        }
     }
 
     function pintarRestaurantes() {

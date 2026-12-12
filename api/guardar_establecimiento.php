@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/subidas_imagenes.php';
+require_once __DIR__ . '/ubicacion_resolver.php';
 header('Content-Type: application/json; charset=utf-8');
 
 function responderGuardarEstablecimiento(int $codigo, array $respuesta): never
@@ -126,7 +127,9 @@ try {
     $imagenPrincipal = $rutasSubidas[0] ?? null;
 
     $pdo->beginTransaction();
-    [$estadoId, $municipioId] = resolverUbicacionDeCoordenadas($pdo, $lat, $lng);
+    $ubicacionResuelta = resolverUbicacionEstablecimiento($pdo, $lat, $lng, $ubicacion);
+    $estadoId = $ubicacionResuelta['estado_id'];
+    $municipioId = $ubicacionResuelta['municipio_id'];
     $insertar = $pdo->prepare(
         'INSERT INTO establecimientos
             (propietario_id, estado_id, municipio_id, tipo, nombre, slug, descripcion, direccion,
@@ -174,8 +177,8 @@ try {
         'datos' => [
             'nombre' => $nombre,
             'tipo' => $tipo,
-            'municipio' => 'Ubicación',
-            'estado' => 'México',
+            'municipio' => $ubicacionResuelta['municipio'],
+            'estado' => $ubicacionResuelta['estado'],
             'comision' => 8.00,
             'calificacion' => 0,
             'reservaciones' => 0,

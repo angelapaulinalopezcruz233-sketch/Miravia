@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/subidas_imagenes.php';
+require_once __DIR__ . '/ubicacion_resolver.php';
 header('Content-Type: application/json; charset=utf-8');
 
 function responderActualizarEstablecimiento(int $codigo, array $respuesta): never
@@ -168,20 +169,27 @@ $pdo = null;
 try {
     $pdo = conectarBaseDatos();
     $buscar = $pdo->prepare(
-        'SELECT id FROM establecimientos WHERE id = :id AND propietario_id = 3 LIMIT 1'
+        'SELECT id, lat, lng, direccion FROM establecimientos WHERE id = :id AND propietario_id = 3 LIMIT 1'
     );
     $buscar->execute(['id' => $id]);
-    if (!$buscar->fetch()) {
+    $actual = $buscar->fetch();
+    if (!$actual) {
         responderActualizarEstablecimiento(404, ['ok' => false, 'error' => 'No encontramos este establecimiento.']);
     }
 
-    if (array_key_exists('lat', $cambios) || array_key_exists('lng', $cambios)) {
-        $latGuardada = $cambios['lat'] ?? null;
-        $lngGuardada = $cambios['lng'] ?? null;
-        if ($latGuardada !== null && $lngGuardada !== null) {
-            [$estadoId, $municipioId] = resolverUbicacionActualizada($pdo, $latGuardada, $lngGuardada);
-            if ($estadoId !== null) $cambios['estado_id'] = $estadoId;
-            if ($municipioId !== null) $cambios['municipio_id'] = $municipioId;
+    if (array_key_exists('lat', $cambios) || array_key_exists('lng', $cambios) || array_key_exists('direccion', $cambios)) {
+        $latGuardada = array_key_exists('lat', $cambios) ? $cambios['lat'] : $actual['lat'];
+        $lngGuardada = array_key_exists('lng', $cambios) ? $cambios['lng'] : $actual['lng'];
+        $direccionGuardada = array_key_exists('direccion', $cambios) ? $cambios['direccion'] : ($actual['direccion'] ?? '');
+        if (($latGuardada !== null && $lngGuardada !== null) || $direccionGuardada !== '') {
+            $ubicacionResuelta = resolverUbicacionEstablecimiento(
+                $pdo,
+                $latGuardada !== null ? (float) $latGuardada : null,
+                $lngGuardada !== null ? (float) $lngGuardada : null,
+                (string) $direccionGuardada
+            );
+            $cambios['estado_id'] = $ubicacionResuelta['estado_id'];
+            $cambios['municipio_id'] = $ubicacionResuelta['municipio_id'];
         }
     }
 

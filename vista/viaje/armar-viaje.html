@@ -19,7 +19,7 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-            href="../../estilo/armar-viaje.css?v=miravia-dashboard-4">
+          href="../../estilo/armar-viaje.css?v=miravia-dashboard-5">
 
 </head>
 
@@ -308,10 +308,18 @@
 
     </main>
 
+    <dialog class="modal-establecimiento" id="modalEstablecimiento" aria-label="Información del establecimiento">
+        <div class="modal-establecimiento-contenido">
+            <button class="modal-establecimiento-cerrar" id="cerrarModalEstablecimiento" type="button"
+                aria-label="Cerrar información">×</button>
+            <div id="detalleEstablecimiento" aria-live="polite"></div>
+        </div>
+    </dialog>
+
     <script src="../../lib/leaflet.js"></script>
     <script src="../js/datos-estados.js?v=miravia-mun-23"></script>
     <script src="../../js/chatbot.js"></script>
-    <script src="armar-viaje.js?v=miravia-dashboard-5"></script>
+    <script src="armar-viaje.js?v=miravia-dashboard-6"></script>
 
 </body>
 

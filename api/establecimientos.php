@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 // Incluimos el archivo de conexión a la base de datos
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/ubicacion_resolver.php';
 
 // Indicamos que la respuesta será en formato JSON con codificación UTF-8
 header('Content-Type: application/json; charset=utf-8');
@@ -37,6 +38,7 @@ try {
     // 2. CONEXIÓN A LA BASE DE DATOS
     // ==========================================
     $pdo = conectarBaseDatos();
+    repararUbicacionesEstablecimientosSiFalta($pdo);
 
     // ==========================================
     // 3. LÓGICA DE LA ACCIÓN

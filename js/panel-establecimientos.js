@@ -149,6 +149,12 @@ function mostrarEstadoBusqueda(mensaje) {
     resultados.appendChild(estado);
 }
 
+let catalogoOaxacaPromesa = null;
+let catalogoOaxacaMunicipios = null;
+let geojsonOaxacaCentrosPromesa = null;
+let temporizadorAutocompletado = null;
+let controladorBusquedaMapa = null;
+
 function normalizarBusqueda(texto) {
     return String(texto ?? '')
         .normalize('NFD')
@@ -158,72 +164,394 @@ function normalizarBusqueda(texto) {
         .trim();
 }
 
-function distanciaEdicion(primera, segunda) {
-    if (Math.abs(primera.length - segunda.length) > 2) return 3;
+function claveFonetica(texto) {
+    let limpia = normalizarBusqueda(texto);
+    if (!limpia) return '';
+    limpia = limpia
+        .replace(/\b(?:de|del|la|las|los|el|en|san|santa|santo)\b/g, ' ')
+        .replace(/qu([ei])/g, 'k$1')
+        .replace(/c([ei])/g, 's$1')
+        .replace(/gu([ei])/g, 'g$1')
+        .replace(/hu([aeiou])/g, 'w$1')
+        .replace(/gu([ao])/g, 'w$1')
+        .replace(/ll/g, 'y')
+        .replace(/ch/g, 'x')
+        .replace(/[cz]/g, (m) => (m === 'z' ? 's' : 'k'))
+        .replace(/v/g, 'b')
+        .replace(/h/g, '')
+        .replace(/x/g, 's')
+        .replace(/(.)\1+/g, '$1')
+        .replace(/\s+/g, ' ')
+        .trim();
+    return limpia;
+}
 
-    let filaAnterior = Array.from({ length: segunda.length + 1 }, (_, indice) => indice);
-    for (let indicePrimera = 1; indicePrimera <= primera.length; indicePrimera++) {
-        const filaActual = [indicePrimera];
-        for (let indiceSegunda = 1; indiceSegunda <= segunda.length; indiceSegunda++) {
-            const costo = primera[indicePrimera - 1] === segunda[indiceSegunda - 1] ? 0 : 1;
-            filaActual[indiceSegunda] = Math.min(
-                filaActual[indiceSegunda - 1] + 1,
-                filaAnterior[indiceSegunda] + 1,
-                filaAnterior[indiceSegunda - 1] + costo
-            );
-        }
-        filaAnterior = filaActual;
+function terminosBusquedaLugar(texto) {
+    const textoNormalizado = normalizarBusqueda(texto);
+    const ignorar = new Set([
+        'a', 'al', 'de', 'del', 'el', 'en', 'la', 'las', 'los', 'un', 'una', 'y',
+        'hotel', 'hoteles', 'hospedaje', 'posada', 'posadas', 'hostal', 'hostales',
+        'cabana', 'cabanas', 'restaurante', 'restaurantes', 'comedor', 'fonda',
+        'atraccion', 'atracciones', 'tour', 'tours', 'colonia', 'barrio',
+        'ciudad', 'localidad', 'municipio', 'estado', 'centro', 'mexico', 'mex'
+    ]);
+    return textoNormalizado.split(/\s+/).filter((termino) => termino && !ignorar.has(termino));
+}
+
+async function cargarCatalogoMunicipiosOaxaca() {
+    if (catalogoOaxacaMunicipios) return catalogoOaxacaMunicipios;
+    if (!catalogoOaxacaPromesa) {
+        catalogoOaxacaPromesa = fetch('../datos/municipios/oaxaca-regiones.json')
+            .then((resp) => (resp.ok ? resp.json() : null))
+            .then((datos) => {
+                if (!datos || !datos.namesByCvegeo) return [];
+                const regiones = datos.regionsByCvegeo || {};
+                catalogoOaxacaMunicipios = Object.entries(datos.namesByCvegeo).map(([cvegeo, nombre]) => ({
+                    cvegeo,
+                    nombre,
+                    region: regiones[cvegeo] || '',
+                    zona: [nombre, regiones[cvegeo], 'Oaxaca, México'].filter(Boolean).join(', '),
+                    detalle: `Municipio de Oaxaca${regiones[cvegeo] ? ` · Región ${regiones[cvegeo]}` : ''}`,
+                    alias: []
+                }));
+                return catalogoOaxacaMunicipios;
+            })
+            .catch(() => []);
+    }
+    return catalogoOaxacaPromesa;
+}
+
+async function obtenerCentroMunicipioOaxaca(cvegeo) {
+    if (!geojsonOaxacaCentrosPromesa) {
+        geojsonOaxacaCentrosPromesa = fetch('../datos/municipios/oaxaca.geojson')
+            .then((resp) => (resp.ok ? resp.json() : null))
+            .then((geo) => {
+                const mapaCentros = new Map();
+                if (!geo || !Array.isArray(geo.features)) return mapaCentros;
+                geo.features.forEach((feat) => {
+                    const codigo = String(feat.properties?.CVEGEO || '');
+                    const geom = feat.geometry;
+                    if (!codigo || !geom) return;
+                    let minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
+                    const recorrer = (coords) => {
+                        if (!Array.isArray(coords)) return;
+                        if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+                            if (coords[0] < minLng) minLng = coords[0];
+                            if (coords[0] > maxLng) maxLng = coords[0];
+                            if (coords[1] < minLat) minLat = coords[1];
+                            if (coords[1] > maxLat) maxLat = coords[1];
+                        } else {
+                            coords.forEach(recorrer);
+                        }
+                    };
+                    recorrer(geom.coordinates);
+                    if (minLat <= maxLat && minLng <= maxLng) {
+                        mapaCentros.set(codigo, {
+                            lat: (minLat + maxLat) / 2,
+                            lng: (minLng + maxLng) / 2
+                        });
+                    }
+                });
+                return mapaCentros;
+            })
+            .catch(() => new Map());
+    }
+    const centros = await geojsonOaxacaCentrosPromesa;
+    return centros.get(String(cvegeo)) || null;
+}
+
+function obtenerLugaresCatalogoMapa() {
+    const lugares = [...LUGARES_CONOCIDOS_MAPA];
+    if (typeof DATOS_ESTADOS !== 'undefined') {
+        Object.values(DATOS_ESTADOS).forEach((estado) => {
+            if (!estado || typeof estado !== 'object' || !estado.nombre) return;
+            if (Array.isArray(estado.coords) && estado.coords.length >= 2) {
+                lugares.push({
+                    nombre: estado.nombre,
+                    alias: [estado.capital].filter(Boolean),
+                    zona: `${estado.nombre}, México`,
+                    detalle: estado.capital ? `Estado de México · Capital: ${estado.capital}` : 'Estado de México',
+                    lat: Number(estado.coords[0]),
+                    lng: Number(estado.coords[1])
+                });
+            }
+            if (Array.isArray(estado.lugares)) {
+                estado.lugares.forEach((lugar) => {
+                    const lat = Number(lugar.lat ?? estado.coords?.[0]);
+                    const lng = Number(lugar.lon ?? lugar.lng ?? estado.coords?.[1]);
+                    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+                    lugares.push({
+                        nombre: lugar.nombre,
+                        alias: [lugar.region, estado.nombre].filter(Boolean),
+                        zona: [lugar.nombre, lugar.region, estado.nombre, 'México'].filter(Boolean).join(', '),
+                        detalle: lugar.descripcion || `Destino en ${estado.nombre}.`,
+                        lat,
+                        lng
+                    });
+                });
+            }
+        });
     }
 
-    return filaAnterior[segunda.length];
+    if (Array.isArray(catalogoOaxacaMunicipios)) {
+        catalogoOaxacaMunicipios.forEach((mun) => {
+            lugares.push(mun);
+        });
+    }
+
+    const unicos = new Map();
+    lugares.forEach((lugar) => {
+        const clave = normalizarBusqueda(lugar.nombre);
+        if (!clave) return;
+        const previo = unicos.get(clave);
+        if (!previo || (lugar.lat != null && previo.lat == null)) {
+            unicos.set(clave, { ...(previo || {}), ...lugar });
+        }
+    });
+    return Array.from(unicos.values());
+}
+
+function distanciaEntreCoordenadas(latitud1, longitud1, latitud2, longitud2) {
+    const radianes = (grados) => grados * Math.PI / 180;
+    const diferenciaLatitud = radianes(latitud2 - latitud1);
+    const diferenciaLongitud = radianes(longitud2 - longitud1);
+    const a = Math.sin(diferenciaLatitud / 2) ** 2
+        + Math.cos(radianes(latitud1)) * Math.cos(radianes(latitud2))
+        * Math.sin(diferenciaLongitud / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function etiquetaFallbackDireccion(posicion) {
+    const lugarCercano = obtenerLugaresCatalogoMapa()
+        .filter((lugar) => Number.isFinite(Number(lugar.lat)) && Number.isFinite(Number(lugar.lng)))
+        .map((lugar) => ({
+            lugar,
+            distancia: distanciaEntreCoordenadas(posicion.lat, posicion.lng, Number(lugar.lat), Number(lugar.lng))
+        }))
+        .filter((resultado) => resultado.distancia <= 5)
+        .sort((primero, segundo) => primero.distancia - segundo.distancia)[0];
+    if (lugarCercano) return lugarCercano.lugar.zona;
+
+    return `Ubicación seleccionada (${posicion.lat.toFixed(6)}, ${posicion.lng.toFixed(6)})`;
+}
+
+function distanciaEdicion(primera, segunda) {
+    const lenA = primera.length;
+    const lenB = segunda.length;
+    if (lenA === 0) return lenB;
+    if (lenB === 0) return lenA;
+    if (Math.abs(lenA - lenB) > 4) return Math.abs(lenA - lenB);
+
+    const dp = Array.from({ length: lenA + 1 }, () => new Array(lenB + 1).fill(0));
+    for (let i = 0; i <= lenA; i++) dp[i][0] = i;
+    for (let j = 0; j <= lenB; j++) dp[0][j] = j;
+
+    for (let i = 1; i <= lenA; i++) {
+        for (let j = 1; j <= lenB; j++) {
+            const costo = primera[i - 1] === segunda[j - 1] ? 0 : 1;
+            let valor = Math.min(
+                dp[i - 1][j] + 1,
+                dp[i][j - 1] + 1,
+                dp[i - 1][j - 1] + costo
+            );
+            if (i > 1 && j > 1 && primera[i - 1] === segunda[j - 2] && primera[i - 2] === segunda[j - 1]) {
+                valor = Math.min(valor, dp[i - 2][j - 2] + 1);
+            }
+            dp[i][j] = valor;
+        }
+    }
+    return dp[lenA][lenB];
+}
+
+function similitudBigramas(a, b) {
+    if (a.length < 2 || b.length < 2) return a === b ? 1 : 0;
+    const paresA = new Map();
+    for (let i = 0; i < a.length - 1; i++) {
+        const bg = a.slice(i, i + 2);
+        paresA.set(bg, (paresA.get(bg) || 0) + 1);
+    }
+    let interseccion = 0;
+    for (let j = 0; j < b.length - 1; j++) {
+        const bg = b.slice(j, j + 2);
+        const cuenta = paresA.get(bg) || 0;
+        if (cuenta > 0) {
+            interseccion++;
+            paresA.set(bg, cuenta - 1);
+        }
+    }
+    return (2 * interseccion) / ((a.length - 1) + (b.length - 1));
+}
+
+function puntuarTerminoContraTokens(termino, tokensTexto, tokensFoneticos) {
+    if (!termino) return 0;
+    const terminoFon = claveFonetica(termino);
+    let mejor = 0;
+
+    for (let i = 0; i < tokensTexto.length; i++) {
+        const token = tokensTexto[i];
+        const tokenFon = tokensFoneticos[i] || '';
+        if (!token) continue;
+
+        if (termino === token) return 140;
+        if (terminoFon && terminoFon === tokenFon) {
+            mejor = Math.max(mejor, 120);
+            continue;
+        }
+        if (termino.length >= 3 && token.startsWith(termino)) {
+            mejor = Math.max(mejor, 100 - Math.min(20, token.length - termino.length));
+            continue;
+        }
+        if (token.length >= 3 && termino.startsWith(token) && termino.length - token.length <= 3) {
+            mejor = Math.max(mejor, 82);
+            continue;
+        }
+
+        const maxErrores = Math.max(token.length, termino.length) >= 8 ? 3 : Math.max(token.length, termino.length) >= 5 ? 2 : 1;
+        const dist = distanciaEdicion(termino, token);
+        if (dist <= maxErrores && Math.min(termino.length, token.length) >= 3) {
+            mejor = Math.max(mejor, 92 - dist * 18);
+        }
+
+        if (terminoFon.length >= 3 && tokenFon.length >= 3) {
+            const distFon = distanciaEdicion(terminoFon, tokenFon);
+            const maxFon = Math.max(tokenFon.length, terminoFon.length) >= 7 ? 2 : 1;
+            if (distFon <= maxFon) {
+                mejor = Math.max(mejor, 86 - distFon * 16);
+            }
+        }
+
+        const sim = similitudBigramas(termino, token);
+        if (sim >= 0.52) {
+            mejor = Math.max(mejor, Math.round(sim * 78));
+        }
+    }
+    return mejor;
+}
+
+function puntuarCoincidenciaDifusa(consulta, camposPrincipales, camposSecundarios = []) {
+    const consultaNorm = normalizarBusqueda(consulta);
+    const consultaCompacta = consultaNorm.replace(/\s+/g, '');
+    if (!consultaNorm || consultaCompacta.length < 2) return 0;
+
+    const principalesNorm = camposPrincipales.map(normalizarBusqueda).filter(Boolean);
+    const secundariosNorm = camposSecundarios.map(normalizarBusqueda).filter(Boolean);
+    const todosCampos = [...principalesNorm, ...secundariosNorm];
+    if (todosCampos.length === 0) return 0;
+
+    let puntos = 0;
+    const nombrePrincipal = principalesNorm[0] || '';
+    const nombreCompacto = nombrePrincipal.replace(/\s+/g, '');
+
+    if (nombrePrincipal === consultaNorm || nombreCompacto === consultaCompacta) {
+        puntos += 1000;
+    } else if (nombrePrincipal.startsWith(consultaNorm) || nombreCompacto.startsWith(consultaCompacta)) {
+        puntos += 650;
+    } else if (nombrePrincipal.includes(consultaNorm) || (consultaCompacta.length >= 4 && nombreCompacto.includes(consultaCompacta))) {
+        puntos += 480;
+    } else if (todosCampos.some((c) => c.includes(consultaNorm) || (consultaCompacta.length >= 4 && c.replace(/\s+/g, '').includes(consultaCompacta)))) {
+        puntos += 280;
+    }
+
+    const fonNombre = claveFonetica(nombrePrincipal).replace(/\s+/g, '');
+    const fonConsulta = claveFonetica(consultaNorm).replace(/\s+/g, '');
+    if (fonConsulta.length >= 3 && fonNombre) {
+        if (fonNombre === fonConsulta) puntos += 520;
+        else if (fonNombre.includes(fonConsulta)) puntos += 300;
+        else if (Math.abs(fonNombre.length - fonConsulta.length) <= 3) {
+            const distFull = distanciaEdicion(fonConsulta, fonNombre);
+            const maxFull = Math.max(fonNombre.length, fonConsulta.length) >= 8 ? 3 : 2;
+            if (distFull <= maxFull) puntos += 240 - distFull * 35;
+        }
+    }
+
+    const terminos = terminosBusquedaLugar(consulta);
+    const terminosActivos = terminos.length > 0 ? terminos : consultaNorm.split(/\s+/).filter(Boolean);
+    const tokensPrincipal = nombrePrincipal.split(/\s+/).filter(Boolean);
+    const tokensPrincipalFon = tokensPrincipal.map(claveFonetica);
+    const tokensTodos = todosCampos.join(' ').split(/\s+/).filter(Boolean);
+    const tokensTodosFon = tokensTodos.map(claveFonetica);
+
+    let terminosCoincidentes = 0;
+    let sumaPuntosTerminos = 0;
+    terminosActivos.forEach((termino) => {
+        const scorePrincipal = puntuarTerminoContraTokens(termino, tokensPrincipal, tokensPrincipalFon);
+        const scoreTotal = Math.max(scorePrincipal * 1.25, puntuarTerminoContraTokens(termino, tokensTodos, tokensTodosFon));
+        if (scoreTotal >= 40) {
+            terminosCoincidentes++;
+            sumaPuntosTerminos += scoreTotal;
+        }
+    });
+
+    if (terminosActivos.length > 0 && terminosCoincidentes > 0) {
+        const proporcion = terminosCoincidentes / terminosActivos.length;
+        if (proporcion >= 0.5) {
+            puntos += sumaPuntosTerminos * proporcion;
+            if (terminosCoincidentes === terminosActivos.length) puntos += 180;
+        }
+    }
+
+    return Math.round(puntos);
 }
 
 function encontrarEstablecimientosLocales(consulta, establecimientos) {
-    const consultaNormalizada = normalizarBusqueda(consulta);
-    const terminos = consultaNormalizada.split(/\s+/).filter(Boolean);
-    if (!consultaNormalizada || terminos.length === 0) return [];
-
-    return establecimientos.map((establecimiento) => {
-        const nombre = normalizarBusqueda(establecimiento.nombre);
-        const campos = [
-            establecimiento.nombre,
-            establecimiento.direccion,
-            establecimiento.municipio,
-            establecimiento.estado,
-            establecimiento.tipo
-        ].map(normalizarBusqueda).filter(Boolean);
-        const textoCompleto = campos.join(' ');
-        const tokens = textoCompleto.split(/\s+/);
-        const coincidenciaDeFrase = campos.some((campo) => campo.includes(consultaNormalizada));
-        const todosLosTerminosCoinciden = terminos.every((termino) => tokens.some((token) => {
-            if (termino === token) return true;
-            if (termino.length < 4 || token.length < 4) return false;
-            return distanciaEdicion(termino, token) <= (termino.length >= 8 ? 2 : 1);
-        }));
-
-        if (!coincidenciaDeFrase && !todosLosTerminosCoinciden) return null;
-
-        let puntuacion = todosLosTerminosCoinciden ? 100 : 0;
-        if (nombre === consultaNormalizada) puntuacion += 1000;
-        else if (nombre.includes(consultaNormalizada)) puntuacion += 500;
-        else if (coincidenciaDeFrase) puntuacion += 250;
-
-        return { establecimiento, puntuacion };
-    }).filter(Boolean)
+    return establecimientos
+        .map((establecimiento) => {
+            const puntuacion = puntuarCoincidenciaDifusa(
+                consulta,
+                [establecimiento.nombre],
+                [establecimiento.direccion, establecimiento.municipio, establecimiento.estado, establecimiento.tipo]
+            );
+            return puntuacion >= 90 ? { establecimiento, puntuacion } : null;
+        })
+        .filter(Boolean)
         .sort((a, b) => b.puntuacion - a.puntuacion)
-        .slice(0, 10)
+        .slice(0, 8)
         .map((coincidencia) => coincidencia.establecimiento);
 }
 
 function encontrarLugaresConocidosLocales(consulta) {
-    const consultaNormalizada = normalizarBusqueda(consulta);
-    if (!consultaNormalizada) return [];
+    const catalogo = obtenerLugaresCatalogoMapa();
+    return catalogo
+        .map((lugar) => {
+            const puntuacion = puntuarCoincidenciaDifusa(
+                consulta,
+                [lugar.nombre],
+                [lugar.zona, ...(lugar.alias || [])]
+            );
+            return puntuacion >= 120 ? { lugar, puntuacion } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.puntuacion - a.puntuacion)
+        .slice(0, 8)
+        .map((item) => item.lugar);
+}
 
-    return LUGARES_CONOCIDOS_MAPA.filter((lugar) =>
-        [lugar.nombre, lugar.zona, ...lugar.alias]
-            .some((texto) => normalizarBusqueda(texto).includes(consultaNormalizada)
-                || consultaNormalizada.includes(normalizarBusqueda(texto)))
-    );
+function corregirConsultaGeografica(consulta, lugaresSugeridos = []) {
+    const limpia = normalizarBusqueda(consulta)
+        .replace(/\b(?:hotel|hoteles|posada|hostal|cabana|cabanas|restaurante|restaurantes|comedor|fonda|atraccion|atracciones)\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    if (lugaresSugeridos.length > 0 && lugaresSugeridos[0].nombre) {
+        const mejor = lugaresSugeridos[0];
+        const terminos = terminosBusquedaLugar(consulta);
+        const palabrasMejor = new Set(normalizarBusqueda(mejor.nombre).split(/\s+/));
+        const extras = terminos.filter((t) =>
+            !Array.from(palabrasMejor).some((pm) => pm === t || distanciaEdicion(t, pm) <= 2)
+        );
+        if (extras.length === 0) {
+            return mejor.zona || `${mejor.nombre}, México`;
+        }
+        return `${extras.join(' ')} ${mejor.nombre}, México`;
+    }
+    return limpia.length >= 3 ? limpia : consulta;
+}
+
+function simplificarConsultaGeografica(consulta) {
+    const simplificada = normalizarBusqueda(consulta)
+        .replace(/\b(?:hotel|hoteles|posada|hostal|cabana|cabanas|restaurante|restaurantes|comedor|fonda)\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    return simplificada.length >= 3 ? simplificada : consulta;
 }
 
 function crearGrupoResultados(contenedor, titulo) {
@@ -261,6 +589,7 @@ function etiquetaUbicacion(propiedades) {
         district: 'Zona',
         suburb: 'Colonia',
         street: 'Calle',
+        road: 'Calle',
         house: 'Dirección',
         village: 'Localidad',
         town: 'Localidad'
@@ -289,32 +618,78 @@ function nivelZoomUbicacion(propiedades) {
 async function autocompletarDireccion(posicion) {
     const solicitud = ++solicitudGeocodificacion;
     actualizarCoordenadas(posicion);
-    document.getElementById('input-direccion').value = '';
+    const campoDireccion = document.getElementById('input-direccion');
+    campoDireccion.value = etiquetaFallbackDireccion(posicion);
+    let propiedades = null;
 
     try {
         const parametros = new URLSearchParams({
             lat: posicion.lat,
             lon: posicion.lng
         });
-        const respuesta = await fetch(`https://photon.komoot.io/reverse?${parametros}`);
+        const controlador = new AbortController();
+        const temporizador = window.setTimeout(() => controlador.abort(), 5000);
+        let respuesta;
+        try {
+            respuesta = await fetch(`https://photon.komoot.io/reverse?${parametros}`, {
+                signal: controlador.signal
+            });
+        } finally {
+            window.clearTimeout(temporizador);
+        }
         if (!respuesta.ok) {
             throw new Error(`El servicio de direcciones respondió con HTTP ${respuesta.status}.`);
         }
 
         const resultado = await respuesta.json();
         if (solicitud !== solicitudGeocodificacion) return;
-        const propiedades = resultado.features?.[0]?.properties;
-        if (!propiedades) {
-            mostrarToast('No se encontró una dirección para ese punto. Puedes escribirla manualmente.', 'error');
-            return;
-        }
-
-        const etiqueta = etiquetaUbicacion(propiedades);
-        document.getElementById('input-direccion').value = [etiqueta.nombre, etiqueta.zona].filter(Boolean).join(', ');
+        propiedades = resultado.features?.[0]?.properties || null;
     } catch (error) {
         if (solicitud !== solicitudGeocodificacion) return;
-        console.error('Error buscando dirección para las coordenadas:', error);
-        mostrarToast('No se pudo obtener la dirección. Las coordenadas del pin sí quedaron seleccionadas.', 'error');
+        console.warn('El servicio principal no encontró la dirección del pin.', error);
+    }
+
+    if (!propiedades) {
+        try {
+            const parametrosAlternativos = new URLSearchParams({
+                lat: posicion.lat,
+                lon: posicion.lng
+            });
+            const controladorAlternativo = new AbortController();
+            const temporizadorAlternativo = window.setTimeout(
+                () => controladorAlternativo.abort(),
+                10000
+            );
+            let respuestaAlternativa;
+            try {
+                respuestaAlternativa = await fetch(
+                    `../api/geocodificar_lugar.php?${parametrosAlternativos}`,
+                    {
+                        credentials: 'same-origin',
+                        signal: controladorAlternativo.signal
+                    }
+                );
+            } finally {
+                window.clearTimeout(temporizadorAlternativo);
+            }
+            const resultadoAlternativo = await respuestaAlternativa.json();
+            if (!respuestaAlternativa.ok || !Array.isArray(resultadoAlternativo.features)) {
+                throw new Error(resultadoAlternativo.error || 'Falló la búsqueda inversa alternativa.');
+            }
+            if (solicitud !== solicitudGeocodificacion) return;
+            propiedades = resultadoAlternativo.features[0]?.properties || null;
+        } catch (error) {
+            if (solicitud !== solicitudGeocodificacion) return;
+            console.error('El servicio alternativo no encontró la dirección del pin.', error);
+        }
+    }
+
+    if (solicitud !== solicitudGeocodificacion) return;
+    if (propiedades) {
+        const etiqueta = etiquetaUbicacion(propiedades);
+        campoDireccion.value = [etiqueta.nombre, etiqueta.zona].filter(Boolean).join(', ');
+    } else {
+        mostrarToast('No se encontró la dirección exacta. Dejamos la localidad o coordenadas del pin para que puedas confirmarla.', 'error');
     }
 }
 
@@ -542,28 +917,143 @@ async function confirmarEliminacion() {
     }
 }
 
-// 4. BUSCADOR DEL MAPA (Photon: búsqueda tolerante a errores y referencias)
-async function buscarLugar() {
-    const consulta = document.getElementById('buscador-input').value.trim();
-    const boton = document.getElementById('btn-buscar-lugar');
-    if (!consulta) {
-        mostrarEstadoBusqueda('Escribe una dirección, colonia, negocio o punto de referencia.');
+// 4. BUSCADOR DEL MAPA (Estilo Google Maps: autocompletado en vivo + búsqueda difusa y fonética)
+async function consultarPhotonMapa(textoConsulta, signal) {
+    const parametros = new URLSearchParams({
+        q: textoConsulta,
+        lat: '23.6345',
+        lon: '-102.5528',
+        limit: '10'
+    });
+    const controlador = new AbortController();
+    const abortar = () => controlador.abort();
+    if (signal) signal.addEventListener('abort', abortar, { once: true });
+    const temporizador = window.setTimeout(() => controlador.abort(), 7000);
+    try {
+        const respuesta = await fetch(`https://photon.komoot.io/api/?${parametros}`, {
+            signal: controlador.signal
+        });
+        if (!respuesta.ok) {
+            throw new Error(`El servicio de búsqueda respondió con HTTP ${respuesta.status}.`);
+        }
+        const resultado = await respuesta.json();
+        return (resultado.features || []).filter((lugar) => {
+            if (!Array.isArray(lugar.geometry?.coordinates) || lugar.geometry.coordinates.length < 2 || !lugar.properties) {
+                return false;
+            }
+            const cc = String(lugar.properties.countrycode || '').toLowerCase();
+            const pais = normalizarBusqueda(lugar.properties.country || '');
+            return !cc || cc === 'mx' || pais.includes('mex');
+        });
+    } finally {
+        window.clearTimeout(temporizador);
+        if (signal) signal.removeEventListener('abort', abortar);
+    }
+}
+
+async function consultarRespaldoGeocodificador(textoConsulta, signal) {
+    const parametrosAlternativos = new URLSearchParams({ q: textoConsulta });
+    const controlador = new AbortController();
+    const abortar = () => controlador.abort();
+    if (signal) signal.addEventListener('abort', abortar, { once: true });
+    const temporizador = window.setTimeout(() => controlador.abort(), 10000);
+    try {
+        const respuesta = await fetch(
+            `../api/geocodificar_lugar.php?${parametrosAlternativos}`,
+            { credentials: 'same-origin', signal: controlador.signal }
+        );
+        const datos = await respuesta.json();
+        if (!respuesta.ok || !Array.isArray(datos.features)) {
+            throw new Error(datos.error || 'Falló la búsqueda alternativa.');
+        }
+        return datos.features.filter((lugar) =>
+            Array.isArray(lugar.geometry?.coordinates)
+            && lugar.geometry.coordinates.length >= 2
+            && lugar.properties
+        );
+    } finally {
+        window.clearTimeout(temporizador);
+        if (signal) signal.removeEventListener('abort', abortar);
+    }
+}
+
+async function seleccionarLugarCatalogo(lugar, boton, textoOriginal, resultados) {
+    solicitudGeocodificacion++;
+    if (controladorBusquedaMapa) controladorBusquedaMapa.abort();
+    boton.disabled = false;
+    boton.innerHTML = textoOriginal;
+
+    let lat = Number(lugar.lat);
+    let lng = Number(lugar.lng);
+    if ((!Number.isFinite(lat) || !Number.isFinite(lng)) && lugar.cvegeo) {
+        const centro = await obtenerCentroMunicipioOaxaca(lugar.cvegeo);
+        if (centro) {
+            lat = centro.lat;
+            lng = centro.lng;
+        }
+    }
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+        try {
+            const encontrados = await consultarPhotonMapa(`${lugar.nombre}, Oaxaca, México`);
+            if (encontrados[0]) {
+                [lng, lat] = encontrados[0].geometry.coordinates.map(Number);
+            }
+        } catch (error) {
+            console.warn('No se pudo ubicar el municipio en el mapa:', error);
+        }
+    }
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+        mostrarToast(`No se encontraron coordenadas exactas para "${lugar.nombre}". Mueve el mapa manualmente.`, 'error');
         return;
     }
 
-    const solicitud = ++solicitudGeocodificacion;
-    const textoOriginal = boton.innerHTML;
-    boton.disabled = true;
-    boton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-    mostrarEstadoBusqueda('Buscando ubicaciones similares...');
+    const posicion = L.latLng(lat, lng);
+    colocarMarcador(posicion, false);
+    mapa.setView(posicion, lugar.cvegeo ? 12 : 14);
+    document.getElementById('input-direccion').value = lugar.zona || lugar.nombre;
+    resultados.replaceChildren();
+}
 
+async function buscarLugar({ esAutocompletado = false } = {}) {
+    const consulta = document.getElementById('buscador-input').value.trim();
+    const boton = document.getElementById('btn-buscar-lugar');
     const resultados = document.getElementById('resultados-mapa');
+
+    if (!consulta) {
+        if (!esAutocompletado) {
+            mostrarEstadoBusqueda('Escribe una dirección, colonia, municipio o punto de referencia.');
+        } else {
+            resultados.replaceChildren();
+        }
+        return;
+    }
+    if (esAutocompletado && consulta.length < 2) {
+        resultados.replaceChildren();
+        return;
+    }
+
+    if (controladorBusquedaMapa) {
+        controladorBusquedaMapa.abort();
+    }
+    controladorBusquedaMapa = new AbortController();
+    const signal = controladorBusquedaMapa.signal;
+    const solicitud = ++solicitudGeocodificacion;
+    const textoOriginal = '<i class="fa-solid fa-magnifying-glass"></i>';
+
+    if (!esAutocompletado) {
+        boton.disabled = true;
+        boton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+        mostrarEstadoBusqueda('Buscando ubicaciones similares...');
+    }
+
+    await cargarCatalogoMunicipiosOaxaca();
+    if (solicitud !== solicitudGeocodificacion) return;
+
     let coincidenciasLocales = [];
     const lugaresLocales = encontrarLugaresConocidosLocales(consulta);
+    let errorConsultaLocal = false;
 
     try {
-        let errorConsultaLocal = false;
-
         try {
             const establecimientos = await obtenerEstablecimientosDisponibles();
             coincidenciasLocales = encontrarEstablecimientosLocales(consulta, establecimientos);
@@ -574,26 +1064,6 @@ async function buscarLugar() {
 
         if (solicitud !== solicitudGeocodificacion) return;
         resultados.replaceChildren();
-        if (lugaresLocales.length > 0) {
-            const grupoConocido = crearGrupoResultados(resultados, 'Lugares conocidos de Oaxaca');
-            lugaresLocales.forEach((lugar) => {
-                agregarOpcionResultado(
-                    grupoConocido,
-                    lugar.nombre,
-                    lugar.detalle,
-                    () => {
-                        solicitudGeocodificacion++;
-                        boton.disabled = false;
-                        boton.innerHTML = textoOriginal;
-                        const posicion = L.latLng(lugar.lat, lugar.lng);
-                        colocarMarcador(posicion, false);
-                        mapa.setView(posicion, 14);
-                        document.getElementById('input-direccion').value = lugar.zona;
-                        resultados.replaceChildren();
-                    }
-                );
-            });
-        }
 
         if (coincidenciasLocales.length > 0) {
             const grupoLocal = crearGrupoResultados(resultados, 'Establecimientos registrados en Miravia');
@@ -628,98 +1098,77 @@ async function buscarLugar() {
                     resultados.replaceChildren();
                 });
             });
+        }
+
+        if (lugaresLocales.length > 0) {
+            const grupoConocido = crearGrupoResultados(resultados, 'Municipios y destinos sugeridos');
+            lugaresLocales.forEach((lugar) => {
+                agregarOpcionResultado(
+                    grupoConocido,
+                    lugar.nombre,
+                    lugar.detalle || lugar.zona,
+                    () => { void seleccionarLugarCatalogo(lugar, boton, textoOriginal, resultados); }
+                );
+            });
+        }
+
+        const estadoBuscando = document.createElement('p');
+        estadoBuscando.className = 'ayuda-mapa estado-buscador-mapa';
+        estadoBuscando.textContent = 'Buscando direcciones y negocios en el mapa...';
+        resultados.appendChild(estadoBuscando);
+        if (!esAutocompletado) {
             boton.disabled = false;
             boton.innerHTML = textoOriginal;
-        } else {
-            const estado = document.createElement('p');
-            estado.className = 'ayuda-mapa estado-buscador-mapa';
-            estado.textContent = 'Buscando direcciones y lugares en el mapa...';
-            resultados.appendChild(estado);
         }
 
         let lugares = [];
         let usoRespaldoGeografico = false;
-        try {
-            const parametros = new URLSearchParams({
-                q: consulta,
-                limit: '10'
-            });
-            const controlador = new AbortController();
-            const temporizador = window.setTimeout(() => controlador.abort(), 8000);
-            let respuesta;
-            try {
-                respuesta = await fetch(`https://photon.komoot.io/api/?${parametros}`, {
-                    signal: controlador.signal
-                });
-            } finally {
-                window.clearTimeout(temporizador);
-            }
-            if (!respuesta.ok) {
-                throw new Error(`El servicio de búsqueda respondió con HTTP ${respuesta.status}.`);
-            }
+        let errorRespaldoGeografico = null;
+        const consultaCorregida = corregirConsultaGeografica(consulta, lugaresLocales);
 
-            const resultado = await respuesta.json();
-            if (solicitud !== solicitudGeocodificacion) return;
-            lugares = (resultado.features || []).filter((lugar) =>
-                Array.isArray(lugar.geometry?.coordinates)
-                && lugar.geometry.coordinates.length >= 2
-                && lugar.properties
-            );
+        try {
+            lugares = await consultarPhotonMapa(consulta, signal);
+            if (lugares.length < 3 && normalizarBusqueda(consultaCorregida) !== normalizarBusqueda(consulta)) {
+                const adicionales = await consultarPhotonMapa(consultaCorregida, signal);
+                lugares = [...lugares, ...adicionales];
+            }
         } catch (error) {
-            if (solicitud !== solicitudGeocodificacion) return;
-            console.error('Error buscando direcciones y lugares:', error);
-            resultados.querySelector('.estado-buscador-mapa')?.remove();
+            if (error.name === 'AbortError' || solicitud !== solicitudGeocodificacion) return;
+            console.warn('Error en búsqueda principal del mapa:', error);
+        }
+
+        if (solicitud !== solicitudGeocodificacion) return;
+
+        if (lugares.length === 0) {
             try {
-                const parametrosAlternativos = new URLSearchParams({ q: consulta });
-                const respuestaAlternativa = await fetch(
-                    `../api/geocodificar_lugar.php?${parametrosAlternativos}`,
-                    { credentials: 'same-origin' }
-                );
-                const datosAlternativos = await respuestaAlternativa.json();
-                if (!respuestaAlternativa.ok || !Array.isArray(datosAlternativos.features)) {
-                    throw new Error(datosAlternativos.error || 'Falló la búsqueda alternativa.');
-                }
-                if (solicitud !== solicitudGeocodificacion) return;
-                lugares = datosAlternativos.features.filter((lugar) =>
-                    Array.isArray(lugar.geometry?.coordinates)
-                    && lugar.geometry.coordinates.length >= 2
-                    && lugar.properties
-                );
+                const consultaRespaldo = normalizarBusqueda(consultaCorregida) !== normalizarBusqueda(consulta)
+                    ? consultaCorregida
+                    : simplificarConsultaGeografica(consulta);
+                lugares = await consultarRespaldoGeocodificador(consultaRespaldo, signal);
                 usoRespaldoGeografico = lugares.length > 0;
             } catch (errorAlternativo) {
-                if (solicitud !== solicitudGeocodificacion) return;
+                if (errorAlternativo.name === 'AbortError' || solicitud !== solicitudGeocodificacion) return;
                 console.error('También falló el servicio alternativo de ubicaciones:', errorAlternativo);
-                if (coincidenciasLocales.length === 0 && lugaresLocales.length === 0) {
-                    mostrarEstadoBusqueda('Los servicios de búsqueda no están disponibles temporalmente. Puedes colocar el pin manualmente en el mapa.');
-                    return;
-                }
-                const aviso = document.createElement('p');
-                aviso.className = 'ayuda-mapa';
-                aviso.textContent = 'No se pudieron consultar otros lugares; puedes elegir una ubicación conocida o colocar el pin manualmente.';
-                resultados.appendChild(aviso);
-                return;
+                errorRespaldoGeografico = errorAlternativo;
             }
         }
 
         if (solicitud !== solicitudGeocodificacion) return;
-        if (lugaresLocales.length > 0) {
-            const nombresLocales = new Set(lugaresLocales.map((lugar) => normalizarBusqueda(lugar.nombre)));
-            lugares = lugares.filter((lugar) =>
-                !nombresLocales.has(normalizarBusqueda(lugar.properties.name || ''))
-            );
-        }
-        if (usoRespaldoGeografico && lugares.length > 0) {
-            const atribucion = document.createElement('p');
-            atribucion.className = 'ayuda-mapa';
-            atribucion.append('Resultados alternativos: datos de ');
-            const enlaceAtribucion = document.createElement('a');
-            enlaceAtribucion.href = 'https://www.openstreetmap.org/copyright';
-            enlaceAtribucion.target = '_blank';
-            enlaceAtribucion.rel = 'noopener noreferrer';
-            enlaceAtribucion.textContent = 'OpenStreetMap';
-            atribucion.appendChild(enlaceAtribucion);
-            resultados.appendChild(atribucion);
-        }
+        resultados.querySelector('.estado-buscador-mapa')?.remove();
+
+        // Deduplicar lugares remotos y evitar duplicar exactos del catálogo local
+        const clavesVistas = new Set(lugaresLocales.map((l) => normalizarBusqueda(l.nombre)));
+        lugares = lugares.filter((lugar) => {
+            const nombreNorm = normalizarBusqueda(lugar.properties.name || '');
+            const coords = lugar.geometry.coordinates;
+            const clave = `${nombreNorm}|${Number(coords[1]).toFixed(3)}|${Number(coords[0]).toFixed(3)}`;
+            if (!nombreNorm && clavesVistas.has(clave)) return false;
+            if (lugaresLocales.some((l) => normalizarBusqueda(l.nombre) === nombreNorm)) return false;
+            if (clavesVistas.has(clave)) return false;
+            clavesVistas.add(clave);
+            return true;
+        });
+
         lugares.sort((a, b) => {
             const aEsAreaAmplia = ['country', 'state', 'county'].includes(a.properties.type);
             const bEsAreaAmplia = ['country', 'state', 'county'].includes(b.properties.type);
@@ -728,7 +1177,7 @@ async function buscarLugar() {
 
         if (lugares.length > 0) {
             const grupoMapa = crearGrupoResultados(resultados, 'Direcciones y lugares del mapa');
-            lugares.forEach((lugar) => {
+            lugares.slice(0, 10).forEach((lugar) => {
                 const etiqueta = etiquetaUbicacion(lugar.properties);
                 const detalle = [
                     etiqueta.zona,
@@ -752,12 +1201,26 @@ async function buscarLugar() {
                     resultados.replaceChildren();
                 });
             });
+            if (usoRespaldoGeografico) {
+                const atribucion = document.createElement('p');
+                atribucion.className = 'ayuda-mapa';
+                atribucion.append('Resultados alternativos: datos de ');
+                const enlaceAtribucion = document.createElement('a');
+                enlaceAtribucion.href = 'https://www.openstreetmap.org/copyright';
+                enlaceAtribucion.target = '_blank';
+                enlaceAtribucion.rel = 'noopener noreferrer';
+                enlaceAtribucion.textContent = 'OpenStreetMap';
+                atribucion.appendChild(enlaceAtribucion);
+                resultados.appendChild(atribucion);
+            }
         }
 
         if (lugares.length === 0 && coincidenciasLocales.length === 0 && lugaresLocales.length === 0) {
-            mostrarEstadoBusqueda(errorConsultaLocal
-                ? 'No hubo coincidencias en el mapa y no se pudieron consultar tus establecimientos guardados.'
-                : 'No encontramos coincidencias. Prueba con el nombre registrado, otra forma de escribirlo o añade colonia y ciudad.');
+            mostrarEstadoBusqueda(errorRespaldoGeografico
+                ? 'Los servicios de búsqueda no están disponibles temporalmente. Puedes colocar el pin manualmente en el mapa.'
+                : errorConsultaLocal
+                    ? 'No hubo coincidencias en el mapa y no se pudieron consultar tus establecimientos guardados.'
+                    : 'No encontramos coincidencias exactas. Prueba añadiendo municipio o estado (ej. "Ixtlán, Oaxaca") o coloca el pin en el mapa.');
         } else if (errorConsultaLocal) {
             const aviso = document.createElement('p');
             aviso.className = 'ayuda-mapa';
@@ -765,9 +1228,9 @@ async function buscarLugar() {
             resultados.appendChild(aviso);
         }
     } catch (error) {
-        if (solicitud !== solicitudGeocodificacion) return;
+        if (error.name === 'AbortError' || solicitud !== solicitudGeocodificacion) return;
         console.error('Error buscando ubicaciones:', error);
-        if (coincidenciasLocales.length === 0) {
+        if (coincidenciasLocales.length === 0 && lugaresLocales.length === 0) {
             mostrarEstadoBusqueda('No se pudo completar la búsqueda. Revisa tu conexión e inténtalo de nuevo.');
         }
     } finally {
@@ -855,10 +1318,25 @@ function mostrarToast(mensaje, tipo = 'exito') {
 // Inicializar al cargar la página
 document.addEventListener('DOMContentLoaded', () => {
     renderEstablecimientos();
-    document.getElementById('buscador-input').addEventListener('keydown', (evento) => {
+    void cargarCatalogoMunicipiosOaxaca();
+    const inputBuscador = document.getElementById('buscador-input');
+    inputBuscador.addEventListener('keydown', (evento) => {
         if (evento.key === 'Enter') {
             evento.preventDefault();
-            void buscarLugar();
+            window.clearTimeout(temporizadorAutocompletado);
+            void buscarLugar({ esAutocompletado: false });
         }
+    });
+    inputBuscador.addEventListener('input', () => {
+        window.clearTimeout(temporizadorAutocompletado);
+        const valor = inputBuscador.value.trim();
+        if (valor.length < 2) {
+            if (controladorBusquedaMapa) controladorBusquedaMapa.abort();
+            document.getElementById('resultados-mapa').replaceChildren();
+            return;
+        }
+        temporizadorAutocompletado = window.setTimeout(() => {
+            void buscarLugar({ esAutocompletado: true });
+        }, 320);
     });
 });
