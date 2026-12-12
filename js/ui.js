@@ -52,42 +52,42 @@ document.addEventListener('DOMContentLoaded', () => {
      AVISOS
   ========================================= */
   const estilos = document.createElement('style');
-  estilos.textContent = '.aviso-sistema{position:fixed;right:24px;bottom:24px;z-index:9999;max-width:330px;padding:14px 18px;border-radius:14px;background:#113a40;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.22);font-weight:700;opacity:0;transform:translateY(14px);pointer-events:none;transition:.25s ease}.aviso-sistema.visible{opacity:1;transform:translateY(0)}'
+  estilos.textContent = '.aviso-sistema{position:fixed;right:24px;bottom:24px;z-index:9999;max-width:330px;padding:14px 18px;border-radius:14px;background:#0F172A;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.22);font-weight:700;opacity:0;transform:translateY(14px);pointer-events:none;transition:.25s ease}.aviso-sistema.visible{opacity:1;transform:translateY(0)}'
     + '.modal-fondo{position:fixed;inset:0;background:rgba(10,30,40,.55);backdrop-filter:blur(3px);z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:.25s ease}'
     + '.modal-fondo.abierto{opacity:1;pointer-events:auto}'
     + '.modal-caja{background:#fff;border-radius:20px;max-width:520px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 24px 64px rgba(0,0,0,.3);transform:translateY(18px);transition:.25s ease}'
     + '.modal-fondo.abierto .modal-caja{transform:translateY(0)}'
     + '.modal-imagen{width:100%;height:220px;object-fit:cover;border-radius:20px 20px 0 0;background:#e8f4f1}'
     + '.modal-cuerpo{padding:22px 26px 26px}'
-    + '.modal-tipo{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;color:#0e7c6b;background:#e2f6ef;padding:4px 12px;border-radius:99px;margin-bottom:10px}'
-    + '.modal-titulo{margin:0 0 6px;font-size:24px;color:#113a40}'
-    + '.modal-ubicacion{color:#5b7a76;margin:0 0 10px;font-size:14px}'
-    + '.modal-datos{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-weight:800;color:#113a40}'
+    + '.modal-tipo{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;color:#0F9D9A;background:#e2f6ef;padding:4px 12px;border-radius:99px;margin-bottom:10px}'
+    + '.modal-titulo{margin:0 0 6px;font-size:24px;color:#0F172A}'
+    + '.modal-ubicacion{color:#64748B;margin:0 0 10px;font-size:14px}'
+    + '.modal-datos{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-weight:800;color:#0F172A}'
     + '.modal-descripcion{color:#44615d;line-height:1.55;margin:0 0 18px}'
     + '.modal-acciones{display:flex;gap:10px;flex-wrap:wrap}'
     + '.modal-acciones button{flex:1;min-width:150px;padding:12px 16px;border:none;border-radius:12px;font-weight:800;cursor:pointer;font-size:14px}'
     + '.btn-modal-planear{background:#fff2dc;color:#765019}'
-    + '.btn-modal-plan{background:#0e7c6b;color:#fff}'
+    + '.btn-modal-plan{background:#0F9D9A;color:#fff}'
     + '.btn-modal-fav{background:#fdeef0;color:#c0392b}'
-    + '.btn-modal-cerrar{background:#eef4f3;color:#113a40}'
+    + '.btn-modal-cerrar{background:#eef4f3;color:#0F172A}'
     + '.modal-reserva{margin-top:18px;padding:16px;border:2px solid #d9efe9;border-radius:14px;background:#f4fbf8}'
-    + '.modal-reserva h3{margin:0 0 12px;color:#113a40;font-size:16px}'
+    + '.modal-reserva h3{margin:0 0 12px;color:#0F172A;font-size:16px}'
     + '.modal-reserva .res-fila{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}'
     + '.modal-reserva label{flex:1;min-width:130px;font-size:13px;font-weight:700;color:#44615d;display:flex;flex-direction:column;gap:5px}'
     + '.modal-reserva input{padding:9px 10px;border:1.5px solid #cfe5df;border-radius:10px;font-family:inherit;font-size:14px}'
-    + '.res-total{font-weight:800;color:#113a40;margin:8px 0 12px}'
-    + '.btn-modal-reservar{width:100%;padding:12px;border:none;border-radius:12px;background:#0e7c6b;color:#fff;font-weight:800;cursor:pointer;font-size:15px}'
+    + '.res-total{font-weight:800;color:#0F172A;margin:8px 0 12px}'
+    + '.btn-modal-reservar{width:100%;padding:12px;border:none;border-radius:12px;background:#0F9D9A;color:#fff;font-weight:800;cursor:pointer;font-size:15px}'
     + '.misviajes-caja{background:#fff;border-radius:20px;max-width:480px;width:100%;max-height:80vh;overflow:auto;box-shadow:0 24px 64px rgba(0,0,0,.3);padding:26px}'
-    + '.misviajes-caja h2{margin:0 0 6px;font-size:24px;color:#113a40}'
-    + '.misviajes-caja h3{margin:14px 0 8px;color:#113a40;font-size:15px}'
+    + '.misviajes-caja h2{margin:0 0 6px;font-size:24px;color:#0F172A}'
+    + '.misviajes-caja h3{margin:14px 0 8px;color:#0F172A;font-size:15px}'
     + '.misviajes-caja ul{list-style:none;margin:0 0 10px;padding:0}'
-    + '.misviajes-caja li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:#f2f8f6;color:#113a40;font-weight:700;margin-bottom:8px;font-size:14px}'
-    + '.misviajes-caja li small{color:#5b7a76;font-weight:600}'
+    + '.misviajes-caja li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:#F8FAFC;color:#0F172A;font-weight:700;margin-bottom:8px;font-size:14px}'
+    + '.misviajes-caja li small{color:#64748B;font-weight:600}'
     + '.misviajes-caja .vacio{padding:12px;border-radius:12px;background:#f7f4ec;color:#7a6a4f;font-weight:600;margin-bottom:10px;font-size:13.5px}'
     + '.misviajes-caja .acciones{display:flex;gap:10px;margin-top:14px}'
     + '.misviajes-caja .acciones button{flex:1;padding:11px 14px;border:none;border-radius:12px;font-weight:800;cursor:pointer}'
     + '.btn-cancelar-reserva{border:none;background:#fdeef0;color:#c0392b;border-radius:8px;width:26px;height:26px;cursor:pointer;font-weight:800;margin-left:6px}';
-  estilos.textContent += '.modal-resenas{margin-top:22px;padding-top:18px;border-top:1px solid #ddece8}.modal-resenas h3{margin:0 0 12px;color:#113a40}.modal-resenas-lista{display:grid;gap:10px;max-height:240px;overflow:auto}.resena-item{padding:12px;border-radius:12px;background:#f4fbf8}.resena-item strong{color:#113a40}.resena-item p{margin:6px 0;color:#44615d;white-space:pre-wrap}.resena-item small{color:#6b8580}.modal-resenas-acceso{margin-top:14px}.modal-resenas-acceso>a{color:#087f5b;font-weight:700}.form-resena{display:grid;gap:10px}.form-resena label{display:grid;gap:6px;color:#44615d;font-size:13px;font-weight:700}.form-resena select,.form-resena textarea{width:100%;padding:10px;border:1px solid #cfe5df;border-radius:10px;font:inherit}.form-resena textarea{min-height:90px;resize:vertical}.form-resena button{padding:11px;border:0;border-radius:10px;background:#0e7c6b;color:#fff;font-weight:800;cursor:pointer}.form-resena button:disabled{opacity:.6;cursor:wait}.form-resena-mensaje{margin:0;color:#087f5b;font-size:13px}';
+  estilos.textContent += '.modal-resenas{margin-top:22px;padding-top:18px;border-top:1px solid #E2E8F0}.modal-resenas h3{margin:0 0 12px;color:#0F172A}.modal-resenas-lista{display:grid;gap:10px;max-height:240px;overflow:auto}.resena-item{padding:12px;border-radius:12px;background:#f4fbf8}.resena-item strong{color:#0F172A}.resena-item p{margin:6px 0;color:#44615d;white-space:pre-wrap}.resena-item small{color:#6b8580}.modal-resenas-acceso{margin-top:14px}.modal-resenas-acceso>a{color:#087f5b;font-weight:700}.form-resena{display:grid;gap:10px}.form-resena label{display:grid;gap:6px;color:#44615d;font-size:13px;font-weight:700}.form-resena select,.form-resena textarea{width:100%;padding:10px;border:1px solid #cfe5df;border-radius:10px;font:inherit}.form-resena textarea{min-height:90px;resize:vertical}.form-resena button{padding:11px;border:0;border-radius:10px;background:#0F9D9A;color:#fff;font-weight:800;cursor:pointer}.form-resena button:disabled{opacity:.6;cursor:wait}.form-resena-mensaje{margin:0;color:#087f5b;font-size:13px}';
   document.head.appendChild(estilos);
 
   const aviso = document.createElement('div');
@@ -554,7 +554,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fondo.innerHTML = `
       <div class="misviajes-caja">
         <h2>❤️ Mis viajes</h2>
-        <p style="color:#5b7a76;margin:0 0 4px">Tus reservas, tu plan de viaje y tus favoritos.</p>
+        <p style="color:#64748B;margin:0 0 4px">Tus reservas, tu plan de viaje y tus favoritos.</p>
         <h3>Reservas de hotel (${reservas.length})</h3>
         ${reservas.length ? `<ul>${reservas.map((item, indice) => `<li><span>🏨 ${item.hotel}<br><small>${item.llegada} → ${item.salida} · ${item.huespedes} huésped${item.huespedes > 1 ? 'es' : ''} · ${item.noches} noche${item.noches > 1 ? 's' : ''}</small></span><span>${item.total.toLocaleString('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 })}<button class="btn-cancelar-reserva" data-indice="${indice}" title="Cancelar reserva">✕</button></span></li>`).join('')}</ul>` : '<div class="vacio">Aún no tienes reservas. En "Ver detalles" de un hotel usa "Reservar ahora".</div>'}
         <h3>Plan de viaje (${plan.length})</h3>
@@ -562,7 +562,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <h3>Favoritos (${favoritos.length})</h3>
         ${favoritos.length ? `<ul>${favoritos.map((nombre) => `<li>${nombre}</li>`).join('')}</ul>` : '<div class="vacio">Guarda lugares con el corazón ♡.</div>'}
         <div class="acciones">
-          <button class="btn-cerrar-misviajes" type="button" style="background:#eef4f3;color:#113a40">Cerrar</button>
+          <button class="btn-cerrar-misviajes" type="button" style="background:#eef4f3;color:#0F172A">Cerrar</button>
         </div>
       </div>`;
     fondo.addEventListener('click', (evento) => {

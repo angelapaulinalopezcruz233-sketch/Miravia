@@ -45,10 +45,27 @@
         atraccion: "actividades"
     };
 
+<<<<<<< HEAD
     function imagenPorDefecto(tipo) {
         if (tipo === "hotel") return "../../img/lugares/hotel.png";
         if (tipo === "restaurante") return "../../img/lugares/comedor.png";
         return "../../img/lugares/atractivo.png";
+=======
+    function imagenDestino(nombre) {
+        const clave = claveRegion(nombre);
+        const imagenes = {
+            "monte alban": "../../img/lugares/monte-alban.png",
+            "hierve el agua": "../../img/lugares/hierve-el-agua.png",
+            "puerto escondido": "../../img/lugares/puerto-escondido.png",
+            "mitla": "../../img/lugares/mitla.jpg",
+            "arbol del tule": "../../img/lugares/arbol-del-tule.jpg",
+            "mazunte": "../../img/lugares/mazunte.jpg",
+            "zipolite": "../../img/lugares/zipolite.jpg",
+            "bahias de huatulco": "../../img/lugares/huatulco.jpg",
+            "oaxaca de juarez": "../../img/lugares/oaxaca-de-juarez.jpg"
+        };
+        return imagenes[clave] || "../../img/lugares/atractivo.png";
+>>>>>>> 84e26bf8da70b26222b2acbc5a4152146dcf422f
     }
 
     function resolverImagenEstablecimiento(item) {
@@ -126,6 +143,12 @@
     const buscador = document.getElementById("buscarRegion");
     const sinResultados = document.getElementById("sinResultados");
     let seleccionActual = null;
+    const destinosSeleccionados = new Set();
+    let seleccionItinerarioManual = false;
+    const destinoInicial = atracciones.find((lugar) =>
+        claveRegion(lugar.nombre) === claveRegion(lugarInicial)
+    );
+    if (destinoInicial) destinosSeleccionados.add(destinoInicial);
     let ordenAscendente = true;
     let favoritos = [];
     try {
@@ -135,6 +158,7 @@
         console.error("No se pudieron leer los destinos favoritos.", error);
     }
 
+<<<<<<< HEAD
     function reconstruirMarcadores() {
         marcadores.forEach((marker) => {
             if (mapa.hasLayer(marker)) mapa.removeLayer(marker);
@@ -151,6 +175,48 @@
             marker.on("click", () => seleccionarLugar(lugar, false));
             marcadores.set(lugar, marker);
         });
+=======
+    function abrirPlanificador(lugarActual) {
+        const destinos = seleccionItinerarioManual
+            ? Array.from(destinosSeleccionados)
+            : (destinosSeleccionados.size
+                ? Array.from(destinosSeleccionados)
+                : (lugarActual ? [lugarActual] : []));
+        const principal = destinos[0] || (seleccionItinerarioManual ? null : lugarActual);
+        const params = new URLSearchParams({ estado, region: regionKey, paso: "1" });
+        if (principal) {
+            params.set("lugar", principal.nombre);
+            params.set("lat", String(principal.lat));
+            params.set("lon", String(principal.lon));
+        }
+        destinos.forEach((destino) => {
+            params.append("destino", destino.nombre);
+            params.append("destino_lat", String(destino.lat));
+            params.append("destino_lon", String(destino.lon));
+        });
+        location.href = `../viaje/armar-viaje.html?${params.toString()}`;
+    }
+
+    function actualizarBotonPlanificador(lugarActual = seleccionActual) {
+        const boton = document.getElementById("verTodosMapa");
+        if (seleccionItinerarioManual) {
+            boton.textContent = destinosSeleccionados.size
+                ? `Planea tu viaje (${destinosSeleccionados.size}) →`
+                : "Planea tu viaje →";
+            boton.onclick = () => abrirPlanificador(lugarActual);
+            return;
+        }
+        if (destinosSeleccionados.size) {
+            boton.textContent = `Planea tu viaje (${destinosSeleccionados.size}) →`;
+            boton.onclick = () => abrirPlanificador(lugarActual);
+        } else if (lugarActual) {
+            boton.textContent = "Planea tu viaje →";
+            boton.onclick = () => abrirPlanificador(lugarActual);
+        } else {
+            boton.textContent = "Ver lugares →";
+            boton.onclick = null;
+        }
+>>>>>>> 84e26bf8da70b26222b2acbc5a4152146dcf422f
     }
 
     function renderizar() {
@@ -171,6 +237,7 @@
             tarjeta.setAttribute("role", "button");
             tarjeta.setAttribute("aria-label", `Planear un viaje a ${lugar.nombre}`);
             const guardado = favoritos.includes(lugar.nombre);
+<<<<<<< HEAD
             const precioTexto = Number(lugar.precio_desde) > 0
                 ? ` · Desde $${Number(lugar.precio_desde).toLocaleString("es-MX")}`
                 : "";
@@ -179,6 +246,9 @@
                 : "";
             const metaTexto = `${lugar.ubicacion || lugar.municipio || regionKey}${precioTexto}${califTexto}`;
 
+=======
+            const destinoSeleccionado = destinosSeleccionados.has(lugar);
+>>>>>>> 84e26bf8da70b26222b2acbc5a4152146dcf422f
             tarjeta.innerHTML = `
                 <img src="${escapar(lugar.imagen)}" alt="${escapar(lugar.nombre)}" loading="lazy">
                 <div class="info-lugar">
@@ -190,7 +260,7 @@
                 <button class="favorito-region${guardado ? " guardado" : ""}" type="button" aria-label="${guardado ? "Quitar de" : "Agregar a"} favoritos">${guardado ? "♥" : "♡"}</button>`;
             tarjeta.addEventListener("click", (evento) => {
                 if (evento.target.closest(".favorito-region")) return;
-                irAPlanearViaje(lugar);
+                seleccionarLugar(lugar);
             });
             tarjeta.addEventListener("keydown", (evento) => {
                 if (evento.key === "Enter" || evento.key === " ") {
@@ -198,11 +268,23 @@
                     irAPlanearViaje(lugar);
                 }
             });
+            const creditoImagen = tarjeta.querySelector(".credito-imagen-destino");
+            if (creditoImagen) creditoImagen.addEventListener("click", (evento) => evento.stopPropagation());
             tarjeta.querySelector(".favorito-region").addEventListener("click", (evento) => {
                 evento.stopPropagation();
                 alternarFavorito(lugar.nombre);
                 renderizar();
             });
+            const botonAgregar = tarjeta.querySelector(".agregar-itinerario");
+            if (botonAgregar) {
+                botonAgregar.addEventListener("click", (evento) => {
+                    evento.stopPropagation();
+                    seleccionItinerarioManual = true;
+                    if (destinosSeleccionados.has(lugar)) destinosSeleccionados.delete(lugar);
+                    else destinosSeleccionados.add(lugar);
+                    renderizar();
+                });
+            }
             tarjeta.querySelector("img").addEventListener("error", (evento) => {
                 if (!evento.currentTarget.dataset.respaldo) {
                     evento.currentTarget.dataset.respaldo = "1";
@@ -237,12 +319,18 @@
         if (seleccionActual) {
             seleccionarLugar(seleccionActual, false);
         } else {
+<<<<<<< HEAD
             document.getElementById("resumenNombre").textContent = municipioObjetivo || regionKey || nombreRegion;
             document.getElementById("resumenDescripcion").textContent = municipioObjetivo
                 ? `Hoteles, restaurantes y atracciones registrados específicamente en ${municipioObjetivo}.`
                 : "Lugares, experiencias y destinos para explorar.";
             document.getElementById("verTodosMapa").textContent = "Ver lugares →";
             document.getElementById("verTodosMapa").onclick = null;
+=======
+            document.getElementById("resumenNombre").textContent = regionKey || nombreRegion;
+            document.getElementById("resumenDescripcion").textContent = "Lugares, experiencias y destinos para explorar.";
+            actualizarBotonPlanificador();
+>>>>>>> 84e26bf8da70b26222b2acbc5a4152146dcf422f
         }
     }
 
@@ -285,9 +373,20 @@
         document.getElementById("resumenNombre").textContent = lugar.nombre;
         document.getElementById("resumenDescripcion").textContent = lugar.descripcion || lugar.ubicacion || "";
         document.getElementById("verTodosMapa").textContent = "Planea tu viaje →";
-        document.getElementById("verTodosMapa").onclick = () => irAPlanearViaje(lugar);
+        document.getElementById("verTodosMapa").onclick = () => {
+            const params = new URLSearchParams({
+                estado,
+                region: regionKey,
+                lugar: lugar.nombre,
+                lat: String(lugar.lat),
+                lon: String(lugar.lon),
+                paso: "1"
+            });
+            location.href = `../viaje/armar-viaje.html?${params.toString()}`;
+        };
     }
 
+<<<<<<< HEAD
     async function cargarEstablecimientosReales() {
         try {
             let registrados = [];
@@ -361,13 +460,24 @@
         }
     }
 
+=======
+    document.querySelectorAll(".filtro").forEach((boton) => {
+        boton.addEventListener("click", () => {
+            document.querySelector(".filtro.activo").classList.remove("activo");
+            boton.classList.add("activo");
+            filtroActual = boton.dataset.filtro;
+            seleccionActual = null;
+            renderizar();
+        });
+    });
+>>>>>>> 84e26bf8da70b26222b2acbc5a4152146dcf422f
     buscador.addEventListener("input", renderizar);
     document.getElementById("ordenarLugares").addEventListener("click", () => {
         ordenAscendente = !ordenAscendente;
         renderizar();
     });
     document.getElementById("verTodosMapa").addEventListener("click", () => {
-        if (seleccionActual) return;
+        if (seleccionActual || destinosSeleccionados.size || seleccionItinerarioManual) return;
         const bounds = L.latLngBounds([]);
         marcadores.forEach((marker) => {
             if (mapa.hasLayer(marker)) bounds.extend(marker.getLatLng());

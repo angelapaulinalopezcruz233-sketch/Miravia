@@ -55,7 +55,7 @@
     flex: 0 0 auto;
     border-radius: 16px;
     color: white;
-    background: var(--workbench-accent, #0ea5a5);
+    background: var(--workbench-accent, #0F9D9A);
     font-size: 1.35rem;
 }
 
@@ -156,7 +156,7 @@
     place-items: center;
     border-radius: 16px;
     color: var(--workbench-accent, var(--turquesa));
-    background: color-mix(in srgb, var(--workbench-accent, #0ea5a5) 10%, white);
+    background: color-mix(in srgb, var(--workbench-accent, #0F9D9A) 10%, white);
     font-size: 1.45rem;
 }
 
@@ -168,17 +168,17 @@
     gap: 8px;
     margin-top: 15px;
     padding: 10px 14px;
-    border: 1px solid color-mix(in srgb, var(--workbench-accent, #0ea5a5) 28%, white);
+    border: 1px solid color-mix(in srgb, var(--workbench-accent, #0F9D9A) 28%, white);
     border-radius: 10px;
     color: var(--workbench-accent, var(--turquesa-oscuro));
-    background: color-mix(in srgb, var(--workbench-accent, #0ea5a5) 7%, white);
+    background: color-mix(in srgb, var(--workbench-accent, #0F9D9A) 7%, white);
     cursor: pointer;
     font-size: 0.9rem;
     font-weight: 700;
 }
 
 .upload-button:hover {
-    background: color-mix(in srgb, var(--workbench-accent, #0ea5a5) 13%, white);
+    background: color-mix(in srgb, var(--workbench-accent, #0F9D9A) 13%, white);
 }
 
 .upload-button input {
@@ -571,13 +571,13 @@
 }
 
 body[data-tipo="hotel"] .workbench-page {
-    --workbench-accent: #2563eb;
+    --workbench-accent: #2563EB;
 }
 
 body[data-tipo="restaurante"] .workbench-page {
-    --workbench-accent: #ea580c;
+    --workbench-accent: #F59E0B;
 }
 
 body[data-tipo="atraccion"] .workbench-page {
-    --workbench-accent: #7c3aed;
+    --workbench-accent: #0F9D9A;
 }

@@ -4,22 +4,23 @@
 
 :root {
 
-    --aqua: #00BFA6;
-    --aqua-light: #DFF8F3;
+    --aqua: #0F9D9A;
+    --aqua-light: #CCFBF1;
 
-    --green: #2DBE7F;
-    --green-dark: #087F5B;
+    --green: #22C55E;
+    --green-dark: #0F766E;
 
-    --yellow: #FFC857;
+    --yellow: #F59E0B;
+    --blue: #2563EB;
 
-    --background: #F4FBF9;
+    --background: #F8FAFC;
 
-    --text: #123B36;
-    --text-light: #6B8580;
+    --text: #0F172A;
+    --text-light: #64748B;
 
     --white: #FFFFFF;
 
-    --border: #DDECE8;
+    --border: #E2E8F0;
 
     --shadow:
         0 10px 30px rgba(8, 127, 91, 0.08);
@@ -1773,15 +1774,16 @@ body {
 
 /* Interfaz alegre y fácil de recorrer */
     :root {
-        --aqua: #12b8a5;
-        --aqua-light: #e0fbf4;
-        --green: #28b878;
-        --green-dark: #087c59;
-        --yellow: #ffd45e;
-        --background: #fff9e9;
-        --text: #263d55;
-        --text-light: #647d8d;
-        --border: #e8e3d3;
+        --aqua: #0F9D9A;
+        --aqua-light: #CCFBF1;
+        --green: #22C55E;
+        --green-dark: #0F766E;
+        --yellow: #F59E0B;
+        --blue: #2563EB;
+        --background: #F8FAFC;
+        --text: #0F172A;
+        --text-light: #64748B;
+        --border: #E2E8F0;
         --shadow: 0 10px 24px rgba(62, 92, 83, 0.1);
     }
 

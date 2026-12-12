@@ -1,6 +1,6 @@
 /* Página premium de lugares guardados */
 body {
-    background-color: #fffdf7;
+    background-color: #F8FAFC;
     background-image:
         radial-gradient(circle at 12% 18%, rgba(23, 149, 119, 0.045) 0 2px, transparent 3px),
         radial-gradient(circle at 84% 72%, rgba(23, 149, 119, 0.04) 0 2px, transparent 3px);
@@ -20,22 +20,22 @@ body {
     font-size: clamp(34px, 5vw, 52px);
     line-height: 1;
     letter-spacing: -0.03em;
-    color: #123b36;
+    color: #0F172A;
 }
 
 .guardados-pagina .encabezado-pagina p {
     margin-top: 8px;
-    color: #647c77;
+    color: #64748B;
 }
 
 .guardados-pagina .etiqueta {
     display: inline-flex;
     margin-bottom: 12px;
     padding: 8px 14px;
-    border: 1px solid #d7ece5;
+    border: 1px solid #E2E8F0;
     border-radius: 999px;
-    background: #dff8ef;
-    color: #087f5b;
+    background: #CCFBF1;
+    color: #0F9D9A;
     font-size: 12px;
     font-weight: 900;
 }
@@ -43,7 +43,7 @@ body {
 .guardados-estado {
     min-height: 22px;
     margin-bottom: 10px;
-    color: #087f5b;
+    color: #22C55E;
     font-weight: 800;
 }
 
@@ -96,7 +96,7 @@ body {
     align-items: baseline;
     gap: 8px;
     margin: 0 0 4px;
-    color: #123b36;
+    color: #0F172A;
     font-size: 21px;
 }
 
