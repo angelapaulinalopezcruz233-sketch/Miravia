@@ -551,6 +551,11 @@ body {
     margin: 16px 0;
 }
 
+.datos-viaje .calculadora-controles {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    margin: 0;
+}
+
 .calculadora-controles label {
     display: grid;
     gap: 6px;
@@ -602,7 +607,7 @@ body {
     font-size: 19px;
 }
 
-#paso4 .ruta-panel {
+#paso5 .ruta-panel {
     display: grid;
     gap: 10px;
     max-width: 720px;
@@ -1200,7 +1205,7 @@ body {
 }
 
 /* Ruta por tramos: una guía clara y alegre para elegir cómo llegar. */
-#paso4 .ruta-panel {
+#paso5 .ruta-panel {
     position: relative;
     overflow: hidden;
     border: 1px solid #c8e9df;
@@ -1342,7 +1347,7 @@ body {
 }
 
 /* Diseño de rutas inspirado en planificación de viajes: claridad, comparación y acción. */
-#paso4 .ruta-panel {
+#paso5 .ruta-panel {
     max-width: 1180px;
     padding: 18px;
 }
@@ -1526,7 +1531,7 @@ body {
 }
 
 @media (max-width: 560px) {
-    #paso4 .ruta-panel {
+    #paso5 .ruta-panel {
         padding: 10px;
     }
     .ruta-controles,
@@ -2213,11 +2218,11 @@ body {
     background: #f0f8f5;
 }
 
-#paso5 .calculadora-viaje {
+#paso6 .calculadora-viaje {
     margin-top: 12px;
 }
 
-#paso5 .acciones-finales {
+#paso6 .acciones-finales {
     justify-content: flex-start;
     margin-top: 12px;
 }
@@ -2330,5 +2335,142 @@ body {
 
     .mapa-resumen-viaje {
         height: 180px;
+    }
+}
+
+.datos-viaje {
+    position: relative;
+    overflow: hidden;
+    padding: 22px;
+    border: 1px solid #d5eae2;
+    border-radius: 20px;
+    background:
+        linear-gradient(90deg, #0e8e77, #77c9a6 62%, #efc783) top / 100% 4px no-repeat,
+        linear-gradient(135deg, #f1faf6, #fbfefc 70%, #fffaf1);
+    box-shadow: 0 12px 28px rgba(8, 127, 91, 0.09);
+}
+
+.datos-viaje-encabezado {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.datos-viaje-insignia {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border: 1px solid #cce9dd;
+    border-radius: 13px;
+    background: #e4f6ed;
+    color: #0e8e77;
+    font-size: 19px;
+}
+
+.datos-viaje-encabezado strong {
+    display: block;
+    color: #123b36;
+    font-size: 15px;
+}
+
+.datos-viaje-encabezado p {
+    margin-top: 2px;
+    color: #718780;
+    font-size: 12px;
+}
+
+.datos-viaje .calculadora-controles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.datos-viaje .dato-viaje-campo {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    grid-template-areas:
+        "icon label"
+        "input input"
+        "hint hint";
+    align-content: start;
+    align-items: center;
+    gap: 10px 9px;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #e0eee8;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #315d53;
+    box-shadow: 0 5px 14px rgba(28, 91, 72, 0.05);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.dato-viaje-icono {
+    display: grid;
+    grid-area: icon;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 11px;
+    background: #e7f6ef;
+    color: #0e8e77;
+    font-size: 19px;
+}
+
+.dato-viaje-etiqueta {
+    grid-area: label;
+    color: #315d53;
+    font-size: 13px;
+    line-height: 1.25;
+}
+
+.datos-viaje .dato-viaje-campo input {
+    grid-area: input;
+    height: 48px;
+    padding: 0 13px;
+    border: 1px solid #cfe4dc;
+    border-radius: 11px;
+    background: #f9fcfb;
+    color: #123b36;
+    font-size: 19px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.datos-viaje .dato-viaje-campo input:focus {
+    border-color: #0e8e77;
+    outline: none;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(14, 142, 119, 0.13);
+}
+
+.dato-viaje-campo small {
+    grid-area: hint;
+    color: #83958f;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.datos-viaje .dato-viaje-campo:focus-within {
+    transform: translateY(-2px);
+    border-color: #9bd5c3;
+    box-shadow: 0 8px 18px rgba(14, 142, 119, 0.1);
+}
+
+@media (max-width: 900px) {
+    .datos-viaje .calculadora-controles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 360px) {
+    .datos-viaje {
+        padding: 16px;
+    }
+
+    .datos-viaje .calculadora-controles {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

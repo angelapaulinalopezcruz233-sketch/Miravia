@@ -3,6 +3,17 @@
 // Hospedaje, comida y lugares turísticos
 // ==========================================
 
+const IMAGENES_REGIONES_OAXACA = Object.freeze({
+  canada: "../../img/lugares/canada.png",
+  costa: "../../img/lugares/costa.png",
+  istmo: "../../img/lugares/istmo.png",
+  mixteca: "../../img/lugares/mixteca.png",
+  papaloapan: "../../img/lugares/papaloapan.png",
+  "sierra norte": "../../img/lugares/sierra-norte.png",
+  "sierra sur": "../../img/lugares/sierra-sur.png",
+  "valles centrales": "../../img/lugares/valles-centrales.png"
+});
+
 const DATOS_ESTADOS = {
 
   /* ---------- BASE DE TODOS LOS ESTADOS ---------- */
@@ -256,6 +267,230 @@ const DATOS_ESTADOS = {
         lat: 17.0307,
         lon: -96.5170,
         descripcion: "Pueblo de tradición textil donde familias zapotecas crean tapetes de lana."
+      },
+      {
+        nombre: "Reserva de la Biosfera Tehuacán-Cuicatlán",
+        region: "Cañada",
+        lat: 17.8800,
+        lon: -97.0100,
+        descripcion: "Área natural protegida con paisajes de valle, cactus y comunidades de la región."
+      },
+      {
+        nombre: "Santa María Tecomavaca",
+        region: "Cañada",
+        lat: 17.9270,
+        lon: -97.0200,
+        descripcion: "Localidad de acceso a recorridos para conocer la naturaleza de la reserva y observar guacamayas verdes."
+      },
+      {
+        nombre: "Santa María Pápalo",
+        region: "Cañada",
+        lat: 17.8630,
+        lon: -96.8300,
+        descripcion: "Comunidad serrana con paisajes de montaña y rutas de naturaleza en la Sierra Mazateca."
+      },
+      {
+        nombre: "San Juan de los Cués",
+        region: "Cañada",
+        lat: 18.0400,
+        lon: -97.1100,
+        descripcion: "Localidad del valle de Teotitlán rodeada por paisajes semiáridos de la región."
+      },
+      {
+        nombre: "Lagunas de Chacahua",
+        region: "Costa",
+        lat: 15.9760,
+        lon: -97.6700,
+        descripcion: "Parque Nacional con lagunas, manglares, playas y recorridos en lancha."
+      },
+      {
+        nombre: "Laguna de Manialtepec",
+        region: "Costa",
+        lat: 15.9250,
+        lon: -97.1100,
+        descripcion: "Laguna costera donde se pueden realizar paseos en lancha y observar aves."
+      },
+      {
+        nombre: "Punta Cometa",
+        region: "Costa",
+        lat: 15.6680,
+        lon: -96.5620,
+        descripcion: "Mirador natural cerca de Mazunte, conocido por sus vistas del Pacífico al atardecer."
+      },
+      {
+        nombre: "Playa Carrizalillo",
+        region: "Costa",
+        lat: 15.8588,
+        lon: -97.0724,
+        descripcion: "Playa de Puerto Escondido protegida entre acantilados, popular para nadar y practicar surf."
+      },
+      {
+        nombre: "Playa Chipehua",
+        region: "Istmo",
+        lat: 16.1440,
+        lon: -95.3160,
+        descripcion: "Playa del Istmo con dunas y paisajes abiertos junto al océano Pacífico."
+      },
+      {
+        nombre: "Ojo de Agua de Santiago Laollaga",
+        region: "Istmo",
+        lat: 16.5880,
+        lon: -95.2040,
+        descripcion: "Balneario natural de agua dulce frecuentado por visitantes de la región."
+      },
+      {
+        nombre: "Laguna Superior, San Mateo del Mar",
+        region: "Istmo",
+        lat: 16.2070,
+        lon: -94.9900,
+        descripcion: "Paisaje lagunar junto a comunidades ikoots, con vistas de la costa y la vida local."
+      },
+      {
+        nombre: "Playa Azul, Salina Cruz",
+        region: "Istmo",
+        lat: 16.1550,
+        lon: -95.2240,
+        descripcion: "Playa de la zona de Salina Cruz para disfrutar del paisaje y la costa del Istmo."
+      },
+      {
+        nombre: "San Pedro y San Pablo Teposcolula",
+        region: "Mixteca",
+        lat: 17.5170,
+        lon: -97.4880,
+        descripcion: "Pueblo con un conjunto conventual dominico destacado por su arquitectura e historia."
+      },
+      {
+        nombre: "San Juan Bautista Coixtlahuaca",
+        region: "Mixteca",
+        lat: 17.7190,
+        lon: -97.3210,
+        descripcion: "Localidad conocida por su templo y antiguo conjunto dominico en la Mixteca Alta."
+      },
+      {
+        nombre: "Zona Arqueológica de Huamelulpan",
+        region: "Mixteca",
+        lat: 17.4010,
+        lon: -97.5740,
+        descripcion: "Vestigios de una antigua ciudad mixteca en las montañas cercanas a Tlaxiaco."
+      },
+      {
+        nombre: "Zona Arqueológica de Yucuita",
+        region: "Mixteca",
+        lat: 17.5250,
+        lon: -97.2840,
+        descripcion: "Sitio arqueológico mixteco con restos de edificios y espacios ceremoniales."
+      },
+      {
+        nombre: "San Felipe Usila",
+        region: "Papaloapan",
+        lat: 17.8950,
+        lon: -96.5250,
+        descripcion: "Comunidad chinanteca rodeada por ríos, montañas y vegetación tropical."
+      },
+      {
+        nombre: "Presa Cerro de Oro",
+        region: "Papaloapan",
+        lat: 18.0020,
+        lon: -96.3660,
+        descripcion: "Embalse rodeado de paisajes verdes y comunidades de la Cuenca del Papaloapan."
+      },
+      {
+        nombre: "Cascada de San Mateo Yetla",
+        region: "Papaloapan",
+        lat: 17.9000,
+        lon: -96.3040,
+        descripcion: "Salto de agua entre la vegetación tropical de la zona de Valle Nacional."
+      },
+      {
+        nombre: "Isla de Soyaltepec",
+        region: "Papaloapan",
+        lat: 18.2400,
+        lon: -96.4000,
+        descripcion: "Comunidad isleña en la presa Miguel Alemán, con paisajes lacustres y tradiciones locales."
+      },
+      {
+        nombre: "San Antonio Cuajimoloyas",
+        region: "Sierra Norte",
+        lat: 17.2210,
+        lon: -96.4180,
+        descripcion: "Pueblo de montaña de los Pueblos Mancomunados, con senderos y miradores."
+      },
+      {
+        nombre: "La Nevería",
+        region: "Sierra Norte",
+        lat: 17.2360,
+        lon: -96.4950,
+        descripcion: "Comunidad serrana con rutas de caminata y vistas de los bosques de la Sierra Norte."
+      },
+      {
+        nombre: "Llano Grande",
+        region: "Sierra Norte",
+        lat: 17.2150,
+        lon: -96.4570,
+        descripcion: "Comunidad de los Pueblos Mancomunados con senderos y experiencias de ecoturismo."
+      },
+      {
+        nombre: "La Cumbre Ixtepeji",
+        region: "Sierra Norte",
+        lat: 17.2410,
+        lon: -96.6350,
+        descripcion: "Zona de bosque y miradores con rutas de ciclismo y caminata cerca de la ciudad de Oaxaca."
+      },
+      {
+        nombre: "San Sebastián Río Hondo",
+        region: "Sierra Sur",
+        lat: 16.1970,
+        lon: -96.4930,
+        descripcion: "Comunidad de montaña con bosques, paisajes frescos y caminos rurales."
+      },
+      {
+        nombre: "San Mateo Río Hondo",
+        region: "Sierra Sur",
+        lat: 16.1710,
+        lon: -96.5030,
+        descripcion: "Localidad serrana rodeada de bosque y paisajes de la Sierra Sur."
+      },
+      {
+        nombre: "San Miguel Suchixtepec",
+        region: "Sierra Sur",
+        lat: 16.0850,
+        lon: -96.4640,
+        descripcion: "Pueblo de montaña con caminos escénicos y paisajes boscosos."
+      },
+      {
+        nombre: "Santa María Ozolotepec",
+        region: "Sierra Sur",
+        lat: 16.1350,
+        lon: -96.2570,
+        descripcion: "Comunidad serrana para conocer los paisajes y tradiciones de la Sierra Sur."
+      },
+      {
+        nombre: "Cuilápam de Guerrero",
+        region: "Valles Centrales",
+        lat: 16.9990,
+        lon: -96.7810,
+        descripcion: "Localidad conocida por su exconvento dominico y su historia colonial."
+      },
+      {
+        nombre: "San Bartolo Coyotepec",
+        region: "Valles Centrales",
+        lat: 16.9590,
+        lon: -96.7100,
+        descripcion: "Pueblo reconocido por su alfarería de barro negro y talleres artesanales."
+      },
+      {
+        nombre: "San Martín Tilcajete",
+        region: "Valles Centrales",
+        lat: 16.8620,
+        lon: -96.6900,
+        descripcion: "Pueblo de artesanos famoso por la elaboración de alebrijes de madera."
+      },
+      {
+        nombre: "San Antonio Arrazola",
+        region: "Valles Centrales",
+        lat: 17.0300,
+        lon: -96.7780,
+        descripcion: "Comunidad cercana a Monte Albán con talleres tradicionales de alebrijes."
       }
     ]
   },
@@ -1061,9 +1296,21 @@ const DATOS_ESTADOS = {
   obtener: function (valor) {
     const datos = this[valor];
     if (!datos) return null;
-    return datos.hoteles && datos.restaurantes && datos.lugares
+    const resultado = datos.hoteles && datos.restaurantes && datos.lugares
       ? datos
       : this.plantilla(valor);
+    if (valor === "oaxaca" && resultado) {
+      resultado.lugares = resultado.lugares.map((lugar) => {
+        const region = String(lugar.region || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .trim()
+          .toLocaleLowerCase("es");
+        const imagen = IMAGENES_REGIONES_OAXACA[region];
+        return imagen ? { ...lugar, imagen } : lugar;
+      });
+    }
+    return resultado;
   }
 
 };

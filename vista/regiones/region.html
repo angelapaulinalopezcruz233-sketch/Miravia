@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MIRAVIA | Explora la región</title>
     <link rel="stylesheet" href="../../lib/leaflet.css">
-    <link rel="stylesheet" href="../../estilo/region.css?v=region-ihc-readable-6">
+    <link rel="stylesheet" href="../../estilo/region.css?v=region-card-11">
 </head>
 <body>
     <header class="barra-region">
@@ -44,15 +44,30 @@
 
             <div class="mapa-region-caja">
                 <div id="mapaRegion" role="application" aria-label="Mapa interactivo de la región"></div>
-                <div class="resumen-mapa" id="resumenMapa">
-                    <span class="resumen-icono">✦</span>
-                    <div>
-                        <strong id="resumenNombre">Región</strong>
+                <section class="resumen-mapa" id="resumenMapa" aria-live="polite">
+                    <img class="resumen-imagen" id="resumenImagen" src="../../img/lugares/atractivo.png" alt="">
+                    <div class="resumen-contenido">
+                        <span class="resumen-etiqueta" id="resumenEtiqueta">Oaxaca</span>
+                        <h2 id="resumenNombre">Región</h2>
                         <p id="resumenDescripcion"></p>
-                        <span id="resumenConteo"></span>
+                        <div class="resumen-conteo">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                                <circle cx="12" cy="10" r="2.5"></circle>
+                            </svg>
+                            <span id="resumenConteo"></span>
+                        </div>
                     </div>
-                    <button id="verTodosMapa" type="button">Ver lugares →</button>
-                </div>
+                    <div class="resumen-acciones">
+                        <button id="verTodosMapa" type="button">Ver lugares →</button>
+                        <button class="guardar-lugar-mapa" id="guardarLugarMapa" type="button"
+                            aria-label="Guardar lugar en favoritos" aria-pressed="false" hidden>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4V4.75Z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </section>
                 <div class="capas-mapa" role="group" aria-label="Tipo de mapa">
                     <button type="button" class="activo" data-capa="mapa">Mapa</button>
                     <button type="button" data-capa="satelite">Satélite</button>
@@ -62,7 +77,7 @@
     </main>
 
     <script src="../../lib/leaflet.js"></script>
-    <script src="../js/datos-estados.js"></script>
-    <script src="../js/region.js?v=itinerario-inicial-2"></script>
+    <script src="../js/datos-estados.js?v=region-images-2"></script>
+    <script src="../js/region.js?v=region-card-5"></script>
 </body>
 </html>

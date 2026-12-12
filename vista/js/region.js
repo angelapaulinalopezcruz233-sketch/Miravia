@@ -39,19 +39,24 @@
     };
     const regionKey = Object.keys(regionesBase).find((key) => claveRegion(key) === claveRegion(nombreRegion));
     const region = regionKey ? regionesBase[regionKey] : regionesBase["Sierra Norte"];
+    const claveDestino = (nombre) => claveRegion(nombre)
+        .replace(/^heroica ciudad de /, "")
+        .replace(/^zona arqueologica de /, "")
+        .replace(/^presa miguel aleman, temascal$/, "presa miguel aleman");
     const lugarFuente = [
         ...catalogoGuardado.filter((lugar) => claveRegion(lugar.region) === claveRegion(regionKey)),
         ...((estadoDatos && estadoDatos.lugares) || []).filter((lugar) => claveRegion(lugar.region) === claveRegion(regionKey))
     ];
     const unicos = new Map();
     lugarFuente.forEach((lugar) => {
-        const llave = claveRegion(lugar.nombre);
+        const llave = claveDestino(lugar.nombre);
         if (llave) unicos.set(llave, { ...unicos.get(llave), ...lugar });
     });
     region.places.forEach(([nombre, lat, lon]) => {
-        const llave = claveRegion(nombre);
-        if (!unicos.has(llave)) unicos.set(llave, { nombre, lat, lon, descripcion: `Descubre ${nombre} y sus experiencias de la región ${regionKey}.` });
+        const llave = claveDestino(nombre);
+        if (!unicos.has(llave)) unicos.set(llave, { nombre, lat, lon, region: regionKey, descripcion: `Descubre ${nombre} y sus experiencias de la región ${regionKey}.` });
         const item = unicos.get(llave);
+        item.region = item.region || regionKey;
         if (!Number.isFinite(Number(item.lat)) || !Number.isFinite(Number(item.lon))) {
             item.lat = lat;
             item.lon = lon;
@@ -62,7 +67,9 @@
         ...item,
         categoria: categorizar(item),
         tipo: "Destino",
-        imagen: item.imagen || imagenDestino(item.nombre)
+        imagen: IMAGENES_REGIONES_OAXACA[claveRegion(item.region)] ||
+            item.imagen ||
+            imagenDestino(item.nombre, item.region)
     }));
     const establecimientos = (tipo, registros, categoria, imagen) =>
         (registros || [])
@@ -77,7 +84,7 @@
                 lon: region.center[1]
             }));
 
-    function imagenDestino(nombre) {
+    function imagenDestino(nombre, nombreRegion = "") {
         const clave = claveRegion(nombre);
         const imagenes = {
             "monte alban": "../../img/lugares/monte-alban.png",
@@ -89,7 +96,13 @@
             "bahias de huatulco": "../../img/lugares/puerto-escondido.png",
             "oaxaca de juarez": "../../img/lugares/oaxaca-de-juarez.jpg"
         };
-        return imagenes[clave] || "../../img/lugares/atractivo.png";
+        return IMAGENES_REGIONES_OAXACA[claveRegion(nombreRegion)] ||
+            imagenes[clave] ||
+            "../../img/lugares/atractivo.png";
+    }
+    function imagenPortadaRegion(nombre) {
+        return IMAGENES_REGIONES_OAXACA[claveRegion(nombre)] ||
+            imagenDestino(region.places[0][0], nombre);
     }
     const lugares = [
         ...atracciones,
@@ -141,6 +154,9 @@
     const lista = document.getElementById("tarjetasRegion");
     const buscador = document.getElementById("buscarRegion");
     const sinResultados = document.getElementById("sinResultados");
+    const resumenImagen = document.getElementById("resumenImagen");
+    const resumenEtiqueta = document.getElementById("resumenEtiqueta");
+    const guardarLugarMapa = document.getElementById("guardarLugarMapa");
     let seleccionActual = null;
     let ordenAscendente = true;
     let favoritos = [];
@@ -150,6 +166,11 @@
     } catch (error) {
         console.error("No se pudieron leer los destinos favoritos.", error);
     }
+    resumenImagen.addEventListener("error", () => {
+        if (resumenImagen.dataset.respaldo) return;
+        resumenImagen.dataset.respaldo = "1";
+        resumenImagen.src = "../../img/lugares/atractivo.png";
+    });
 
     function renderizar() {
         const consulta = claveRegion(buscador.value);
@@ -216,10 +237,18 @@
         if (seleccionActual) {
             seleccionarLugar(seleccionActual, false);
         } else {
+            resumenImagen.dataset.respaldo = "";
+            resumenImagen.src = imagenPortadaRegion(regionKey);
+            resumenImagen.alt = `Paisaje de ${regionKey}`;
+            resumenEtiqueta.textContent = `${regionKey} · ${regionReal}`;
             document.getElementById("resumenNombre").textContent = regionKey || nombreRegion;
             document.getElementById("resumenDescripcion").textContent = "Lugares, experiencias y destinos para explorar.";
             document.getElementById("verTodosMapa").textContent = "Ver lugares →";
             document.getElementById("verTodosMapa").onclick = null;
+            guardarLugarMapa.hidden = true;
+            guardarLugarMapa.classList.remove("guardado");
+            guardarLugarMapa.setAttribute("aria-pressed", "false");
+            guardarLugarMapa.setAttribute("aria-label", "Guardar lugar en favoritos");
         }
     }
 
@@ -257,11 +286,35 @@
         });
         document.getElementById("resumenNombre").textContent = lugar.nombre;
         document.getElementById("resumenDescripcion").textContent = lugar.descripcion || lugar.ubicacion || "";
+        const etiquetasCategoria = {
+            actividades: "Aventura",
+            comida: "Gastronomía",
+            cultura: "Cultura",
+            hospedaje: "Hospedaje",
+            naturaleza: "Naturaleza"
+        };
+        const etiquetaLugar = lugar.tipo && lugar.tipo !== "Destino"
+            ? lugar.tipo
+            : (etiquetasCategoria[lugar.categoria] || "Destino");
+        resumenEtiqueta.textContent = `${etiquetaLugar} · ${regionReal}`;
+        resumenImagen.dataset.respaldo = "";
+        resumenImagen.src = lugar.imagen || imagenDestino(lugar.nombre, lugar.region);
+        resumenImagen.alt = `Paisaje de ${lugar.nombre}`;
         document.getElementById("verTodosMapa").textContent = "Planea tu viaje →";
         document.getElementById("verTodosMapa").onclick = () => irAPlanearViaje(lugar);
+        const guardado = favoritos.includes(lugar.nombre);
+        guardarLugarMapa.hidden = false;
+        guardarLugarMapa.classList.toggle("guardado", guardado);
+        guardarLugarMapa.setAttribute("aria-pressed", String(guardado));
+        guardarLugarMapa.setAttribute("aria-label", `${guardado ? "Quitar" : "Guardar"} ${lugar.nombre} ${guardado ? "de" : "en"} favoritos`);
     }
 
     buscador.addEventListener("input", renderizar);
+    guardarLugarMapa.addEventListener("click", () => {
+        if (!seleccionActual) return;
+        alternarFavorito(seleccionActual.nombre);
+        renderizar();
+    });
     document.getElementById("ordenarLugares").addEventListener("click", () => {
         ordenAscendente = !ordenAscendente;
         renderizar();
@@ -287,6 +340,9 @@
             }
         });
     });
+    resumenEtiqueta.textContent = `${regionKey || nombreRegion} · ${regionReal}`;
+    resumenImagen.src = imagenPortadaRegion(regionKey);
+    resumenImagen.alt = `Paisaje de ${regionKey || nombreRegion}`;
     document.getElementById("resumenNombre").textContent = regionKey || nombreRegion;
     document.getElementById("resumenDescripcion").textContent = "Lugares, experiencias y destinos para explorar.";
     document.getElementById("resumenConteo").textContent = `${lugares.length} lugares para explorar`;

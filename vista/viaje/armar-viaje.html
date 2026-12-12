@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Asistente de viaje por etapas: destinos, hospedaje, comida y presupuesto final. -->
+<!-- Asistente de viaje por etapas: destinos, datos del viaje, hospedaje, comida, ruta y resumen. -->
 <html lang="es">
 
 <head>
@@ -19,7 +19,7 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-            href="../../estilo/armar-viaje.css?v=miravia-dashboard-4">
+            href="../../estilo/armar-viaje.css?v=miravia-dashboard-7">
 
 </head>
 
@@ -32,8 +32,7 @@
             <div class="cabecera-superior">
                 <a class="marca" href="../../inicio.html" aria-label="MIRAVIA, inicio">MIRAVIA</a>
                 <div class="cabecera-acciones">
-                    <button class="btn-volver" type="button"
-                        onclick="history.length > 1 ? history.back() : (location.href = '../estados/estado.html?estado=' + encodeURIComponent(new URLSearchParams(location.search).get('estado') || ''))">
+                    <button class="btn-volver" type="button">
                         ← Volver
                     </button>
                 </div>
@@ -47,20 +46,23 @@
         </header>
 
         <nav class="pasos-indicador" aria-label="Secciones del plan de viaje">
-            <button class="paso-ind" type="button" data-paso="5">
-                <span class="paso-num">▦</span><span class="paso-nombre">Resumen</span>
-            </button>
             <button class="paso-ind" type="button" data-paso="1">
                 <span class="paso-num">⌖</span><span class="paso-nombre">Itinerario</span>
             </button>
             <button class="paso-ind" type="button" data-paso="2">
-                <span class="paso-num">▰</span><span class="paso-nombre">Hospedaje</span>
+                <span class="paso-num">ⓘ</span><span class="paso-nombre">Datos del viaje</span>
             </button>
             <button class="paso-ind" type="button" data-paso="3">
-                <span class="paso-num">♨</span><span class="paso-nombre">Comida</span>
+                <span class="paso-num">▰</span><span class="paso-nombre">Hospedaje</span>
             </button>
             <button class="paso-ind" type="button" data-paso="4">
+                <span class="paso-num">♨</span><span class="paso-nombre">Comida</span>
+            </button>
+            <button class="paso-ind" type="button" data-paso="5">
                 <span class="paso-num">↗</span><span class="paso-nombre">Ruta</span>
+            </button>
+            <button class="paso-ind" type="button" data-paso="6">
+                <span class="paso-num">▦</span><span class="paso-nombre">Resumen</span>
             </button>
             <a class="paso-ind" href="../pagina/guardados.html">
                 <span class="paso-num">♡</span><span class="paso-nombre">Guardados</span>
@@ -69,9 +71,9 @@
 
         <section class="contenedor-paso">
 
-            <div class="paso" id="paso2" hidden>
+            <div class="paso" id="paso3" hidden>
 
-                <h2>Paso 2 · ¿En dónde te vas a hospedar?</h2>
+                <h2>Paso 3 · ¿En dónde te vas a hospedar?</h2>
 
                 <p class="paso-descripcion">Elige un hospedaje registrado cerca de tu destino.</p>
 
@@ -89,9 +91,9 @@
 
             </div>
 
-            <div class="paso" id="paso3" hidden>
+            <div class="paso" id="paso4" hidden>
 
-                <h2>Paso 3 · ¿En dónde quieres comer?</h2>
+                <h2>Paso 4 · ¿En dónde quieres comer?</h2>
 
                 <p class="paso-descripcion">Elige dónde comer cerca de tu destino.</p>
 
@@ -110,9 +112,53 @@
 
             </div>
 
-            <div class="paso" id="paso4" hidden>
+            <div class="paso" id="paso2" hidden>
 
-                <h2>Paso 4 · ¿Cómo llegarás?</h2>
+                <h2>Paso 2 · Cuéntanos sobre tu viaje</h2>
+
+                <p class="paso-descripcion">Indica cuántas personas viajarán y cuánto tiempo estarán para calcular mejor tus opciones antes de elegir hospedaje.</p>
+
+                <section class="calculadora-viaje datos-viaje" aria-label="Datos del viaje">
+                    <div class="datos-viaje-encabezado">
+                        <span class="datos-viaje-insignia" aria-hidden="true">✦</span>
+                        <div>
+                            <strong>Tu viaje, a tu medida</strong>
+                            <p>Personaliza estos datos para organizar mejor tu experiencia.</p>
+                        </div>
+                    </div>
+                    <div class="calculadora-controles">
+                        <label class="dato-viaje-campo">
+                            <span class="dato-viaje-icono" aria-hidden="true">◷</span>
+                            <span class="dato-viaje-etiqueta" id="etiquetaDuracion">Días de viaje</span>
+                            <input id="duracionViaje" type="number" min="1" max="30" value="1" inputmode="numeric" aria-labelledby="etiquetaDuracion" aria-describedby="ayudaDuracion">
+                            <small id="ayudaDuracion">Duración total de tu visita</small>
+                        </label>
+                        <label class="dato-viaje-campo">
+                            <span class="dato-viaje-icono" aria-hidden="true">♙</span>
+                            <span class="dato-viaje-etiqueta" id="etiquetaViajeros">Viajeros</span>
+                            <input id="cantidadViajeros" type="number" min="1" max="20" value="1" inputmode="numeric" aria-labelledby="etiquetaViajeros" aria-describedby="ayudaViajeros">
+                            <small id="ayudaViajeros">Personas que viajarán</small>
+                        </label>
+                        <label class="dato-viaje-campo">
+                            <span class="dato-viaje-icono" aria-hidden="true">⌂</span>
+                            <span class="dato-viaje-etiqueta" id="etiquetaHabitaciones">Habitaciones</span>
+                            <input id="cantidadHabitaciones" type="number" min="1" max="10" value="1" inputmode="numeric" aria-labelledby="etiquetaHabitaciones" aria-describedby="ayudaHabitaciones">
+                            <small id="ayudaHabitaciones">Alojamiento que necesitas</small>
+                        </label>
+                        <label class="dato-viaje-campo">
+                            <span class="dato-viaje-icono" aria-hidden="true">✣</span>
+                            <span class="dato-viaje-etiqueta" id="etiquetaComidas">Comidas por persona</span>
+                            <input id="cantidadComidas" type="number" min="1" max="90" value="1" inputmode="numeric" aria-labelledby="etiquetaComidas" aria-describedby="ayudaComidas">
+                            <small id="ayudaComidas">Total durante el viaje</small>
+                        </label>
+                    </div>
+                </section>
+
+            </div>
+
+            <div class="paso" id="paso5" hidden>
+
+                <h2>Paso 5 · ¿Cómo llegarás?</h2>
                 <p class="paso-descripcion">Detectamos tu ubicación al abrir esta sección y sugerimos transporte según la distancia y las ciudades cercanas.</p>
 
                 <section class="ruta-panel" aria-label="Origen y transporte">
@@ -202,7 +248,7 @@
 
             </div>
 
-            <div class="paso" id="paso5" hidden>
+            <div class="paso" id="paso6" hidden>
 
                 <div class="resumen-encabezado">
                     <div>
@@ -242,21 +288,6 @@
                     <div class="calculadora-encabezado">
                         <h3 id="tituloCalculadora">Calculadora de viaje</h3>
                         <p>El estimado incluye hospedaje y comidas seleccionados; el traslado es aproximado y no incluye entradas.</p>
-                    </div>
-
-                    <div class="calculadora-controles">
-                        <label>
-                            Viajeros
-                            <input id="cantidadViajeros" type="number" min="1" max="20" value="1" inputmode="numeric">
-                        </label>
-                        <label>
-                            Habitaciones
-                            <input id="cantidadHabitaciones" type="number" min="1" max="10" value="1" inputmode="numeric">
-                        </label>
-                        <label>
-                            Comidas por persona
-                            <input id="cantidadComidas" type="number" min="1" max="90" value="1" inputmode="numeric">
-                        </label>
                     </div>
 
                     <div class="calculadora-resultado" aria-live="polite">
@@ -309,9 +340,9 @@
     </main>
 
     <script src="../../lib/leaflet.js"></script>
-    <script src="../js/datos-estados.js?v=miravia-mun-23"></script>
+    <script src="../js/datos-estados.js?v=region-images-25"></script>
     <script src="../../js/chatbot.js"></script>
-    <script src="armar-viaje.js?v=miravia-dashboard-5"></script>
+    <script src="armar-viaje.js?v=miravia-dashboard-10"></script>
 
 </body>
 

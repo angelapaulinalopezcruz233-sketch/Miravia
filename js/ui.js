@@ -1,6 +1,17 @@
 // Comportamientos compartidos de la interfaz: navegación, modales, favoritos y plan.
 document.addEventListener('DOMContentLoaded', () => {
   const raiz = location.pathname.includes('/vista/') ? '../../' : '';
+  const volverPaginaAnterior = () => {
+    if (document.referrer) {
+      const paginaAnterior = new URL(document.referrer);
+      if (paginaAnterior.origin === location.origin) {
+        location.replace(paginaAnterior.href);
+        return;
+      }
+    }
+    if (history.length > 1) history.back();
+    else location.href = `${raiz}inicio.html?destinos=1`;
+  };
 
   /* =========================================
      LOGO MIRAVIA → INICIO (PANTALLA DE VIAJE)
@@ -603,18 +614,12 @@ document.addEventListener('DOMContentLoaded', () => {
       else if (texto === 'comida' || texto === 'gastronomía') { evento.preventDefault(); location.href = `${raiz}vista/pagina/comida.html`; }
       else if (texto.includes('atracc')) { evento.preventDefault(); location.href = `${raiz}inicio.html?destinos=1`; }
       else if (texto.includes('mis viajes')) { evento.preventDefault(); abrirMisViajes(); }
-      else if (texto.includes('volver')) { evento.preventDefault(); history.length > 1 ? history.back() : (location.href = `${raiz}inicio.html?destinos=1`); }
+      else if (texto.includes('volver')) { evento.preventDefault(); volverPaginaAnterior(); }
       else if (enlace.getAttribute('href') === '#') { evento.preventDefault(); mostrar('Esta sección estará disponible muy pronto.'); }
     }
     if (boton && !boton.matches('.estado, .municipio, #btnExplorar')) {
       if (boton.classList.contains('btn-volver')) {
-        if (boton.closest('.barra')) {
-          location.href = `${raiz}inicio.html?destinos=1`;
-        } else if (boton.closest('.hero-estado')) {
-          location.href = `${raiz}inicio.html?destinos=1`;
-        } else {
-          history.length > 1 ? history.back() : (location.href = `${raiz}inicio.html?destinos=1`);
-        }
+        volverPaginaAnterior();
         return;
       }
       if (boton.classList.contains('btn-detalles') || boton.classList.contains('btn-card')) {

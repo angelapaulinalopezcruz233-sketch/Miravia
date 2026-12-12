@@ -1,6 +1,6 @@
 // ==========================================
 // MIRAVIA · ARMAR VIAJE PASO A PASO
-// Lugares → Hospedaje → Comida → Ruta → Resumen
+// Lugares → Datos del viaje → Hospedaje → Comida → Ruta → Resumen
 // ==========================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -10,6 +10,22 @@ document.addEventListener("DOMContentLoaded", () => {
     ------------------------------------------ */
 
     const parametros = new URLSearchParams(window.location.search);
+    const botonVolver = document.querySelector(".btn-volver");
+    botonVolver.addEventListener("click", () => {
+        if (document.referrer) {
+            const paginaAnterior = new URL(document.referrer);
+            if (paginaAnterior.origin === window.location.origin) {
+                window.location.replace(paginaAnterior.href);
+                return;
+            }
+        }
+        if (window.history.length > 1) {
+            window.history.back();
+            return;
+        }
+        const estadoAnterior = parametros.get("estado") || "";
+        window.location.href = `../estados/estado.html?estado=${encodeURIComponent(estadoAnterior)}`;
+    });
     const valorEstado = parametros.get("estado") || localStorage.getItem("miravia_estado") || "oaxaca";
     const valorMunicipio = parametros.get("municipio") || "";
     const lugarInicial = parametros.get("lugar") || "";
@@ -249,8 +265,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const restaurantesDisponibles = restaurantesCatalogo.filter((opcion) =>
         coincideConZona(opcion, lugarSeleccionado || { nombre: zonaInicial, region: regionSeleccionada }, valorMunicipio)
     );
-    document.querySelector("#paso2 h2").textContent = `Paso 2 · Hospedaje para tu viaje por ${donde}`;
-    document.querySelector("#paso3 h2").textContent = `Paso 3 · Comida para tu viaje por ${donde}`;
+    document.querySelector("#paso3 h2").textContent = `Paso 3 · Hospedaje para tu viaje por ${donde}`;
+    document.querySelector("#paso4 h2").textContent = `Paso 4 · Comida para tu viaje por ${donde}`;
     const lugaresPrecargados = lugarInicial
         ? lugaresDisponibles.filter((lugar) => lugar.nombre.toLocaleLowerCase("es").trim() === lugarInicial.toLocaleLowerCase("es").trim())
         : [];
@@ -279,12 +295,14 @@ document.addEventListener("DOMContentLoaded", () => {
         municipio: valorMunicipio,
         hotel: hotelPrecargado,
         noches: 1,
+        dias: 1,
         habitaciones: 1,
         restaurante: restaurantePrecargado,
         viajeros: 1,
         comidas: 1,
         lugares: lugaresPrecargados
     };
+    let datosViajeConfirmados = false;
 
     function actualizarOpcionesPorZona() {
         const zonas = plan.lugares.length
@@ -305,8 +323,8 @@ document.addEventListener("DOMContentLoaded", () => {
         pintarHoteles();
         pintarRestaurantes();
         const destinos = zonas.map((lugar) => lugar.nombre).join(", ");
-        document.querySelector("#paso2 h2").textContent = `Paso 2 · Hospedaje cerca de ${destinos}`;
-        document.querySelector("#paso3 h2").textContent = `Paso 3 · Comida cerca de ${destinos}`;
+        document.querySelector("#paso3 h2").textContent = `Paso 3 · Hospedaje cerca de ${destinos}`;
+        document.querySelector("#paso4 h2").textContent = `Paso 4 · Comida cerca de ${destinos}`;
         actualizarTotal();
     }
 
@@ -316,9 +334,9 @@ document.addEventListener("DOMContentLoaded", () => {
        PASOS
     ------------------------------------------ */
 
-    const TOTAL_PASOS = 5;
+    const TOTAL_PASOS = 6;
     const pasoSolicitado = Number(parametros.get("paso"));
-    let pasoActual = [1, 2, 3, 4, 5].includes(pasoSolicitado) ? pasoSolicitado : 5;
+    let pasoActual = [1, 2, 3, 4, 5, 6].includes(pasoSolicitado) ? pasoSolicitado : 6;
 
     const indicadores = Array.from(document.querySelectorAll(".paso-ind[data-paso]"));
     const pasos = indicadores.map((indicador) =>
@@ -451,14 +469,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 "arbol del tule": "../../img/lugares/arbol-del-tule.jpg",
                 "mazunte": "../../img/lugares/puerto-escondido.png",
                 "bahias de huatulco": "../../img/lugares/puerto-escondido.png",
-                "ixtlan de juarez": "../../img/lugares/hierve-el-agua.png",
-                "capulalpam de mendez": "../../img/lugares/hierve-el-agua.png",
-                "guelatao de juarez": "../../img/lugares/atractivo.png",
-                "pueblos mancomunados": "../../img/lugares/hierve-el-agua.png",
+                "ixtlan de juarez": "../../img/lugares/sierra-norte.png",
+                "capulalpam de mendez": "../../img/lugares/sierra-norte.png",
+                "guelatao de juarez": "../../img/lugares/sierra-norte.png",
+                "pueblos mancomunados": "../../img/lugares/sierra-norte.png",
                 "teotitlan del valle": "../../img/lugares/teotitlan-del-valle.jpg",
                 "oaxaca de juarez": "../../img/lugares/oaxaca-de-juarez.jpg"
             };
-            const imagenLugar = lugar.imagen || imagenesLugar[claveLugar] || datos.imagenPortada || "../../img/lugares/atractivo.png";
+            const imagenLugar = IMAGENES_REGIONES_OAXACA[normalizarZona(lugar.region || regionSeleccionada)] ||
+                lugar.imagen ||
+                imagenesLugar[claveLugar] ||
+                datos.imagenPortada ||
+                "../../img/lugares/atractivo.png";
             tarjeta.innerHTML =
                 `<div class="lugar-foto"><img src="${imagenLugar}" alt="${lugar.nombre}" loading="lazy"></div>` +
                 `<div class="lugar-cuerpo"><h3>${lugar.nombre}</h3>` +
@@ -524,6 +546,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const cantidadViajeros = document.getElementById("cantidadViajeros");
     const cantidadHabitaciones = document.getElementById("cantidadHabitaciones");
     const cantidadComidas = document.getElementById("cantidadComidas");
+    const duracionViaje = document.getElementById("duracionViaje");
 
     const numero = (precio) =>
         parseFloat(String(precio || "").replace(/[^\d.]/g, "")) || 0;
@@ -586,7 +609,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const descripcionTotalResumen = document.getElementById("descripcionCostoTotal");
         if (descripcionTotalResumen) {
             descripcionTotalResumen.textContent =
-                `${plan.noches} ${plan.noches === 1 ? "noche" : "noches"} · ${plan.viajeros} ${plan.viajeros === 1 ? "viajero" : "viajeros"} · ${plan.comidas} ${plan.comidas === 1 ? "comida" : "comidas"} por persona`;
+                `${plan.dias} ${plan.dias === 1 ? "día" : "días"} · ${plan.noches} ${plan.noches === 1 ? "noche" : "noches"} · ${plan.viajeros} ${plan.viajeros === 1 ? "viajero" : "viajeros"} · ${plan.comidas} ${plan.comidas === 1 ? "comida" : "comidas"} por persona`;
         }
 
     }
@@ -1668,6 +1691,19 @@ document.addEventListener("DOMContentLoaded", () => {
         actualizarTotal();
     });
 
+    duracionViaje.addEventListener("input", () => {
+        const cantidad = Number(duracionViaje.value);
+        if (duracionViaje.value === "" || !Number.isFinite(cantidad)) {
+            return;
+        }
+
+        plan.dias = Math.max(1, Math.min(30, Math.trunc(cantidad)));
+        plan.noches = Math.max(1, plan.dias - 1);
+        duracionViaje.value = String(plan.dias);
+        nochesHospedaje.value = String(plan.noches);
+        actualizarTotal();
+    });
+
     [
         [cantidadViajeros, "viajeros", 20],
         [cantidadHabitaciones, "habitaciones", 10],
@@ -1737,6 +1773,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function pintarResumen() {
         resumenEstado.textContent = nombreDestino;
 
+        duracionViaje.value = String(plan.dias);
         cantidadViajeros.value = String(plan.viajeros);
         cantidadHabitaciones.value = String(plan.habitaciones);
         cantidadComidas.value = String(plan.comidas);
@@ -1784,7 +1821,7 @@ document.addEventListener("DOMContentLoaded", () => {
             `<div class="bloque itinerario-total">` +
             `  <span class="icono">💰</span>` +
             `  <div><h3>Presupuesto estimado</h3>` +
-            `  <p id="descripcionCostoTotal">${plan.noches} ${plan.noches === 1 ? "noche" : "noches"} · ${plan.viajeros} ${plan.viajeros === 1 ? "viajero" : "viajeros"} · ${plan.comidas} ${plan.comidas === 1 ? "comida" : "comidas"} por persona</p></div>` +
+            `  <p id="descripcionCostoTotal">${plan.dias} ${plan.dias === 1 ? "día" : "días"} · ${plan.noches} ${plan.noches === 1 ? "noche" : "noches"} · ${plan.viajeros} ${plan.viajeros === 1 ? "viajero" : "viajeros"} · ${plan.comidas} ${plan.comidas === 1 ? "comida" : "comidas"} por persona</p></div>` +
             `  <span class="costo total" id="resumenCostoTotal">${dinero(costoHotel + costoComida + calcularCostoGasolina())}</span>` +
             `</div>`;
 
@@ -1798,10 +1835,11 @@ document.addEventListener("DOMContentLoaded", () => {
     ------------------------------------------ */
 
     const ETIQUETA_SIGUIENTE = {
-        1: "Siguiente · Elegir hospedaje",
-        2: "Siguiente · Elegir comida",
-        3: "Siguiente · Calcular ruta",
-        4: "Siguiente · Ver mi resumen"
+        1: "Siguiente · Datos del viaje",
+        2: "Siguiente · Elegir hospedaje",
+        3: "Siguiente · Elegir comida",
+        4: "Siguiente · Calcular ruta",
+        5: "Siguiente · Ver mi resumen"
     };
 
     function pintarPaso() {
@@ -1813,27 +1851,39 @@ document.addEventListener("DOMContentLoaded", () => {
             ind.classList.toggle("activo", seleccionado);
             ind.classList.toggle("actual", seleccionado);
         });
-        btnAtras.disabled = pasoActual === 1 || pasoActual === 5;
+        btnAtras.disabled = pasoActual === 1 || pasoActual === 6;
         btnSiguiente.textContent = ETIQUETA_SIGUIENTE[pasoActual];
         btnSiguiente.hidden = pasoActual === TOTAL_PASOS;
-        if (pasoActual === 5) {
+        if (pasoActual === 6) {
             pintarResumen();
         }
-        if (pasoActual === 4) {
+        if (pasoActual === 5) {
             if (obtenerOrigenRecorrido()) {
                 recomendarTransporte();
             } else {
                 solicitarUbicacionUsuario();
             }
         }
-        if (pasoActual === 4 && mapaRuta) window.setTimeout(() => mapaRuta.invalidateSize(), 200);
+        if (pasoActual === 5 && mapaRuta) window.setTimeout(() => mapaRuta.invalidateSize(), 200);
         btnSiguiente.disabled = false;
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     indicadores.forEach((indicador) => {
         indicador.addEventListener("click", () => {
-            pasoActual = Number(indicador.dataset.paso);
+            const pasoSolicitadoPorUsuario = Number(indicador.dataset.paso);
+            if (pasoSolicitadoPorUsuario >= 3 && pasoSolicitadoPorUsuario <= 5) {
+                if (pasoActual === 2) {
+                    if (!validarPaso()) return;
+                    datosViajeConfirmados = true;
+                } else if (!datosViajeConfirmados) {
+                    pasoActual = 2;
+                    avisoSeleccion.textContent = "Completa los datos de tu viaje antes de elegir hospedaje.";
+                    pintarPaso();
+                    return;
+                }
+            }
+            pasoActual = pasoSolicitadoPorUsuario;
             avisoSeleccion.textContent = "";
             pintarPaso();
         });
@@ -1857,6 +1907,7 @@ document.addEventListener("DOMContentLoaded", () => {
             municipio: valorMunicipio,
             hotel: plan.hotel ? plan.hotel.nombre : "",
             noches: plan.noches,
+            dias: plan.dias,
             habitaciones: plan.habitaciones,
             precioPorNoche: plan.hotel ? dinero(numero(plan.hotel.precio)) : "",
             costoHospedaje: dinero(costoHotel),
@@ -1887,29 +1938,46 @@ document.addEventListener("DOMContentLoaded", () => {
             avisoSeleccion.textContent = "Elige al menos un destino para continuar";
             return false;
         }
-        if (pasoActual === 2 && !plan.hotel) {
+        const datosCantidadValidos = [
+            [duracionViaje, 30],
+            [cantidadViajeros, 20],
+            [cantidadHabitaciones, 10],
+            [cantidadComidas, 90]
+        ].every(([control, maximo]) => {
+            const cantidad = Number(control.value);
+            return Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= maximo;
+        });
+        if (pasoActual === 2 && (!datosCantidadValidos ||
+            !Number.isInteger(plan.dias) || plan.dias < 1 ||
+            !Number.isInteger(plan.viajeros) || plan.viajeros < 1 ||
+            !Number.isInteger(plan.habitaciones) || plan.habitaciones < 1 ||
+            !Number.isInteger(plan.comidas) || plan.comidas < 1)) {
+            avisoSeleccion.textContent = "Completa los datos de tu viaje antes de elegir hospedaje.";
+            return false;
+        }
+        if (pasoActual === 3 && !plan.hotel) {
             if (hotelesDisponibles.length) {
                 avisoSeleccion.textContent = "Elige un hospedaje para continuar";
                 return false;
             }
         }
-        if (pasoActual === 3 && !plan.restaurante) {
+        if (pasoActual === 4 && !plan.restaurante) {
             if (restaurantesDisponibles.length) {
                 avisoSeleccion.textContent = "Elige un lugar para comer o continúa sin seleccionar uno";
                 return false;
             }
         }
-        if (pasoActual === 4 && planRuta.modo === "carro" && !obtenerOrigenRecorrido()) {
+        if (pasoActual === 5 && planRuta.modo === "carro" && !obtenerOrigenRecorrido()) {
             avisoSeleccion.textContent = "Elige donde llegaste o una parada para iniciar el recorrido.";
             return false;
         }
-        if (pasoActual === 4 && planRuta.modo === "carro" &&
+        if (pasoActual === 5 && planRuta.modo === "carro" &&
             (!Number.isFinite(Number(rendimientoVehiculo.value)) ||
                 Number(rendimientoVehiculo.value) < 4 || Number(rendimientoVehiculo.value) > 40)) {
             avisoSeleccion.textContent = "Escribe un rendimiento válido entre 4 y 40 km por litro.";
             return false;
         }
-        if (pasoActual === 4 && planRuta.modo !== "carro" && !planRuta.calculada) {
+        if (pasoActual === 5 && planRuta.modo !== "carro" && !planRuta.calculada) {
             avisoSeleccion.textContent = "Calcula la ruta antes de continuar";
             return false;
         }
@@ -1920,6 +1988,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!validarPaso()) {
             return;
         }
+        avisoSeleccion.textContent = "";
+        if (pasoActual === 2) datosViajeConfirmados = true;
         pasoActual += 1;
         pintarPaso();
     });

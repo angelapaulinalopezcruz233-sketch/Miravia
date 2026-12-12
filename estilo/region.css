@@ -65,18 +65,58 @@ main { max-width: 1500px; margin: 0 auto; padding: 12px 18px 18px; }
 .marcador-region.seleccionado span { width: 20px; height: 20px; border-color: #fff; background: #fc8f44; box-shadow: 0 0 0 5px #fc8f4440; }
 .leaflet-popup-content-wrapper { border-radius: 9px; }
 .leaflet-popup-content { margin: 10px 13px; color: #284847; font: 700 12px "Segoe UI", Arial, sans-serif; }
-.resumen-mapa { position: absolute; z-index: 500; bottom: 14px; left: 14px; display: flex; align-items: center; gap: 12px; width: min(390px, calc(100% - 28px)); padding: 14px; border: 1px solid #d6e5e0; border-radius: 14px; background: rgba(255,255,255,.98); box-shadow: 0 6px 20px #274a4430; }
-.resumen-icono { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 50%; background: #e8f6f1; color: #138575; font-size: 18px; }
-.resumen-mapa > div { min-width: 0; flex: 1; }
-.resumen-mapa strong { display: block; color: #183b3d; font-size: 15px; line-height: 1.3; }
-.resumen-mapa p { margin: 3px 0 4px; overflow: hidden; color: #526967; font-size: 13px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
-.resumen-mapa #resumenConteo { color: #126c5e; font-size: 13px; font-weight: 700; }
-.resumen-mapa button { min-height: 44px; flex: 0 0 auto; padding: 10px 14px; border: 0; border-radius: 22px; background: #0d806e; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; transition: background .16s, transform .16s; }
-.resumen-mapa button:hover { transform: translateY(-1px); background: #096b5d; }
-.resumen-mapa button:focus-visible, .volver-estado:focus-visible, .favorito-region:focus-visible { outline: 3px solid #f3a64a; outline-offset: 2px; }
-.capas-mapa { position: absolute; z-index: 500; right: 12px; bottom: 14px; display: flex; gap: 2px; padding: 3px; border: 1px solid #e0e8e5; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px #274a4422; }
+.resumen-mapa {
+    position: absolute;
+    z-index: 500;
+    bottom: 18px;
+    left: 18px;
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+    grid-template-areas: "imagen contenido acciones";
+    align-items: center;
+    gap: 10px;
+    width: min(500px, calc(100% - 36px));
+    min-height: 0;
+    padding: 8px;
+    border: 1px solid rgba(255, 255, 255, .86);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .92);
+    box-shadow: 0 12px 34px rgba(27, 62, 57, .2);
+    backdrop-filter: blur(14px);
+}
+.resumen-imagen { grid-area: imagen; width: 76px; height: 76px; border-radius: 12px; object-fit: cover; background: #e1ece7; }
+.resumen-contenido { min-width: 0; }
+.resumen-etiqueta { display: inline-flex; max-width: 100%; margin-bottom: 3px; padding: 4px 7px; overflow: hidden; border: 1px solid #b9d7cf; border-radius: 14px; background: #e8f5f0; color: #285d56; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.resumen-mapa h2 { margin: 0 0 3px; overflow: hidden; color: #183b3d; font-family: Georgia, "Times New Roman", serif; font-size: clamp(18px, 2vw, 24px); line-height: 1.08; text-overflow: ellipsis; }
+.resumen-mapa p { display: -webkit-box; margin: 0 0 4px; overflow: hidden; color: #526967; font-size: 12px; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+.resumen-conteo { display: flex; align-items: center; gap: 5px; color: #126c5e; font-size: 11px; font-weight: 700; }
+.resumen-conteo svg { width: 16px; height: 16px; flex: 0 0 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.resumen-acciones { grid-area: acciones; display: flex; align-items: center; gap: 6px; }
+.resumen-acciones #verTodosMapa { min-height: 38px; flex: 0 0 auto; padding: 8px 11px; border: 0; border-radius: 14px; background: #0d806e; color: #fff; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; transition: background .16s, transform .16s; }
+.resumen-acciones #verTodosMapa:hover { transform: translateY(-1px); background: #096b5d; }
+.guardar-lugar-mapa { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border: 1px solid #d6e0dd; border-radius: 11px; background: rgba(255, 255, 255, .76); color: #45635e; cursor: pointer; transition: background .16s, color .16s, border-color .16s; }
+.guardar-lugar-mapa svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.guardar-lugar-mapa.guardado { border-color: #0d806e; background: #e8f5f0; color: #0d806e; }
+.guardar-lugar-mapa[hidden] { display: none; }
+.resumen-acciones button:focus-visible, .guardar-lugar-mapa:focus-visible, .volver-estado:focus-visible, .favorito-region:focus-visible { outline: 3px solid #f3a64a; outline-offset: 2px; }
+.capas-mapa { position: absolute; z-index: 500; top: 12px; left: 12px; display: flex; gap: 2px; padding: 3px; border: 1px solid #e0e8e5; border-radius: 8px; background: #fff; box-shadow: 0 2px 8px #274a4422; }
 .capas-mapa button { min-height: 40px; padding: 7px 10px; border: 0; border-radius: 5px; background: transparent; color: #405b59; font-size: 13px; cursor: pointer; }
 .capas-mapa button.activo { background: #e9f4f0; color: #0e7567; font-weight: 800; }
+
+@media (max-width: 1100px) {
+    .resumen-mapa { grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: "imagen contenido acciones"; gap: 8px; width: min(440px, calc(100% - 20px)); min-height: 0; padding: 8px; border-radius: 15px; }
+    .resumen-imagen { grid-area: imagen; width: 64px; height: 64px; border-radius: 10px; }
+    .resumen-contenido { grid-area: contenido; }
+    .resumen-etiqueta { margin-bottom: 5px; padding: 5px 9px; font-size: 11px; }
+    .resumen-mapa h2 { margin-bottom: 3px; font-size: 17px; }
+    .resumen-mapa p { margin-bottom: 3px; font-size: 11px; }
+    .resumen-conteo { gap: 4px; font-size: 10px; }
+    .resumen-conteo svg { width: 14px; height: 14px; flex-basis: 14px; }
+    .resumen-acciones { justify-content: flex-end; gap: 4px; }
+    .resumen-acciones #verTodosMapa { min-height: 32px; padding: 6px 7px; font-size: 10px; }
+    .guardar-lugar-mapa { width: 32px; height: 32px; flex-basis: 32px; border-radius: 9px; }
+    .guardar-lugar-mapa svg { width: 16px; height: 16px; }
+}
 
 @media (max-width: 760px) {
     .barra-region { height: 55px; gap: 10px; padding: 0 12px; }
@@ -93,8 +133,8 @@ main { max-width: 1500px; margin: 0 auto; padding: 12px 18px 18px; }
     .tarjetas-region { display: flex; min-width: 0; gap: 8px; overflow-x: auto; overflow-y: hidden; padding-bottom: 8px; }
     .tarjeta-lugar-region { grid-template-columns: 88px minmax(0, 1fr); flex: 0 0 min(300px, calc(100vw - 48px)); margin-bottom: 0; }
     .tarjeta-lugar-region img { width: 88px; height: 82px; }
-    .resumen-mapa { bottom: 10px; left: 10px; width: min(380px, calc(100% - 20px)); }
-    .capas-mapa { right: 10px; bottom: 90px; }
+    .resumen-mapa { bottom: 10px; left: 10px; }
+    .capas-mapa { top: 10px; left: 10px; }
 }
 
 @media (max-width: 480px) {
@@ -106,6 +146,12 @@ main { max-width: 1500px; margin: 0 auto; padding: 12px 18px 18px; }
     .titulo-region p { font-size: 14px; }
     .volver-estado { min-height: 42px; padding: 8px 11px; font-size: 13px; }
     .explorador { height: calc(100vh - 250px); }
-    .resumen-mapa { width: calc(100% - 20px); }
-    .resumen-mapa button { padding: 10px 11px; font-size: 13px; }
+    .resumen-mapa { bottom: 8px; left: 8px; grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "imagen contenido" "acciones acciones"; gap: 6px 8px; width: min(340px, calc(100% - 16px)); padding: 7px; border-radius: 13px; }
+    .resumen-imagen { width: 56px; height: 60px; border-radius: 9px; }
+    .resumen-etiqueta { display: none; }
+    .resumen-mapa h2 { font-size: 16px; }
+    .resumen-mapa p { font-size: 10px; }
+    .resumen-acciones { justify-content: flex-end; }
+    .resumen-acciones #verTodosMapa { min-height: 30px; padding: 5px 8px; font-size: 10px; }
+    .guardar-lugar-mapa { width: 30px; height: 30px; flex-basis: 30px; }
 }
