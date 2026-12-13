@@ -73,7 +73,8 @@
         </div>
     </main>
 
-    <script src="../../js/ui.js?v=miravia-ui-5"></script>
+    <script src="../js/datos-estados.js?v=region-images-2"></script>
+    <script src="../../js/ui.js?v=miravia-ui-6"></script>
     <script>
         (() => {
             // Elementos de la lista compartida de lugares guardados en el navegador.
@@ -82,6 +83,7 @@
             const vacio = document.getElementById("guardadosVacio");
             const estado = document.getElementById("guardadosEstado");
             const planSubtexto = document.getElementById("planSubtexto");
+            const lugaresOaxaca = DATOS_ESTADOS.obtener("oaxaca").lugares || [];
 
             const imagenesDestinos = {
                 "Monte Albán": "../../img/lugares/monte-alban.png",
@@ -90,8 +92,31 @@
             };
 
             function imagenLugar(lugar) {
+                const titulo = lugar && lugar.titulo;
+                const claveTitulo = String(titulo || "")
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .trim()
+                    .toLocaleLowerCase("es");
+                const lugarCatalogado = lugaresOaxaca.find((item) =>
+                    String(item.nombre || "")
+                        .normalize("NFD")
+                        .replace(/[\u0300-\u036f]/g, "")
+                        .trim()
+                        .toLocaleLowerCase("es") === claveTitulo
+                );
+                const region = lugar && lugar.region || (lugarCatalogado && lugarCatalogado.region);
+                const claveRegion = String(region || "")
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .trim()
+                    .toLocaleLowerCase("es");
+                const imagenRegion = lugar && lugar.categoria !== "hotel" && lugar.categoria !== "restaurante"
+                    ? IMAGENES_REGIONES_OAXACA[claveRegion]
+                    : "";
+                if (imagenRegion) return imagenRegion;
                 if (lugar && lugar.imagen) return lugar.imagen;
-                return imagenesDestinos[lugar && lugar.titulo] || "../../img/lugares/atractivo.png";
+                return imagenesDestinos[titulo] || "../../img/lugares/atractivo.png";
             }
 
             function actualizarPanel(plan) {
