@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/sesion_propietario.php';
 header('Content-Type: application/json; charset=utf-8');
 
 function responderEliminarEstablecimiento(int $codigo, array $respuesta): never
@@ -27,6 +28,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     responderEliminarEstablecimiento(405, ['ok' => false, 'error' => 'Método no permitido.']);
 }
 
+$propietarioId = obtenerPropietarioSesion();
+if ($propietarioId === null) {
+    responderEliminarEstablecimiento(401, ['ok' => false, 'error' => 'Inicia sesión para eliminar tus establecimientos.']);
+}
+
 $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
 if (!$id || $id < 1) {
     responderEliminarEstablecimiento(400, ['ok' => false, 'error' => 'El establecimiento seleccionado no es válido.']);
@@ -40,11 +46,11 @@ try {
     $buscar = $pdo->prepare(
         'SELECT id, imagen_principal
          FROM establecimientos
-         WHERE id = :id AND propietario_id = 3
+         WHERE id = :id AND propietario_id = :propietario_id
          LIMIT 1
          FOR UPDATE'
     );
-    $buscar->execute(['id' => $id]);
+    $buscar->execute(['id' => $id, 'propietario_id' => $propietarioId]);
     $establecimiento = $buscar->fetch(PDO::FETCH_ASSOC);
     if (!$establecimiento) {
         $pdo->rollBack();
@@ -84,9 +90,9 @@ try {
     }
 
     $eliminar = $pdo->prepare(
-        'DELETE FROM establecimientos WHERE id = :id AND propietario_id = 3'
+        'DELETE FROM establecimientos WHERE id = :id AND propietario_id = :propietario_id'
     );
-    $eliminar->execute(['id' => $id]);
+    $eliminar->execute(['id' => $id, 'propietario_id' => $propietarioId]);
     if ($eliminar->rowCount() !== 1) {
         throw new RuntimeException('No se pudo eliminar el establecimiento seleccionado.');
     }

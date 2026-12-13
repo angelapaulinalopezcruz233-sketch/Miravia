@@ -33,6 +33,7 @@ if (!is_array($datos)) {
 $nombre = trim((string)($datos['nombre'] ?? ''));
 $correo = strtolower(trim((string)($datos['correo'] ?? '')));
 $contrasena = (string)($datos['contrasena'] ?? '');
+$tipoCuenta = strtolower(trim((string)($datos['tipo_cuenta'] ?? 'cliente')));
 
 if ($nombre === '' ||
     $correo === '' || $contrasena === '') {
@@ -97,7 +98,15 @@ try {
     // Nunca guardar la contraseña como texto normal.
     $hash = password_hash($contrasena, PASSWORD_DEFAULT);
 
-    // Los registros públicos tendrán el rol de usuario (rol_id = 3).
+    if (!in_array($tipoCuenta, ['cliente', 'propietario'], true)) {
+        responder(400, [
+            'ok' => false,
+            'mensaje' => 'El tipo de cuenta seleccionado no es válido.'
+        ]);
+    }
+
+    $rolId = $tipoCuenta === 'propietario' ? 2 : 3;
+
     $insertar = $pdo->prepare(
         'INSERT INTO usuarios
             (rol_id, nombre, correo, contrasena)
@@ -106,7 +115,7 @@ try {
     );
 
     $insertar->execute([
-        'rol_id' => 3,
+        'rol_id' => $rolId,
         'nombre' => $nombre,
 
         'correo' => $correo,

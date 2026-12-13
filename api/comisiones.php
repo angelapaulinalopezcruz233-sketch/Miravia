@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/sesion_propietario.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -9,7 +10,7 @@ header('Content-Type: application/json; charset=utf-8');
 // ENDPOINT: /api/comisiones.php
 // =====================================================
 // Acciones disponibles:
-//   ?accion=listar         → lista todas las comisiones del propietario
+//   ?accion=listar         → lista todas las comisiones del propietario autenticado
 //   ?accion=resumen        → totales agrupados por establecimiento
 //   ?accion=estado_cuenta  → saldo total del propietario
 //   ?accion=por_mes        → comisiones agrupadas por mes (para gráfica)
@@ -17,11 +18,10 @@ header('Content-Type: application/json; charset=utf-8');
 // =====================================================
 
 $accion = trim((string) ($_GET['accion'] ?? 'listar'));
-$propietarioId = isset($_GET['propietario_id']) ? (int) $_GET['propietario_id'] : 0;
-
-if ($propietarioId <= 0) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Falta el parámetro propietario_id.'], JSON_UNESCAPED_UNICODE);
+$propietarioId = obtenerPropietarioSesion();
+if ($propietarioId === null) {
+    http_response_code(401);
+    echo json_encode(['error' => 'Inicia sesión para consultar el panel.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -220,9 +220,9 @@ try {
     }
 
 } catch (Throwable $error) {
+    error_log('Error en comisiones.php: ' . $error->getMessage());
     http_response_code(500);
     echo json_encode([
-        'error' => 'No se pudo consultar la base de datos.',
-        'detalle' => $error->getMessage()
+        'error' => 'No se pudo consultar la base de datos.'
     ], JSON_UNESCAPED_UNICODE);
 }

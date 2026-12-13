@@ -169,6 +169,36 @@ body {
     pointer-events: none;
 }
 
+.abrir-selector-acceso {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 17px;
+    border: 1px solid rgba(159, 243, 224, 0.34);
+    border-radius: 999px;
+    color: #f7fffb;
+    background: rgba(5, 29, 43, 0.78);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+    backdrop-filter: blur(14px);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    pointer-events: auto;
+    text-decoration: none;
+    transition: transform 180ms ease, background 180ms ease;
+}
+
+.abrir-selector-acceso:hover {
+    transform: translateY(-2px);
+    background: rgba(12, 70, 75, 0.92);
+}
+
+
 
 /* =========================================
    LOGO
@@ -609,6 +639,11 @@ body {
 }
 
 @media (max-width: 600px) {
+    .abrir-selector-acceso {
+        top: 22px;
+        right: 18px;
+        padding: 11px 14px;
+    }
 
     .logo {
         font-size: 20px;

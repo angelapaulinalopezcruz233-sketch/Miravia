@@ -8,7 +8,7 @@
  * 
  * Método: GET
  * 
- * Durante las pruebas, lista los establecimientos del propietario ID 3.
+ * Lista los establecimientos del propietario autenticado.
  * Parámetro opcional (Query String):
  * - accion (string): 'listar' (por defecto)
  * 
@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 // Incluimos el archivo de conexión a la base de datos
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/sesion_propietario.php';
 
 // Indicamos que la respuesta será en formato JSON con codificación UTF-8
 header('Content-Type: application/json; charset=utf-8');
@@ -30,7 +31,12 @@ header('Content-Type: application/json; charset=utf-8');
 // ==========================================
 
 $accion = trim((string) ($_GET['accion'] ?? 'listar'));
-$propietarioId = 3;
+$propietarioId = obtenerPropietarioSesion();
+if ($propietarioId === null) {
+    http_response_code(401);
+    echo json_encode(['ok' => false, 'error' => 'Inicia sesión para consultar tus establecimientos.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
 try {
     // ==========================================
@@ -48,7 +54,7 @@ try {
          * - Selecciona los datos del establecimiento.
          * - Hace LEFT JOIN con 'estados' y 'municipios' para obtener los nombres en lugar de los IDs.
          * - Usa una subconsulta para contar cuántas reservaciones tiene cada establecimiento.
-         * - Filtra por el propietario de prueba ID 3.
+         * - Filtra por el propietario de la sesión actual.
          */
         $sql = 'SELECT 
                     e.id, 

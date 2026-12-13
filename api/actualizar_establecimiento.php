@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/subidas_imagenes.php';
 require_once __DIR__ . '/ubicacion_resolver.php';
+require_once __DIR__ . '/sesion_propietario.php';
 header('Content-Type: application/json; charset=utf-8');
 
 function responderActualizarEstablecimiento(int $codigo, array $respuesta): never
@@ -76,6 +77,11 @@ function resolverUbicacionActualizada(PDO $pdo, ?float $lat, ?float $lng): array
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     responderActualizarEstablecimiento(405, ['ok' => false, 'error' => 'Método no permitido.']);
+}
+
+$propietarioId = obtenerPropietarioSesion();
+if ($propietarioId === null) {
+    responderActualizarEstablecimiento(401, ['ok' => false, 'error' => 'Inicia sesión para modificar tus establecimientos.']);
 }
 
 $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
@@ -169,9 +175,9 @@ $pdo = null;
 try {
     $pdo = conectarBaseDatos();
     $buscar = $pdo->prepare(
-        'SELECT id, lat, lng, direccion FROM establecimientos WHERE id = :id AND propietario_id = 3 LIMIT 1'
+        'SELECT id, lat, lng, direccion FROM establecimientos WHERE id = :id AND propietario_id = :propietario_id LIMIT 1'
     );
-    $buscar->execute(['id' => $id]);
+    $buscar->execute(['id' => $id, 'propietario_id' => $propietarioId]);
     $actual = $buscar->fetch();
     if (!$actual) {
         responderActualizarEstablecimiento(404, ['ok' => false, 'error' => 'No encontramos este establecimiento.']);
@@ -209,9 +215,10 @@ try {
         }
         $actualizar = $pdo->prepare(
             'UPDATE establecimientos SET ' . implode(', ', $asignaciones) . '
-             WHERE id = :id AND propietario_id = 3'
+             WHERE id = :id AND propietario_id = :propietario_id'
         );
         $cambios['id'] = $id;
+        $cambios['propietario_id'] = $propietarioId;
         $actualizar->execute($cambios);
     }
 

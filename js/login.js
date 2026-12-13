@@ -2,6 +2,9 @@
 document.addEventListener("DOMContentLoaded", async () => {
     "use strict";
 
+    const forzarFormulario =
+        new URLSearchParams(window.location.search).get("forzar") === "1";
+
     // ==========================================
     // 1. ELEMENTOS DEL HTML
     // ==========================================
@@ -102,6 +105,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         return resultado;
     }
 
+    function destinoSegunRol(rolId) {
+        const rol = Number(rolId);
+        if (rol === 1) return "vista/pagina/administrar-lugares.html";
+        if (rol === 2) return "panel/dashboard.html";
+        return "inicio.html";
+    }
+
     // ==========================================
     // 3. CAMBIAR ENTRE LOGIN Y REGISTRO
     // ==========================================
@@ -178,28 +188,30 @@ document.addEventListener("DOMContentLoaded", async () => {
     // 5. COMPROBAR SESIÓN EXISTENTE
     // ==========================================
 
-    try {
-        const respuestaSesion = await fetch("api/sesion.php", {
-            method: "GET",
-            credentials: "same-origin",
-            cache: "no-store",
-            headers: {
-                "Accept": "application/json"
-            }
-        });
+    if (!forzarFormulario) {
+        try {
+            const respuestaSesion = await fetch("api/sesion.php", {
+                method: "GET",
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
 
-        if (respuestaSesion.ok) {
-            const sesion = await respuestaSesion.json();
+            if (respuestaSesion.ok) {
+                const sesion = await respuestaSesion.json();
 
-            if (sesion.autenticado === true) {
-                window.location.replace("inicio.html");
-                return;
+                if (sesion.autenticado === true) {
+                    window.location.replace(destinoSegunRol(sesion.usuario?.rol_id));
+                    return;
+                }
             }
+        } catch (error) {
+            // Si no se puede consultar la sesión,
+            // permitimos que el usuario vea el formulario.
+            console.warn("No se pudo comprobar la sesión.", error);
         }
-    } catch (error) {
-        // Si no se puede consultar la sesión,
-        // permitimos que el usuario vea el formulario.
-        console.warn("No se pudo comprobar la sesión.", error);
     }
 
     // ==========================================
@@ -233,7 +245,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (resultado.ok === true) {
                 boton.textContent = "Acceso correcto...";
 
-                window.location.replace("inicio.html");
+                window.location.replace(destinoSegunRol(resultado.usuario?.rol_id));
             }
         } catch (error) {
             mensaje.textContent = error.message;
@@ -285,6 +297,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const correoNuevo = correoElemento.value.trim();
             const contrasena = passwordRegistro.value;
             const confirmar = confirmarRegistro.value;
+            const tipoCuenta = document.getElementById("tipoCuentaRegistro")?.value || "cliente";
 
             if (contrasena !== confirmar) {
                 mensajeRegistro.textContent =
@@ -300,7 +313,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 await enviarAuth("api/registrar.php", {
                     nombre: nombre,
                     correo: correoNuevo,
-                    contrasena: contrasena
+                    contrasena: contrasena,
+                    tipo_cuenta: tipoCuenta
                 });
 
                 // Limpiar los datos del formulario de registro.

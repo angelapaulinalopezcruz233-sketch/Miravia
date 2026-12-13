@@ -2,62 +2,91 @@
 // LÓGICA DEL DASHBOARD (datos reales)
 // ============================================
 
-async function renderDashboard() {
-    await renderTarjetas();
-    await renderChart();
-    await renderUltimasReservaciones();
+const CLAVE_CACHE_DASHBOARD = 'miravia-dashboard-cache';
+let porMesActual = [];
+
+function escaparHTML(valor) {
+    return String(valor ?? '').replace(/[&<>"']/g, (caracter) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[caracter]);
 }
 
-// ============================================
-// TARJETAS DE RESUMEN
-// ============================================
-async function renderTarjetas() {
-    const datosResumen = await obtenerResumen();
-    const datosEstablecimientos = await obtenerEstablecimientos();
-    const totalEstablecimientos = datosEstablecimientos && Array.isArray(datosEstablecimientos.establecimientos)
-        ? datosEstablecimientos.establecimientos.length
-        : 0;
-    
-    let totalFacturado = 0;
-    let totalComision = 0;
-    let totalNeto = 0;
-    let totalReservaciones = 0;
-
-    if (datosResumen && datosResumen.resumen) {
-        datosResumen.resumen.forEach(r => {
-            totalFacturado += parseFloat(r.total_facturado) || 0;
-            totalComision  += parseFloat(r.total_comision) || 0;
-            totalNeto      += parseFloat(r.total_neto) || 0;
-            totalReservaciones += parseInt(r.total_reservaciones) || 0;
-        });
-    }
-
-    const datosEstado = await obtenerEstadoCuenta();
-    const saldoPendiente = datosEstado && datosEstado.estado_cuenta
-        ? parseFloat(datosEstado.estado_cuenta.saldo_pendiente) || 0
-        : 0;
-
-    const cards = document.querySelectorAll('.cards .card-value');
-    if (cards.length >= 4) {
-        cards[0].textContent = totalEstablecimientos;
-        cards[1].textContent = totalReservaciones; // Reservaciones (mes)
-        cards[2].textContent = '$' + formatearMonto(totalComision);
-        cards[3].textContent = '$' + formatearMonto(totalNeto);
+function leerCacheDashboard() {
+    try {
+        const datos = JSON.parse(sessionStorage.getItem(CLAVE_CACHE_DASHBOARD));
+        return datos && datos.usuario && Array.isArray(datos.por_mes) ? datos : null;
+    } catch {
+        return null;
     }
 }
 
-// ============================================
-// GRÁFICA DE COMISIONES POR MES
-// ============================================
-async function renderChart() {
+function guardarCacheDashboard(datos) {
+    try {
+        sessionStorage.setItem(CLAVE_CACHE_DASHBOARD, JSON.stringify(datos));
+    } catch (error) {
+        console.warn('No se pudo guardar la caché del dashboard.', error);
+    }
+}
+
+function obtenerIniciales(nombre) {
+    return String(nombre || 'Propietario')
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((parte) => parte.charAt(0).toUpper())
+        .join('') || 'P';
+}
+
+function actualizarUsuario(usuario) {
+    if (!usuario) return;
+
+    const nombre = String(usuario.nombre || 'Propietario');
+    const correo = String(usuario.correo || '—');
+    document.getElementById('nombre-panel').textContent = nombre;
+    document.getElementById('nombre-perfil').textContent = nombre;
+    document.getElementById('correo-perfil').textContent = correo;
+    document.getElementById('avatar-btn').textContent = obtenerIniciales(nombre);
+}
+
+function calcularTotalesResumen(resumen) {
+    return (Array.isArray(resumen) ? resumen : []).reduce((totales, fila) => {
+        totales.facturado += Number.parseFloat(fila.total_facturado) || 0;
+        totales.comision += Number.parseFloat(fila.total_comision) || 0;
+        totales.neto += Number.parseFloat(fila.total_neto) || 0;
+        return totales;
+    }, { facturado: 0, comision: 0, neto: 0 });
+}
+
+function renderTarjetas(datos) {
+    const totales = calcularTotalesResumen(datos.resumen);
+    const saldoPendiente = Number.parseFloat(datos.estado_cuenta?.saldo_pendiente) || 0;
+
+    document.getElementById('kpi-establecimientos').textContent =
+        String(Number(datos.total_establecimientos) || 0);
+    document.getElementById('kpi-reservaciones').textContent =
+        String(Number(datos.reservas_mes) || 0);
+    document.getElementById('kpi-comision').textContent =
+        `$${formatearMonto(totales.comision)}`;
+    document.getElementById('kpi-neto').textContent =
+        `$${formatearMonto(saldoPendiente)}`;
+}
+
+function renderChart(periodo = 'seis') {
     const chart = document.getElementById('chart');
     if (!chart) return;
 
-    const datos = await obtenerComisionesPorMes();
-    const porMes = (datos && datos.por_mes) ? datos.por_mes : [];
+    const porMes = Array.isArray(porMesActual) ? [...porMesActual] : [];
+    porMes.sort((a, b) => String(a.periodo).localeCompare(String(b.periodo)));
 
-    // Si no hay datos, mostramos el mensaje amigable
-    if (porMes.length === 0) {
+    const datosVisibles = periodo === 'anio'
+        ? porMes.filter((fila) => String(fila.periodo).startsWith(String(new Date().getFullYear())))
+        : porMes.slice(-6);
+
+    if (datosVisibles.length === 0) {
         chart.innerHTML = `
             <div style="text-align: center; padding: 40px; width: 100%;">
                 <i class="fa-solid fa-chart-line" style="font-size: 2.5rem; color: #cbd5e1; margin-bottom: 15px;"></i>
@@ -65,85 +94,131 @@ async function renderChart() {
                 <p style="color: var(--gris-texto); font-size: 0.9rem; margin-bottom: 15px;">
                     Cuando tus establecimientos generen reservas, verás aquí el resumen mensual.
                 </p>
-                <a href="comisiones.html" class="btn-accion btn-primario" style="display: inline-flex;">
-                    Ver comisiones
-                </a>
             </div>
         `;
         return;
     }
 
-    // Si hay datos, dibujamos las barras
-    const valores = porMes.map(m => parseFloat(m.total_comision) || 0);
-    const max = Math.max(...valores);
+    const valores = datosVisibles.map((fila) => Number.parseFloat(fila.total_comision) || 0);
+    const maximo = Math.max(...valores);
 
-    chart.innerHTML = porMes.map(m => {
-        const valor = parseFloat(m.total_comision) || 0;
-        const altura = max > 0 ? Math.max((valor / max) * 70, 15) : 15;
+    chart.innerHTML = datosVisibles.map((fila, indice) => {
+        const valor = valores[indice];
+        const altura = maximo > 0 ? Math.max((valor / maximo) * 70, 15) : 15;
         return `
             <div class="barra" style="height: ${altura}%" data-valor="$${formatearMonto(valor)}">
-                <span>${m.mes}</span>
+                <span>${escaparHTML(fila.mes)}</span>
             </div>
         `;
     }).join('');
 }
 
-// ============================================
-// ÚLTIMAS RESERVACIONES
-// ============================================
-async function renderUltimasReservaciones() {
+function claseEstadoSeguro(estado) {
+    return String(estado || 'pendiente').replace(/[^a-z0-9_-]/gi, '');
+}
+
+function renderUltimasReservaciones(comisiones) {
     const tbody = document.getElementById('tabla-reservas');
     if (!tbody) return;
 
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:#6b7280;">Cargando...</td></tr>`;
-
-    const datos = await obtenerComisiones();
-    if (!datos || !datos.comisiones || datos.comisiones.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:#6b7280;">No hay reservaciones recientes.</td></tr>`;
+    if (!Array.isArray(comisiones) || comisiones.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:#6b7280;">No hay reservaciones recientes.</td></tr>';
         return;
     }
 
-    const ultimas = datos.comisiones.slice(0, 5);
-
-    tbody.innerHTML = ultimas.map(r => `
-        <tr>
-            <td>#${r.reservacion_id}</td>
-            <td>${r.cliente}</td>
-            <td>${r.establecimiento}</td>
-            <td>${formatearFecha(r.creado_en)}</td>
-            <td>$${formatearMonto(r.monto_base)}</td>
-            <td>$${formatearMonto(r.monto_comision)}</td>
-            <td><span class="badge ${r.estado}">${r.estado}</span></td>
-        </tr>
-    `).join('');
+    tbody.innerHTML = comisiones.map((reserva) => {
+        const estado = claseEstadoSeguro(reserva.estado);
+        return `
+            <tr>
+                <td>#${Number(reserva.reservacion_id) || 0}</td>
+                <td>${escaparHTML(reserva.cliente)}</td>
+                <td>${escaparHTML(reserva.establecimiento)}</td>
+                <td>${escaparHTML(formatearFecha(reserva.creado_en))}</td>
+                <td>$${formatearMonto(reserva.monto_base)}</td>
+                <td>$${formatearMonto(reserva.monto_comision)}</td>
+                <td><span class="badge ${estado}">${escaparHTML(reserva.estado)}</span></td>
+            </tr>
+        `;
+    }).join('');
 }
-// ==========================================
-// LÓGICA DEL MENÚ DE PERFIL
-// ==========================================
+
+function renderDashboardDatos(datos) {
+    actualizarUsuario(datos.usuario);
+    renderTarjetas(datos);
+    porMesActual = Array.isArray(datos.por_mes) ? datos.por_mes : [];
+    renderChart(document.getElementById('periodo-chart')?.value || 'seis');
+    renderUltimasReservaciones(datos.comisiones);
+}
+
+function mostrarErrorDashboard(error) {
+    const chart = document.getElementById('chart');
+    const tbody = document.getElementById('tabla-reservas');
+    if (chart) {
+        chart.innerHTML = '<p style="padding:30px;text-align:center;color:#b91c1c;">No se pudo cargar la gráfica.</p>';
+    }
+    if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:#b91c1c;">No se pudo cargar la información.</td></tr>';
+    }
+    mostrarToast(error.message || 'No se pudo cargar el dashboard.', 'error');
+}
+
+async function renderDashboard() {
+    const datosEnCache = leerCacheDashboard();
+    if (datosEnCache) {
+        renderDashboardDatos(datosEnCache);
+    }
+
+    try {
+        const datos = await obtenerDashboard();
+        guardarCacheDashboard(datos);
+        renderDashboardDatos(datos);
+    } catch (error) {
+        console.error('Error cargando el dashboard:', error);
+        if (!datosEnCache) {
+            mostrarErrorDashboard(error);
+        } else {
+            mostrarToast('No se pudo actualizar el dashboard. Se muestran datos guardados.', 'error');
+        }
+    }
+}
+
 function initMenuPerfil() {
     const avatarBtn = document.getElementById('avatar-btn');
     const dropdown = document.getElementById('perfil-dropdown');
-
     if (!avatarBtn || !dropdown) return;
 
-    // Al dar clic en el avatar, abrir/cerrar el menú
-    avatarBtn.addEventListener('click', (e) => {
-        e.stopPropagation(); // Evita que el clic se propague al documento
+    avatarBtn.addEventListener('click', (evento) => {
+        evento.stopPropagation();
         dropdown.classList.toggle('show');
     });
 
-    // Si el usuario da clic en cualquier parte de la pantalla, cerrar el menú
-    document.addEventListener('click', (e) => {
-        if (!dropdown.contains(e.target) && e.target !== avatarBtn) {
+    document.addEventListener('click', (evento) => {
+        if (!dropdown.contains(evento.target) && evento.target !== avatarBtn) {
             dropdown.classList.remove('show');
         }
     });
 }
 
-// ============================================
-// Inicializar
-// ============================================
-document.addEventListener('DOMContentLoaded', () => {
-    renderDashboard();
-    initMenuPerfil(); // <-- Agrega esta línea
+document.addEventListener('DOMContentLoaded', async () => {
+    initMenuPerfil();
+    document.getElementById('periodo-chart')?.addEventListener('change', (evento) => {
+        renderChart(evento.target.value);
+    });
+
+    const sesionValida = await verificarSesionPanel();
+    if (!sesionValida) return;
+
+    await renderDashboard();
+});
+
+window.addEventListener('pageshow', (evento) => {
+    if (evento.persisted) {
+        void renderDashboard();
+    }
+});
+
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+        void renderDashboard();
+    }
 });

@@ -98,7 +98,77 @@ function initAccesibilidadAvatar() {
     });
 }
 
+let promesaSesionPanel = null;
+
+function verificarSesionPanel() {
+    if (promesaSesionPanel) {
+        return promesaSesionPanel;
+    }
+
+    promesaSesionPanel = (async () => {
+        try {
+            const respuesta = await fetch('../api/sesion.php', {
+                credentials: 'same-origin',
+                cache: 'no-store',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+            const sesion = await respuesta.json();
+
+            if (
+                !respuesta.ok
+                || sesion.autenticado !== true
+                || Number(sesion.usuario?.rol_id) !== 2
+            ) {
+                window.location.replace('../login.html');
+                return false;
+            }
+
+            return true;
+        } catch (error) {
+            console.error('No se pudo verificar la sesión del panel.', error);
+            mostrarToast('No se pudo verificar tu sesión. Inicia sesión nuevamente.', 'error');
+            window.location.replace('../login.html');
+            return false;
+        }
+    })();
+
+    return promesaSesionPanel;
+}
+
+function initCerrarSesion() {
+    document.querySelectorAll('.logout, .cerrar-sesion').forEach((enlace) => {
+        enlace.addEventListener('click', async (evento) => {
+            evento.preventDefault();
+
+            try {
+                const respuesta = await fetch('../api/logout.php', {
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                const resultado = await respuesta.json();
+                if (!respuesta.ok || !resultado.ok) {
+                    throw new Error(resultado.error || 'No se pudo cerrar la sesión.');
+                }
+
+                sessionStorage.removeItem('miravia-dashboard-cache');
+                promesaSesionPanel = null;
+                window.location.replace('../login.html');
+            } catch (error) {
+                console.error('No se pudo cerrar la sesión.', error);
+                mostrarToast(error.message || 'No se pudo cerrar la sesión.', 'error');
+            }
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initNavegacionMovil();
     initAccesibilidadAvatar();
+    initCerrarSesion();
+    void verificarSesionPanel();
 });

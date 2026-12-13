@@ -2,18 +2,19 @@
 // HELPER DE API PARA EL PANEL DEL PROPIETARIO
 // ============================================
 
-const PROPIETARIO_ID = 3;
 const API_BASE = '../api/comisiones.php';
 
 async function llamarAPI(accion, params = {}) {
     const query = new URLSearchParams({
         accion: accion,
-        propietario_id: PROPIETARIO_ID,
         ...params
     });
 
     try {
-        const respuesta = await fetch(`${API_BASE}?${query}`);
+        const respuesta = await fetch(`${API_BASE}?${query}`, {
+            credentials: 'same-origin',
+            cache: 'no-store'
+        });
         if (!respuesta.ok) throw new Error(`Error HTTP: ${respuesta.status}`);
         const datos = await respuesta.json();
         if (datos.error) throw new Error(datos.error);
@@ -40,19 +41,37 @@ async function obtenerComisionesPorMes() {
     return await llamarAPI('por_mes');
 }
 
+async function obtenerDashboard() {
+    const respuesta = await fetch('../api/dashboard.php', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {
+            'Accept': 'application/json'
+        }
+    });
+
+    const datos = await respuesta.json();
+    if (!respuesta.ok || !datos.ok) {
+        throw new Error(datos.error || 'No se pudo cargar el dashboard.');
+    }
+
+    return datos;
+}
+
 async function marcarComisionCobrada(comisionId) {
     const formData = new FormData();
     formData.append('comision_id', comisionId);
 
     const query = new URLSearchParams({
-        accion: 'cobrar',
-        propietario_id: PROPIETARIO_ID
+        accion: 'cobrar'
     });
 
     try {
         const respuesta = await fetch(`${API_BASE}?${query}`, {
             method: 'POST',
-            body: formData
+            body: formData,
+            credentials: 'same-origin',
+            cache: 'no-store'
         });
         return await respuesta.json();
     } catch (error) {
@@ -89,16 +108,16 @@ function formatearMonto(valor) {
  */
 async function obtenerEstablecimientos() {
     // Preparamos los parámetros de la URL
-    const query = new URLSearchParams({
-        accion: 'listar',
-        propietario_id: PROPIETARIO_ID
-    });
+    const query = new URLSearchParams({ accion: 'listar' });
     
     // Ojo: la ruta base aquí es diferente a comisiones.php
     const endpoint = `../api/establecimientos.php?${query}`;
 
     try {
-        const respuesta = await fetch(endpoint);
+        const respuesta = await fetch(endpoint, {
+            credentials: 'same-origin',
+            cache: 'no-store'
+        });
         
         if (!respuesta.ok) {
             throw new Error(`Error HTTP: ${respuesta.status}`);

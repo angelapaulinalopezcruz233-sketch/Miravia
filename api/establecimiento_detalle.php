@@ -2,7 +2,15 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/sesion_propietario.php';
 header('Content-Type: application/json; charset=utf-8');
+
+$propietarioId = obtenerPropietarioSesion();
+if ($propietarioId === null) {
+    http_response_code(401);
+    echo json_encode(['ok' => false, 'error' => 'Inicia sesión para consultar tus establecimientos.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$id || $id < 1) {
@@ -22,10 +30,10 @@ try {
          FROM establecimientos e
          LEFT JOIN estados es ON es.id = e.estado_id
          LEFT JOIN municipios m ON m.id = e.municipio_id
-         WHERE e.id = :id AND e.propietario_id = 3
+         WHERE e.id = :id AND e.propietario_id = :propietario_id
          LIMIT 1'
     );
-    $consulta->execute(['id' => $id]);
+    $consulta->execute(['id' => $id, 'propietario_id' => $propietarioId]);
     $establecimiento = $consulta->fetch();
 
     if (!$establecimiento) {

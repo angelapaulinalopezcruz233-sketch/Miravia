@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/subidas_imagenes.php';
 require_once __DIR__ . '/ubicacion_resolver.php';
+require_once __DIR__ . '/sesion_propietario.php';
 header('Content-Type: application/json; charset=utf-8');
 
 function responderGuardarEstablecimiento(int $codigo, array $respuesta): never
@@ -89,7 +90,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     responderGuardarEstablecimiento(405, ['ok' => false, 'error' => 'Método no permitido.']);
 }
 
-$propietarioId = 3; // Propietario de prueba mientras se implementa el inicio de sesión.
+$propietarioId = obtenerPropietarioSesion();
+if ($propietarioId === null) {
+    responderGuardarEstablecimiento(401, ['ok' => false, 'error' => 'Inicia sesión para agregar un establecimiento.']);
+}
 $nombre = trim((string) ($_POST['nombre'] ?? ''));
 $tipo = trim((string) ($_POST['tipo'] ?? ''));
 $ubicacion = trim((string) ($_POST['direccion'] ?? ''));

@@ -56,18 +56,18 @@
         <header class="topbar">
             <div>
                 <h1>Dashboard</h1>
-                <p class="subtitulo">Bienvenido de nuevo, <strong>Carlos Ramírez</strong>.</p>
+                <p class="subtitulo">Bienvenido de nuevo, <strong id="nombre-panel">Propietario</strong>.</p>
             </div>
             <div class="topbar-actions">
                 <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
                 <!-- MENÚ DESPLEGABLE DE PERFIL -->
                 <div class="perfil-menu-container">
-                    <div class="avatar" id="avatar-btn">CR</div>
+                    <div class="avatar" id="avatar-btn">P</div>
                     
                     <div class="perfil-dropdown" id="perfil-dropdown">
                         <div class="perfil-info">
-                            <p class="perfil-nombre">Carlos Ramírez</p>
-                            <p class="perfil-correo">carlos@miravia.mx</p>
+                            <p class="perfil-nombre" id="nombre-perfil">Propietario</p>
+                            <p class="perfil-correo" id="correo-perfil">—</p>
                         </div>
                         <div class="perfil-divider"></div>
                         <a href="perfil.html" class="perfil-item">
@@ -114,7 +114,7 @@
             <div class="card card-morado">
                 <div class="card-icon morado"><i class="fa-solid fa-sack-dollar"></i></div>
                 <div>
-                    <p class="card-label">Ingreso neto</p>
+                    <p class="card-label">Saldo pendiente</p>
                     <h2 class="card-value" id="kpi-neto">$0</h2>
                 </div>
             </div>
@@ -140,9 +140,9 @@
         <section class="panel">
             <div class="panel-header">
                 <h3>Comisiones por mes</h3>
-                <select class="select">
-                    <option>Últimos 6 meses</option>
-                    <option>Este año</option>
+                <select class="select" id="periodo-chart">
+                    <option value="seis">Últimos 6 meses</option>
+                    <option value="anio">Este año</option>
                 </select>
             </div>
             <div class="chart-container">
