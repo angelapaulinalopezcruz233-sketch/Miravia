@@ -21,6 +21,7 @@ let establecimientoEnEdicion = null;
 let capasMapa;
 let solicitudGeocodificacion = 0;
 let establecimientosDisponibles = null;
+const CLAVE_CACHE_ESTABLECIMIENTOS = 'miravia-establecimientos-propietario-3';
 const CENTRO_MEXICO = [23.6345, -102.5528];
 
 function escaparHTML(valor) {
@@ -97,7 +98,31 @@ async function obtenerEstablecimientosDisponibles(refrescar = false) {
     }
 
     establecimientosDisponibles = resultado.establecimientos;
+    guardarCacheEstablecimientos(establecimientosDisponibles);
     return establecimientosDisponibles;
+}
+
+function leerCacheEstablecimientos() {
+    try {
+        const datos = JSON.parse(localStorage.getItem(CLAVE_CACHE_ESTABLECIMIENTOS));
+        return Array.isArray(datos) ? datos : null;
+    } catch {
+        return null;
+    }
+}
+
+function guardarCacheEstablecimientos(establecimientos) {
+    try {
+        localStorage.setItem(CLAVE_CACHE_ESTABLECIMIENTOS, JSON.stringify(establecimientos));
+    } catch (error) {
+        console.warn('No se pudo guardar la caché de establecimientos.', error);
+    }
+}
+
+function renderizarEstablecimientos(establecimientos) {
+    const grid = document.getElementById('grid-establecimientos');
+    if (!grid) return;
+    grid.innerHTML = establecimientos.map(e => crearTarjetaHTML(e)).join('');
 }
 
 // 2. RENDERIZAR TARJETAS INICIALES
@@ -105,12 +130,19 @@ async function renderEstablecimientos() {
     const grid = document.getElementById('grid-establecimientos');
     if (!grid) return;
 
+    const establecimientosEnCache = leerCacheEstablecimientos();
+    if (establecimientosEnCache !== null) {
+        renderizarEstablecimientos(establecimientosEnCache);
+    }
+
     try {
         const establecimientos = await obtenerEstablecimientosDisponibles(true);
-        grid.innerHTML = establecimientos.map(e => crearTarjetaHTML(e)).join('');
+        renderizarEstablecimientos(establecimientos);
     } catch (error) {
         console.error('Error cargando establecimientos:', error);
-        grid.textContent = 'No se pudieron cargar los establecimientos. Intenta actualizar la página.';
+        if (establecimientosEnCache === null) {
+            grid.textContent = 'No se pudieron cargar los establecimientos. Intenta actualizar la página.';
+        }
         mostrarToast(error.message || 'Error al cargar los establecimientos.', 'error');
     }
 }
