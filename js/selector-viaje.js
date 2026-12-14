@@ -101,9 +101,10 @@ document.addEventListener("DOMContentLoaded", () => {
     function crearIconoEstado(estado) {
         return L.divIcon({
             className: "marcador-estado-contenedor",
-            html: `<span class="marcador-estado" aria-hidden="true"></span>`,
-            iconSize: [25, 25],
-            iconAnchor: [12, 12]
+            html: `<span class="marcador-estado"><img src="imagenes/estados/iconos/${estado.valor}.jpg" alt="" draggable="false"></span>`,
+            iconSize: [38, 38],
+            iconAnchor: [19, 19],
+            tooltipAnchor: [0, -19]
         });
     }
 

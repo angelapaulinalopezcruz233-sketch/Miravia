@@ -221,13 +221,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }).setView(VISTA_MEXICO.centro, VISTA_MEXICO.zoom);
 
         L.control.zoom({ position: "topright" }).addTo(mapa);
-        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-            maxZoom: 19,
-            attribution: "Tiles &copy; Esri"
-        }).addTo(mapa);
-        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
-            maxZoom: 19,
-            attribution: "Labels &copy; Esri"
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 12,
+            attribution: "&copy; OpenStreetMap contributors"
         }).addTo(mapa);
 
         mapaListo = true;
