@@ -108,8 +108,9 @@
         );
     }
 
-    const latCentroParam = Number(parametros.get("lat"));
-    const lonCentroParam = Number(parametros.get("lon"));
+    const tieneCentroParam = parametros.has("lat") && parametros.has("lon");
+    const latCentroParam = tieneCentroParam ? Number(parametros.get("lat")) : NaN;
+    const lonCentroParam = tieneCentroParam ? Number(parametros.get("lon")) : NaN;
     const centroInicial = Number.isFinite(latCentroParam) && Number.isFinite(lonCentroParam)
         ? [latCentroParam, lonCentroParam]
         : region.center;
@@ -126,6 +127,13 @@
         maxZoom: 19,
         attribution: "&copy; OpenStreetMap contributors"
     }).addTo(mapa);
+    capaCalles.on("tileerror", function (evento) {
+        const tile = evento.tile;
+        if (!tile || tile.dataset.respaldoMapa) return;
+        tile.dataset.respaldoMapa = "1";
+        const coords = evento.coords;
+        tile.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${coords.z}/${coords.y}/${coords.x}`;
+    });
     const capaSatelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
         maxZoom: 19,
         attribution: "Tiles &copy; Esri"
