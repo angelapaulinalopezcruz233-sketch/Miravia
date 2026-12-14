@@ -15,7 +15,7 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-      href="../../estilo/estado.css?v=miravia-mapa-principal-21">
+      href="../../estilo/estado.css?v=miravia-mapa-principal-22">
 
 </head>
 
@@ -458,6 +458,89 @@
             return "../../img/lugares/comedor.png";
         }
 
+        function crearCarruselLugar(item) {
+            const carrusel = document.createElement("div");
+            carrusel.className = "carrusel-lugar";
+            const pista = document.createElement("div");
+            pista.className = "carrusel-lugar-pista";
+            const imagen = document.createElement("img");
+            imagen.alt = `Fotografía de ${item.nombre}`;
+            const credito = document.createElement("a");
+            credito.className = "carrusel-lugar-credito";
+            credito.target = "_blank";
+            credito.rel = "noopener noreferrer";
+            const anterior = document.createElement("button");
+            anterior.type = "button";
+            anterior.className = "carrusel-lugar-anterior";
+            anterior.setAttribute("aria-label", "Foto anterior");
+            anterior.textContent = "‹";
+            const siguiente = document.createElement("button");
+            siguiente.type = "button";
+            siguiente.className = "carrusel-lugar-siguiente";
+            siguiente.setAttribute("aria-label", "Foto siguiente");
+            siguiente.textContent = "›";
+            const indicador = document.createElement("span");
+            indicador.className = "carrusel-lugar-indicador";
+            pista.appendChild(imagen);
+            carrusel.append(pista, anterior, siguiente, credito, indicador);
+
+            let fotos = [{
+                url: imagenDeLugar(item),
+                fuente: "",
+                credito: "",
+                licencia: ""
+            }];
+            let indice = 0;
+
+            const mostrarFoto = () => {
+                const foto = fotos[indice];
+                imagen.src = foto.url;
+                imagen.alt = `Fotografía ${indice + 1} de ${item.nombre}`;
+                if (foto.fuente) {
+                    credito.href = foto.fuente;
+                    credito.textContent = `${foto.credito || "Wikimedia Commons"}${foto.licencia ? ` · ${foto.licencia}` : ""}`;
+                    credito.hidden = false;
+                } else {
+                    credito.removeAttribute("href");
+                    credito.textContent = "";
+                    credito.hidden = true;
+                }
+                indicador.textContent = fotos.length > 1 ? `${indice + 1} / ${fotos.length}` : "";
+                anterior.hidden = fotos.length <= 1;
+                siguiente.hidden = fotos.length <= 1;
+            };
+
+            anterior.addEventListener("click", () => {
+                indice = (indice - 1 + fotos.length) % fotos.length;
+                mostrarFoto();
+            });
+            siguiente.addEventListener("click", () => {
+                indice = (indice + 1) % fotos.length;
+                mostrarFoto();
+            });
+            imagen.addEventListener("error", () => {
+                if (indice < fotos.length - 1) {
+                    indice += 1;
+                    mostrarFoto();
+                } else {
+                    imagen.src = "../../img/lugares/atractivo.png";
+                }
+            }, { once: true });
+            mostrarFoto();
+
+            void buscarFotosLugar(item.nombre).then((fotosComunes) => {
+                if (!carrusel.isConnected || !fotosComunes.length) return;
+                const urls = new Set(fotos.map((foto) => foto.url));
+                fotosComunes.forEach((foto) => {
+                    if (!urls.has(foto.url)) fotos.push(foto);
+                });
+                indice = 0;
+                mostrarFoto();
+            });
+
+            return carrusel;
+        }
+
         function filaReal(item) {
             const maps = item.lat
                 ? `<button class="enlace-mapa" type="button" data-lat="${item.lat}" data-lon="${item.lon}" ` +
@@ -513,31 +596,41 @@
                 normalizarTexto(lugar.nombre) === normalizarTexto(item.nombre)
             );
             const descripcion = item.descripcion || (lugarCatalogo && lugarCatalogo.descripcion) || item.extra || "";
-            const ubicacion = item.extra && item.extra !== descripcion
-                ? item.extra
-                : `${datos.nombre}${municipioSeleccionado ? " · " + municipioSeleccionado : ""}`;
-            const nombreSeguro = (item.nombre || "Lugar").replace(/"/g, "&quot;");
-            const tipoSeguro = (item.tipo || "Lugar").replace(/"/g, "&quot;");
-            const extraSeguro = (item.extra || descripcion || "").replace(/"/g, "&quot;");
+            const ubicacion = item.municipio
+                ? `${item.municipio} · ${datos.nombre}${item.region ? ` · Región ${item.region}` : ""}`
+                : item.extra && item.extra !== descripcion
+                    ? item.extra
+                    : `${datos.nombre}${municipioSeleccionado ? " · " + municipioSeleccionado : ""}`;
+            const nombreSeguro = escaparHtmlEstado(item.nombre || "Lugar");
+            const tipoSeguro = escaparHtmlEstado(item.tipo || "Lugar");
+            const extraSeguro = escaparHtmlEstado(item.extra || descripcion || "");
+            const regionSeguro = escaparHtmlEstado(item.region || "");
+            const municipioSeguro = escaparHtmlEstado(item.municipio || "");
+            const descripcionSegura = escaparHtmlEstado(descripcion);
+            const ubicacionSegura = escaparHtmlEstado(ubicacion);
             tarjeta.innerHTML = `
                 <div class="tarjeta-imagen">
-                    <img src="${imagenDeLugar(item)}" alt="${item.nombre}">
                 </div>
                 <div class="tarjeta-contenido">
-                    <span class="tipo-etiqueta tipo-comida">${item.tipo}</span>
-                    <h3>${item.nombre}</h3>
-                    ${descripcion ? `<p>${descripcion}</p>` : ""}
-                    <p class="panel-descripcion">📍 ${ubicacion}</p>
+                    <span class="tipo-etiqueta tipo-comida">${tipoSeguro}</span>
+                    <h3>${nombreSeguro}</h3>
+                    ${descripcion ? `<p>${descripcionSegura}</p>` : ""}
+                    <p class="panel-descripcion">📍 ${ubicacionSegura}</p>
                     <div class="precio-fila">
                         <button class="btn-detalles btn-visitar-lugar" type="button"
                             data-nombre="${nombreSeguro}" data-lat="${item.lat || ""}" data-lon="${item.lon || ""}"
-                            data-tipo="${tipoSeguro}" data-extra="${extraSeguro}">Explorar región</button>
+                            data-tipo="${tipoSeguro}" data-extra="${extraSeguro}"
+                            data-region="${regionSeguro}" data-municipio="${municipioSeguro}">Explorar región</button>
+                        <button class="btn-detalles btn-planear-viaje" type="button"
+                            data-nombre="${nombreSeguro}" data-lat="${item.lat || ""}" data-lon="${item.lon || ""}"
+                            data-region="${regionSeguro}" data-municipio="${municipioSeguro}">Planear tu viaje</button>
                         <button class="btn-detalles btn-guardar-lugar" type="button"
                             data-nombre="${nombreSeguro}" data-lat="${item.lat || ""}" data-lon="${item.lon || ""}"
                             data-tipo="${tipoSeguro}" data-extra="${extraSeguro}">♡ Agregar a favoritos</button>
                     </div>
                     ${item.lat ? `<button class="enlace-mapa" type="button" data-lat="${item.lat}" data-lon="${item.lon}" data-nombre="${(item.nombre || "").replace(/"/g, "&quot;")}" data-tipo="${(item.tipo || "Lugar").replace(/"/g, "&quot;")}" data-extra="${(item.extra || "").replace(/"/g, "&quot;").replace(/</g, "&lt;")}">🧭 Centrar en el mapa</button>` : ""}
                 </div>`;
+            tarjeta.querySelector(".tarjeta-imagen").replaceChildren(crearCarruselLugar(item));
             const seccion = document.getElementById("seccionInfoLugar");
             seccion.hidden = false;
             tarjeta.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -610,11 +703,24 @@
             const botonVisitar = evento.target.closest(".btn-visitar-lugar");
             if (botonVisitar) {
                 navegarARegion(
-                    botonVisitar.dataset.extra || regionSeleccionadaMapa,
+                    botonVisitar.dataset.region || regionSeleccionadaMapa,
                     botonVisitar.dataset.nombre || "",
                     botonVisitar.dataset.lat || "",
-                    botonVisitar.dataset.lon || ""
+                    botonVisitar.dataset.lon || "",
+                    botonVisitar.dataset.municipio || ""
                 );
+                return;
+            }
+
+            const botonPlanear = evento.target.closest(".btn-planear-viaje");
+            if (botonPlanear) {
+                navegarAPlanearViaje({
+                    nombre: botonPlanear.dataset.nombre || "",
+                    lat: botonPlanear.dataset.lat || "",
+                    lon: botonPlanear.dataset.lon || "",
+                    region: botonPlanear.dataset.region || "",
+                    municipio: botonPlanear.dataset.municipio || ""
+                });
                 return;
             }
 
@@ -1074,8 +1180,26 @@
             window.location.href = `../regiones/region.html?${parametros.toString()}`;
         }
 
+        function navegarAPlanearViaje(item) {
+            const parametros = new URLSearchParams({
+                estado: valorEstado,
+                region: item.region || regionSeleccionadaMapa || "",
+                municipio: item.municipio || "",
+                lugar: item.nombre || "",
+                lat: item.lat || "",
+                lon: item.lon || "",
+                paso: "1"
+            });
+            window.location.href = `../viaje/armar-viaje.html?${parametros.toString()}`;
+        }
+
         function actualizarCardRegion(nombreRegion, anclaPreferida = null) {
             const esOaxaca = valorEstado === "oaxaca";
+            if (esOaxaca) {
+                cardRegionMapa.hidden = true;
+                anclaCardRegion = null;
+                return;
+            }
             const atractivos = esOaxaca
                 ? (lugaresPorRegion[nombreRegion] || [])
                 : ((datos.lugares || []).filter((lugar) =>
@@ -1167,6 +1291,84 @@
             }));
         }
 
+        const cacheFotosLugar = new Map();
+
+        function textoSinHTML(texto) {
+            const contenedor = document.createElement("div");
+            contenedor.innerHTML = String(texto || "");
+            return contenedor.textContent || "";
+        }
+
+        async function buscarFotosLugar(nombre) {
+            const clave = normalizarTexto(nombre);
+            if (!clave) return [];
+            if (cacheFotosLugar.has(clave)) return cacheFotosLugar.get(clave);
+
+            try {
+                const parametros = new URLSearchParams({
+                    action: "query",
+                    generator: "search",
+                    gsrsearch: `${nombre} Oaxaca`,
+                    gsrnamespace: "6",
+                    gsrlimit: "8",
+                    prop: "imageinfo",
+                    iiprop: "url|extmetadata",
+                    iiurlwidth: "1200",
+                    format: "json",
+                    origin: "*"
+                });
+                const respuesta = await fetch(
+                    "https://commons.wikimedia.org/w/api.php?" + parametros.toString()
+                );
+                if (!respuesta.ok) throw new Error("No se pudo consultar Wikimedia Commons.");
+                const datosFotos = await respuesta.json();
+                const fotos = Object.values((datosFotos.query && datosFotos.query.pages) || {})
+                    .map((pagina) => {
+                        const informacion = (pagina.imageinfo && pagina.imageinfo[0]) || {};
+                        const metadata = informacion.extmetadata || {};
+                        return {
+                            url: informacion.thumburl || informacion.url || "",
+                            fuente: informacion.descriptionurl || "",
+                            credito: textoSinHTML(
+                                (metadata.Artist && metadata.Artist.value) ||
+                                (metadata.Credit && metadata.Credit.value) ||
+                                "Wikimedia Commons"
+                            ),
+                            licencia: (metadata.LicenseShortName && metadata.LicenseShortName.value) || ""
+                        };
+                    })
+                    .filter((foto) => foto.url);
+                cacheFotosLugar.set(clave, fotos);
+                return fotos;
+            } catch (error) {
+                console.warn("No se pudieron cargar fotos del lugar:", error);
+                cacheFotosLugar.set(clave, []);
+                return [];
+            }
+        }
+
+        function obtenerDatosUbicacion(ubicacion) {
+            const punto = L.latLng(ubicacion);
+            let municipio = municipiosMapa.find((item) =>
+                item.capa.getBounds().contains(punto)
+            );
+
+            if (!municipio) {
+                municipio = municipiosMapa.reduce((cercano, item) => {
+                    const distancia = mapa.distance(punto, item.capa.getBounds().getCenter());
+                    return !cercano || distancia < cercano.distancia
+                        ? { item, distancia }
+                        : cercano;
+                }, null)?.item;
+            }
+
+            if (!municipio) return { municipio: "", region: "" };
+            return {
+                municipio: municipio.nombre,
+                region: encontrarRegion(municipio.capa.feature)
+            };
+        }
+
         function mostrarResultadoBusqueda(resultado) {
             if (resultado.tipo === "Municipio" && seleccionarMunicipioPorNombre) {
                 const encontrado = seleccionarMunicipioPorNombre(resultado.name);
@@ -1195,6 +1397,7 @@
                 mapa.removeLayer(marcadorLugar);
             }
             const nombre = resultado.name || resultado.display_name.split(",")[0];
+            const datosUbicacion = obtenerDatosUbicacion(ubicacion);
             marcadorLugar = L.marker(ubicacion).addTo(mapa);
             const lugarCatalogo = (datos.lugares || []).find((lugar) =>
                 normalizarTexto(lugar.nombre) === normalizarTexto(nombre)
@@ -1206,18 +1409,29 @@
                 descripcion: lugarCatalogo && lugarCatalogo.descripcion,
                 imagen: lugarCatalogo && lugarCatalogo.imagen,
                 lat: ubicacion[0],
-                lon: ubicacion[1]
+                lon: ubicacion[1],
+                municipio: datosUbicacion.municipio,
+                region: datosUbicacion.region
             };
-            marcadorLugar.bindPopup(`<strong>${nombre}</strong><br>${resultado.display_name}`);
+            marcadorLugar.bindPopup(
+                `<strong>${escaparHtmlEstado(nombre)}</strong><br>` +
+                `${escaparHtmlEstado(resultado.display_name)}<br>` +
+                `<button type="button" class="popup-ver-lugar">Ver lugar</button>`
+            );
             marcadorLugar.on("popupopen", function () {
-                mostrarTarjetaLugar(itemTarjeta);
+                const boton = document.querySelector(".leaflet-popup .popup-ver-lugar");
+                if (!boton) return;
+                boton.addEventListener("click", () => mostrarTarjetaLugar(itemTarjeta), { once: true });
             });
             mapa.setMaxBounds(limitesEstadoMapa);
-            mapa.flyTo(ubicacion, 15, { duration: 0.8 });
+            mapa.flyTo(ubicacion, 11, { duration: 0.8 });
             marcadorLugar.openPopup();
-            mostrarTarjetaLugar(itemTarjeta);
+            estadoBusquedaLugar.dataset.verLugar = "1";
+            estadoBusquedaLugar.textContent =
+                `Resultado encontrado: ${nombre}. Presiona “Ver lugar” en el mensaje del mapa.`;
             document.querySelector(".ayuda-ubicacion").textContent =
                 `📍 ${nombre}: ubicación encontrada en ${datos.nombre}.`;
+            return true;
         }
 
         function distanciaEdicionEstado(a, b) {
@@ -1332,6 +1546,7 @@
         inputBusquedaLugar.addEventListener("input", function () {
             const consulta = inputBusquedaLugar.value.trim();
             resultadosBusquedaLugar.replaceChildren();
+            delete estadoBusquedaLugar.dataset.verLugar;
             if (consulta.length < 2) {
                 estadoBusquedaLugar.textContent = "";
                 return;
@@ -1371,6 +1586,7 @@
             const botonBuscar = formularioBusquedaLugar.querySelector("button[type='submit']");
             botonBuscar.disabled = true;
             resultadosBusquedaLugar.replaceChildren();
+            delete estadoBusquedaLugar.dataset.verLugar;
             estadoBusquedaLugar.textContent = "Buscando dentro de " + datos.nombre + "…";
 
             const locales = coincidenciasLocales(consulta);
@@ -1437,9 +1653,11 @@
                         seleccionLocalRealizada = true;
                     }
                 }
-                estadoBusquedaLugar.textContent = (resultados.length || locales.length)
-                    ? "Elige un resultado para verlo en el mapa."
-                    : `No encontramos resultados dentro de ${datos.nombre}. Prueba con otro nombre.`;
+                if (estadoBusquedaLugar.dataset.verLugar !== "1") {
+                    estadoBusquedaLugar.textContent = (resultados.length || locales.length)
+                        ? "Elige un resultado para verlo en el mapa."
+                        : `No encontramos resultados dentro de ${datos.nombre}. Prueba con otro nombre.`;
+                }
             } catch (error) {
                 if (error.name !== "AbortError" && controladorBusquedaLugar === controladorActual) {
                     console.error("No se pudo buscar el lugar en " + datos.nombre + ".", error);
@@ -1842,7 +2060,7 @@
                             capa.on("click", function (evento) {
                                 const nombreMunicipio = obtenerNombreMunicipio(caracteristica.properties);
                                 if (regionSeleccionadaMapa !== nombreRegion) {
-                                    seleccionarRegion(nombreRegion, evento.latlng);
+                                    navegarARegion(nombreRegion);
                                     return;
                                 }
                                 abrirMunicipio(nombreMunicipio, capa, nombreRegion);
@@ -1887,15 +2105,7 @@
                         return true;
                     }
                     municipioSeleccionado = municipio.nombre;
-<<<<<<< HEAD
-                    actualizarDatosMapa(municipio.nombre, nombreRegion);
-                    if (valorEstado !== "oaxaca") {
-                        actualizarCardRegion(municipio.nombre);
-                        void mostrarEstablecimientosDeMunicipio(municipio.nombre);
-                    }
-=======
                     if (valorEstado !== "oaxaca") actualizarCardRegion(municipio.nombre);
->>>>>>> 84e26bf8da70b26222b2acbc5a4152146dcf422f
                     mapa.flyToBounds(municipio.capa.getBounds().pad(0.28), {
                         padding: [24, 24],
                         maxZoom: 12
@@ -1946,9 +2156,7 @@
                             icon: iconoRegion,
                             title: `Explorar ${nombre}`,
                             keyboard: true
-                        }).addTo(mapa).on("click", (evento) =>
-                            seleccionarRegion(nombre, evento.latlng)
-                        );
+                        }).addTo(mapa).on("click", () => navegarARegion(nombre));
                     });
                     if (regionSeleccionadaMapa) {
                         seleccionarRegion(regionSeleccionadaMapa);

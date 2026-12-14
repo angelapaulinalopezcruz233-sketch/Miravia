@@ -10,9 +10,29 @@ function conectarBaseDatos(): PDO
     $contrasena = '';
 
     $dsn = "mysql:host={$host};dbname={$baseDatos};charset=utf8mb4";
-    return new PDO($dsn, $usuario, $contrasena, [
+    $pdo = new PDO($dsn, $usuario, $contrasena, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
+
+    asegurarColumnaPrioridadManual($pdo);
+    return $pdo;
+}
+
+function asegurarColumnaPrioridadManual(PDO $pdo): void
+{
+    static $yaEjecutado = false;
+    if ($yaEjecutado) {
+        return;
+    }
+    $yaEjecutado = true;
+
+    $columna = $pdo->query("SHOW COLUMNS FROM establecimientos LIKE 'prioridad_manual'");
+    if ($columna->fetch() === false) {
+        $pdo->exec(
+            'ALTER TABLE establecimientos
+             ADD COLUMN prioridad_manual TINYINT(1) NOT NULL DEFAULT 0'
+        );
+    }
 }

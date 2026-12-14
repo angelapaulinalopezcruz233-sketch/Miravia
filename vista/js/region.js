@@ -33,6 +33,38 @@
     };
     const regionKey = Object.keys(regionesBase).find((key) => claveRegion(key) === claveRegion(nombreRegion)) || "Sierra Norte";
     const region = regionesBase[regionKey] || regionesBase["Sierra Norte"];
+    let catalogoGuardado = [];
+    try {
+        const guardado = JSON.parse(localStorage.getItem("miravia_destinos_oaxaca") || "{}");
+        catalogoGuardado = Array.isArray(guardado.lugares) ? guardado.lugares : [];
+    } catch (error) {
+        console.error("No se pudo leer el catálogo regional guardado.", error);
+    }
+
+    const lugaresCatalogo = [
+        ...catalogoGuardado,
+        ...((estadoDatos && estadoDatos.lugares) || [])
+    ].filter((lugar) => claveRegion(lugar.region) === claveRegion(regionKey));
+    const lugaresUnicos = new Map();
+    lugaresCatalogo.forEach((lugar) => {
+        const clave = claveRegion(lugar.nombre);
+        if (clave) lugaresUnicos.set(clave, { ...lugaresUnicos.get(clave), ...lugar });
+    });
+    region.places.forEach(([nombre, lat, lon]) => {
+        const clave = claveRegion(nombre);
+        const lugar = lugaresUnicos.get(clave) || { nombre, descripcion: `Descubre ${nombre} y sus experiencias.` };
+        lugar.lat = Number.isFinite(Number(lugar.lat)) ? Number(lugar.lat) : lat;
+        lugar.lon = Number.isFinite(Number(lugar.lon)) ? Number(lugar.lon) : lon;
+        lugar.municipio = lugar.municipio || nombre;
+        lugaresUnicos.set(clave, lugar);
+    });
+    const atraccionesLocales = Array.from(lugaresUnicos.values()).map((lugar) => ({
+        ...lugar,
+        tipoCodigo: "atraccion",
+        tipo: "Atracción",
+        categoria: "actividades",
+        imagen: lugar.imagen || "../../img/lugares/atractivo.png"
+    }));
 
     const etiquetasTipo = {
         hotel: "Hotel",
@@ -45,27 +77,10 @@
         atraccion: "actividades"
     };
 
-<<<<<<< HEAD
     function imagenPorDefecto(tipo) {
         if (tipo === "hotel") return "../../img/lugares/hotel.png";
         if (tipo === "restaurante") return "../../img/lugares/comedor.png";
         return "../../img/lugares/atractivo.png";
-=======
-    function imagenDestino(nombre) {
-        const clave = claveRegion(nombre);
-        const imagenes = {
-            "monte alban": "../../img/lugares/monte-alban.png",
-            "hierve el agua": "../../img/lugares/hierve-el-agua.png",
-            "puerto escondido": "../../img/lugares/puerto-escondido.png",
-            "mitla": "../../img/lugares/mitla.jpg",
-            "arbol del tule": "../../img/lugares/arbol-del-tule.jpg",
-            "mazunte": "../../img/lugares/mazunte.jpg",
-            "zipolite": "../../img/lugares/zipolite.jpg",
-            "bahias de huatulco": "../../img/lugares/huatulco.jpg",
-            "oaxaca de juarez": "../../img/lugares/oaxaca-de-juarez.jpg"
-        };
-        return imagenes[clave] || "../../img/lugares/atractivo.png";
->>>>>>> 84e26bf8da70b26222b2acbc5a4152146dcf422f
     }
 
     function resolverImagenEstablecimiento(item) {
@@ -138,7 +153,12 @@
     });
 
     const marcadores = new Map();
-    let lugares = [];
+    let lugares = municipioParam
+        ? atraccionesLocales.filter((lugar) =>
+            claveRegion(lugar.municipio) === claveRegion(municipioParam)
+        )
+        : atraccionesLocales;
+    const atracciones = atraccionesLocales;
     const lista = document.getElementById("tarjetasRegion");
     const buscador = document.getElementById("buscarRegion");
     const sinResultados = document.getElementById("sinResultados");
@@ -158,7 +178,6 @@
         console.error("No se pudieron leer los destinos favoritos.", error);
     }
 
-<<<<<<< HEAD
     function reconstruirMarcadores() {
         marcadores.forEach((marker) => {
             if (mapa.hasLayer(marker)) mapa.removeLayer(marker);
@@ -175,48 +194,6 @@
             marker.on("click", () => seleccionarLugar(lugar, false));
             marcadores.set(lugar, marker);
         });
-=======
-    function abrirPlanificador(lugarActual) {
-        const destinos = seleccionItinerarioManual
-            ? Array.from(destinosSeleccionados)
-            : (destinosSeleccionados.size
-                ? Array.from(destinosSeleccionados)
-                : (lugarActual ? [lugarActual] : []));
-        const principal = destinos[0] || (seleccionItinerarioManual ? null : lugarActual);
-        const params = new URLSearchParams({ estado, region: regionKey, paso: "1" });
-        if (principal) {
-            params.set("lugar", principal.nombre);
-            params.set("lat", String(principal.lat));
-            params.set("lon", String(principal.lon));
-        }
-        destinos.forEach((destino) => {
-            params.append("destino", destino.nombre);
-            params.append("destino_lat", String(destino.lat));
-            params.append("destino_lon", String(destino.lon));
-        });
-        location.href = `../viaje/armar-viaje.html?${params.toString()}`;
-    }
-
-    function actualizarBotonPlanificador(lugarActual = seleccionActual) {
-        const boton = document.getElementById("verTodosMapa");
-        if (seleccionItinerarioManual) {
-            boton.textContent = destinosSeleccionados.size
-                ? `Planea tu viaje (${destinosSeleccionados.size}) →`
-                : "Planea tu viaje →";
-            boton.onclick = () => abrirPlanificador(lugarActual);
-            return;
-        }
-        if (destinosSeleccionados.size) {
-            boton.textContent = `Planea tu viaje (${destinosSeleccionados.size}) →`;
-            boton.onclick = () => abrirPlanificador(lugarActual);
-        } else if (lugarActual) {
-            boton.textContent = "Planea tu viaje →";
-            boton.onclick = () => abrirPlanificador(lugarActual);
-        } else {
-            boton.textContent = "Ver lugares →";
-            boton.onclick = null;
-        }
->>>>>>> 84e26bf8da70b26222b2acbc5a4152146dcf422f
     }
 
     function renderizar() {
@@ -237,7 +214,6 @@
             tarjeta.setAttribute("role", "button");
             tarjeta.setAttribute("aria-label", `Planear un viaje a ${lugar.nombre}`);
             const guardado = favoritos.includes(lugar.nombre);
-<<<<<<< HEAD
             const precioTexto = Number(lugar.precio_desde) > 0
                 ? ` · Desde $${Number(lugar.precio_desde).toLocaleString("es-MX")}`
                 : "";
@@ -246,9 +222,6 @@
                 : "";
             const metaTexto = `${lugar.ubicacion || lugar.municipio || regionKey}${precioTexto}${califTexto}`;
 
-=======
-            const destinoSeleccionado = destinosSeleccionados.has(lugar);
->>>>>>> 84e26bf8da70b26222b2acbc5a4152146dcf422f
             tarjeta.innerHTML = `
                 <img src="${escapar(lugar.imagen)}" alt="${escapar(lugar.nombre)}" loading="lazy">
                 <div class="info-lugar">
@@ -319,18 +292,12 @@
         if (seleccionActual) {
             seleccionarLugar(seleccionActual, false);
         } else {
-<<<<<<< HEAD
             document.getElementById("resumenNombre").textContent = municipioObjetivo || regionKey || nombreRegion;
             document.getElementById("resumenDescripcion").textContent = municipioObjetivo
                 ? `Hoteles, restaurantes y atracciones registrados específicamente en ${municipioObjetivo}.`
                 : "Lugares, experiencias y destinos para explorar.";
             document.getElementById("verTodosMapa").textContent = "Ver lugares →";
             document.getElementById("verTodosMapa").onclick = null;
-=======
-            document.getElementById("resumenNombre").textContent = regionKey || nombreRegion;
-            document.getElementById("resumenDescripcion").textContent = "Lugares, experiencias y destinos para explorar.";
-            actualizarBotonPlanificador();
->>>>>>> 84e26bf8da70b26222b2acbc5a4152146dcf422f
         }
     }
 
@@ -350,7 +317,7 @@
         const params = new URLSearchParams({
             estado,
             region: regionKey,
-            municipio: munDestino,
+            municipio: munDestino || lugar.nombre,
             lugar: lugar.tipoCodigo === "hotel" || lugar.tipoCodigo === "restaurante" ? munDestino || lugar.nombre : lugar.nombre,
             lat: String(lugar.lat || centroInicial[0]),
             lon: String(lugar.lon || centroInicial[1]),
@@ -386,7 +353,6 @@
         };
     }
 
-<<<<<<< HEAD
     async function cargarEstablecimientosReales() {
         try {
             let registrados = [];
@@ -429,7 +395,7 @@
                 }
             }
 
-            lugares = registrados.map((item) => ({
+            const establecimientosRegistrados = registrados.map((item) => ({
                 id: item.id,
                 registrado: true,
                 tipoCodigo: item.tipo,
@@ -446,6 +412,13 @@
                 lat: Number.isFinite(Number(item.lat)) ? Number(item.lat) : centroInicial[0],
                 lon: Number.isFinite(Number(item.lng)) ? Number(item.lng) : centroInicial[1]
             }));
+            lugares = [
+                ...atraccionesLocales.filter((lugar) =>
+                    !municipioParam ||
+                    claveRegion(lugar.municipio) === claveRegion(municipioParam)
+                ),
+                ...establecimientosRegistrados
+            ];
 
             reconstruirMarcadores();
             renderizar();
@@ -460,17 +433,6 @@
         }
     }
 
-=======
-    document.querySelectorAll(".filtro").forEach((boton) => {
-        boton.addEventListener("click", () => {
-            document.querySelector(".filtro.activo").classList.remove("activo");
-            boton.classList.add("activo");
-            filtroActual = boton.dataset.filtro;
-            seleccionActual = null;
-            renderizar();
-        });
-    });
->>>>>>> 84e26bf8da70b26222b2acbc5a4152146dcf422f
     buscador.addEventListener("input", renderizar);
     document.getElementById("ordenarLugares").addEventListener("click", () => {
         ordenAscendente = !ordenAscendente;
@@ -503,6 +465,8 @@
         ? `Cargando lugares registrados en ${municipioObjetivo}...`
         : "Cargando lugares registrados...";
     document.getElementById("resumenConteo").textContent = "Cargando lugares...";
+    reconstruirMarcadores();
+    renderizar();
     void cargarEstablecimientosReales();
     window.setTimeout(() => mapa.invalidateSize(), 100);
 })();

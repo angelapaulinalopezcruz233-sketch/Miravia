@@ -32,8 +32,6 @@ if ($tipoParam !== '' && !in_array($tipoParam, ['hotel', 'restaurante', 'atracci
 
 try {
     $pdo = conectarBaseDatos();
-    repararUbicacionesEstablecimientosSiFalta($pdo);
-
     $slugNormalizado = normalizarTextoUbicacion(str_replace('-', ' ', $estadoParam));
     $estadoInfo = resolverEstadoEnBD($pdo, $slugNormalizado);
     if ($estadoInfo === null) {
@@ -59,7 +57,7 @@ try {
     $consulta = $pdo->prepare(
         "SELECT e.id, e.nombre, e.tipo, e.descripcion, e.direccion,
                 e.telefono, e.correo, e.sitio_web, e.precio_desde,
-                e.imagen_principal AS imagen, e.lat, e.lng, e.prioridad_manual,
+                e.imagen_principal AS imagen, e.lat, e.lng,
                 COALESCE(AVG(r.calificacion), 0) AS calificacion_promedio,
                 COUNT(r.id) AS cantidad_resenas,
                 m.nombre AS municipio, es.nombre AS estado
@@ -72,9 +70,9 @@ try {
            $filtroTipoSql
          GROUP BY e.id, e.nombre, e.tipo, e.descripcion, e.direccion,
                   e.telefono, e.correo, e.sitio_web, e.precio_desde,
-                  e.imagen_principal, e.lat, e.lng, e.prioridad_manual,
+                  e.imagen_principal, e.lat, e.lng,
                   e.calificacion_promedio, m.nombre, es.nombre
-         ORDER BY e.prioridad_manual DESC, calificacion_promedio DESC, e.nombre ASC"
+         ORDER BY calificacion_promedio DESC, e.nombre ASC"
     );
     $parametros = ['estado_id' => $estadoInfo['id']];
     if ($tipoParam !== '') {
@@ -104,7 +102,6 @@ try {
     foreach ($filas as $fila) {
         $fila['calificacion_promedio'] = (float) $fila['calificacion_promedio'];
         $fila['cantidad_resenas'] = (int) $fila['cantidad_resenas'];
-        $fila['prioridad_manual'] = (int) $fila['prioridad_manual'];
         $fila['lat'] = $fila['lat'] !== null ? (float) $fila['lat'] : null;
         $fila['lng'] = $fila['lng'] !== null ? (float) $fila['lng'] : null;
 

@@ -195,6 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
      FAVORITOS
   ========================================= */
   const leerLista = (clave) => { try { return JSON.parse(localStorage.getItem(clave)) || []; } catch (error) { return []; } };
+  const guardarLista = (clave, lista) => localStorage.setItem(clave, JSON.stringify(lista));
   document.querySelectorAll('.favorito').forEach((boton, indice) => { const clave = `viajamx-favorito-${indice}`, activo = localStorage.getItem(clave) === '1'; boton.classList.toggle('seleccionado', activo); boton.textContent = activo ? '♥' : '♡'; boton.addEventListener('click', () => { const nuevo = !boton.classList.contains('seleccionado'); boton.classList.toggle('seleccionado', nuevo); boton.textContent = nuevo ? '♥' : '♡'; localStorage.setItem(clave, nuevo ? '1' : '0'); notificar(nuevo ? 'Destino guardado en Mis viajes.' : 'Destino eliminado de Mis viajes.'); }); });
 
   /* =========================================
