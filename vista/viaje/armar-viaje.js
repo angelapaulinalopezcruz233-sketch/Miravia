@@ -41,6 +41,12 @@ document.addEventListener("DOMContentLoaded", () => {
         .replace(/-/g, " ")
         .toLocaleLowerCase("es")
         .trim();
+    const resumirDescripcion = (texto, limite = 150) => {
+        const limpio = String(texto || "").replace(/\s+/g, " ").trim();
+        return limpio.length > limite
+            ? `${limpio.slice(0, limite - 1).trimEnd()}…`
+            : limpio;
+    };
     try {
         const catalogoGuardado = JSON.parse(localStorage.getItem(`miravia_destinos_${valorEstado}`) || "null");
         if (catalogoGuardado && catalogoGuardado.estado === valorEstado && Array.isArray(catalogoGuardado.lugares)) {
@@ -707,9 +713,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 `<span class="tipo-etiqueta">${restaurante.tipo}</span>` +
                 `<h3>${restaurante.nombre}</h3>` +
                 `<p class="ubicacion">📍 ${restaurante.ubicacion}</p>` +
-                `<p class="descripcion">${restaurante.descripcion}</p>` +
+                `<p class="descripcion" title="${restaurante.descripcion}">${resumirDescripcion(restaurante.descripcion)}</p>` +
                 `<p class="pie"><span class="calificacion">★ <strong>${restaurante.calificacion}</strong></span>` +
                 `<span class="precio">desde <strong>${restaurante.precio}</strong>/persona</span></p>`;
+            if (restaurante.registrado) {
+                const botonDetalle = document.createElement("button");
+                botonDetalle.className = "btn-ver-establecimiento";
+                botonDetalle.type = "button";
+                botonDetalle.textContent = "Ver establecimiento";
+                botonDetalle.addEventListener("click", (evento) => {
+                    evento.stopPropagation();
+                    void mostrarDetalleEstablecimiento(restaurante.id);
+                });
+                tarjeta.appendChild(botonDetalle);
+            }
             tarjeta.addEventListener("click", () => {
                 tarjetasRestaurantes.querySelectorAll(".tarjeta").forEach((item) =>
                     item.classList.remove("elegida")

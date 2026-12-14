@@ -140,6 +140,7 @@
     });
 
     const marcadores = new Map();
+    const marcadoresEstablecimientos = [];
     let lugares = municipioParam
         ? atraccionesLocales.filter((lugar) =>
             claveRegion(lugar.municipio) === claveRegion(municipioParam)
@@ -181,6 +182,79 @@
             marker.on("click", () => seleccionarLugar(lugar, false));
             marcadores.set(lugar, marker);
         });
+    }
+
+    async function cargarMarcadoresEstablecimientos() {
+        try {
+            let establecimientos = [];
+            if (municipioObjetivo) {
+                const parametrosApi = new URLSearchParams({
+                    estado,
+                    municipio: municipioObjetivo
+                });
+                const respuesta = await fetch(`../../api/establecimientos_municipio.php?${parametrosApi}`);
+                if (!respuesta.ok) throw new Error("No se pudieron consultar los establecimientos.");
+                const datosApi = await respuesta.json();
+                establecimientos = datosApi.ok && Array.isArray(datosApi.establecimientos)
+                    ? datosApi.establecimientos
+                    : [];
+            } else {
+                const [respuestaApi, respuestaIndice] = await Promise.all([
+                    fetch(`../../api/establecimientos_municipio.php?estado=${encodeURIComponent(estado)}&todos=1`),
+                    estado === "oaxaca"
+                        ? fetch("../../datos/municipios/oaxaca-regiones.json")
+                        : Promise.resolve(null)
+                ]);
+                if (!respuestaApi.ok) throw new Error("No se pudieron consultar los establecimientos.");
+                const datosApi = await respuestaApi.json();
+                const todos = datosApi.ok && Array.isArray(datosApi.establecimientos)
+                    ? datosApi.establecimientos
+                    : [];
+
+                if (respuestaIndice && respuestaIndice.ok) {
+                    const indice = await respuestaIndice.json();
+                    const municipiosRegion = new Set(
+                        Object.entries(indice.regionsByCvegeo || {})
+                            .filter(([, regionNombre]) => claveRegion(regionNombre) === claveRegion(regionKey))
+                            .map(([codigo]) => claveRegion(indice.namesByCvegeo[codigo]))
+                    );
+                    establecimientos = todos.filter((item) =>
+                        municipiosRegion.has(claveRegion(item.municipio))
+                    );
+                } else {
+                    establecimientos = todos;
+                }
+            }
+
+            marcadoresEstablecimientos.forEach((marker) => mapa.removeLayer(marker));
+            marcadoresEstablecimientos.length = 0;
+
+            establecimientos.forEach((item) => {
+                const lat = Number(item.lat);
+                const lon = Number(item.lng);
+                if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat === 0 || lon === 0) return;
+                const color = item.tipo === "hotel"
+                    ? "#0F9D9A"
+                    : item.tipo === "restaurante"
+                        ? "#E76F51"
+                        : "#457B9D";
+                const marker = L.circleMarker([lat, lon], {
+                    radius: 8,
+                    color: "#FFFFFF",
+                    weight: 2,
+                    fillColor: color,
+                    fillOpacity: 0.95
+                }).bindPopup(
+                    `<strong>${escapar(item.nombre)}</strong><br>` +
+                    `${escapar(item.tipo === "hotel" ? "Hotel" : item.tipo === "restaurante" ? "Restaurante" : "Atracción")}` +
+                    `${item.municipio ? `<br>${escapar(item.municipio)}` : ""}`
+                );
+                marker.addTo(mapa);
+                marcadoresEstablecimientos.push(marker);
+            });
+        } catch (error) {
+            console.warn("No se pudieron mostrar establecimientos en el mapa.", error);
+        }
     }
 
     function renderizar() {
@@ -374,5 +448,6 @@
     document.getElementById("resumenConteo").textContent = "Cargando lugares...";
     reconstruirMarcadores();
     renderizar();
+    void cargarMarcadoresEstablecimientos();
     window.setTimeout(() => mapa.invalidateSize(), 100);
 })();
