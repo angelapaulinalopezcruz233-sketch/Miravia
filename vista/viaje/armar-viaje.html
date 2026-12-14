@@ -19,11 +19,7 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-<<<<<<< HEAD
-          href="../../estilo/armar-viaje.css?v=miravia-dashboard-5">
-=======
-            href="../../estilo/armar-viaje.css?v=miravia-dashboard-1">
->>>>>>> 84e26bf8da70b26222b2acbc5a4152146dcf422f
+          href="../../estilo/armar-viaje.css?v=miravia-google-routes-2">
 
 </head>
 
@@ -51,19 +47,22 @@
         </header>
 
         <nav class="pasos-indicador" aria-label="Secciones del plan de viaje">
-            <button class="paso-ind" type="button" data-paso="5">
+            <button class="paso-ind" type="button" data-paso="6">
                 <span class="paso-num">▦</span><span class="paso-nombre">Resumen</span>
             </button>
             <button class="paso-ind" type="button" data-paso="1">
                 <span class="paso-num">⌖</span><span class="paso-nombre">Itinerario</span>
             </button>
             <button class="paso-ind" type="button" data-paso="2">
-                <span class="paso-num">▰</span><span class="paso-nombre">Hospedaje</span>
+                <span class="paso-num">ⓘ</span><span class="paso-nombre">Datos del viaje</span>
             </button>
             <button class="paso-ind" type="button" data-paso="3">
-                <span class="paso-num">♨</span><span class="paso-nombre">Comida</span>
+                <span class="paso-num">▰</span><span class="paso-nombre">Hospedaje</span>
             </button>
             <button class="paso-ind" type="button" data-paso="4">
+                <span class="paso-num">♨</span><span class="paso-nombre">Comida</span>
+            </button>
+            <button class="paso-ind" type="button" data-paso="5">
                 <span class="paso-num">↗</span><span class="paso-nombre">Ruta</span>
             </button>
             <a class="paso-ind" href="../pagina/guardados.html">
@@ -74,8 +73,33 @@
         <section class="contenedor-paso">
 
             <div class="paso" id="paso2" hidden>
+                <h2>Paso 2 · Cuéntanos sobre tu viaje</h2>
+                <p class="paso-descripcion">Indica cuántas personas viajarán y cuánto tiempo estarán para calcular mejor tus opciones antes de elegir hospedaje.</p>
 
-                <h2>Paso 2 · ¿En dónde te vas a hospedar?</h2>
+                <section class="calculadora-viaje datos-viaje" aria-label="Datos del viaje">
+                    <div class="datos-viaje-encabezado">
+                        <span class="datos-viaje-insignia" aria-hidden="true">✦</span>
+                        <div>
+                            <strong>Tu viaje, a tu medida</strong>
+                            <p>Personaliza estos datos para organizar mejor tu experiencia.</p>
+                        </div>
+                    </div>
+                    <div class="calculadora-controles">
+                        <label>
+                            Días de viaje
+                            <input id="duracionViaje" type="number" min="1" max="30" value="1" inputmode="numeric">
+                        </label>
+                        <label>
+                            Viajeros
+                            <input id="viajerosDatosViaje" type="number" min="1" max="20" value="1" inputmode="numeric">
+                        </label>
+                    </div>
+                </section>
+            </div>
+
+            <div class="paso" id="paso3" hidden>
+
+                <h2>Paso 3 · ¿En dónde te vas a hospedar?</h2>
 
                 <p class="paso-descripcion">Elige un hospedaje registrado cerca de tu destino.</p>
 
@@ -93,9 +117,9 @@
 
             </div>
 
-            <div class="paso" id="paso3" hidden>
+            <div class="paso" id="paso4" hidden>
 
-                <h2>Paso 3 · ¿En dónde quieres comer?</h2>
+                <h2>Paso 4 · ¿En dónde quieres comer?</h2>
 
                 <p class="paso-descripcion">Elige dónde comer cerca de tu destino.</p>
 
@@ -114,9 +138,9 @@
 
             </div>
 
-            <div class="paso" id="paso4" hidden>
-                <h2>Ruta en sitio</h2>
-                <p class="paso-descripcion">Compara opciones y elige el recorrido que mejor se adapta a tu viaje.</p>
+            <div class="paso" id="paso5" hidden>
+                <h2>Paso 5 · Tu ruta de viaje</h2>
+                <p class="paso-descripcion">Calcula el recorrido desde tu ubicación hasta los lugares elegidos.</p>
 
                 <section class="ruta-panel ruta-panel-prototipo" aria-label="Planificador de ruta">
                     <div class="ruta-cabecera">
@@ -124,8 +148,11 @@
                             <small>Mi viaje</small>
                             <strong id="rutaTituloRecorrido">Detectando ubicación → destino</strong>
                             <p class="ruta-aviso-privacidad">
-                                Al detectar tu ubicación, el nombre de la localidad se consulta con
-                                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>.
+                                Según la configuración, origen y destino se envían a Google Maps o al servicio público
+                                <a href="https://project-osrm.org/" target="_blank" rel="noopener noreferrer">OSRM</a>
+                                para trazar rutas en auto. El autobús requiere Google Routes API. El mapa y el nombre
+                                de tu ubicación usan <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>;
+                                la ubicación se guarda en este dispositivo hasta 30 minutos.
                             </p>
                         </div>
                         <button type="button" id="btnUsarUbicacion" class="ruta-ubicacion-btn" aria-label="Detectar ubicación actual">
@@ -151,13 +178,8 @@
                                 <div class="mini-mapa" id="miniMapa" hidden></div>
                                 <div class="ruta-mapa-inicial" id="rutaMapaInicial" role="status">
                                     <span aria-hidden="true">⌖</span>
-                                    <strong>Ubica tu punto de salida</strong>
-                                    <small>El recorrido se trazará sobre el mapa</small>
-                                </div>
-                                <div class="ruta-mapa-controles" aria-label="Controles del mapa">
-                                    <button type="button" aria-label="Buscar"><span aria-hidden="true">⌕</span></button>
-                                    <button type="button" aria-label="Aumentar zoom"><span aria-hidden="true">＋</span></button>
-                                    <button type="button" aria-label="Disminuir zoom"><span aria-hidden="true">−</span></button>
+                                    <strong>Preparando el mapa</strong>
+                                    <small>Las rutas calculadas se mostrarán sobre Google Maps</small>
                                 </div>
                             </div>
                         </div>
@@ -168,7 +190,7 @@
                                     <small>Desde tu ubicación</small>
                                     <h3>Elige cómo viajar</h3>
                                 </div>
-                                <span id="rutaDuracionCabecera" class="ruta-chip">Calculando</span>
+                                <span id="rutaDuracionCabecera" class="ruta-chip">Pendiente</span>
                             </div>
 
                             <div class="ruta-opciones-prototipo" id="alcancesTransporte" aria-label="Opciones disponibles"></div>
@@ -183,6 +205,10 @@
                                     <span>Distancia</span>
                                     <strong id="rutaDistanciaResumen">Por calcular</strong>
                                 </div>
+                                <div>
+                                    <span>Llegada estimada</span>
+                                    <strong id="rutaLlegadaResumen">Por calcular</strong>
+                                </div>
                             </div>
 
                             <section class="gasolina-panel" id="panelGasolina" aria-labelledby="tituloGasolina" hidden>
@@ -192,7 +218,7 @@
                                 <p id="costoGasolina" class="gasolina-resultado" aria-live="polite"></p>
                             </section>
 
-                            <button class="btn btn-grad" id="btnCalcularRuta" type="button">Calcular ruta</button>
+                            <button class="btn btn-grad" id="btnCalcularRuta" type="button">Calcular rutas</button>
                             <p class="ruta-resultado" id="rutaResultado" role="status" aria-live="polite"></p>
                             <p id="recomendacionTransporte" class="ruta-nota" aria-live="polite"></p>
                             <div id="opcionesRuta" class="opciones-ruta" aria-live="polite"></div>
@@ -203,20 +229,16 @@
                         <select id="inicioRecorrido"><option value="llegada">Desde donde llegué</option></select>
                         <select id="aeropuertoLlegada"><option value="">Elige ciudad o aeropuerto</option></select>
                         <select id="modoTransporte">
-                            <option value="urbano">Combi / microbús local</option>
-                            <option value="app">Uber / app de movilidad</option>
-                            <option value="camion">Autobús / líneas foráneas</option>
-                            <option value="taxi">Taxi local</option>
-                            <option value="avion">Avión + traslado local</option>
-                            <option value="carro">Auto propio</option>
+                            <option value="DRIVE">Auto</option>
+                            <option value="TRANSIT">Autobús</option>
                         </select>
                     </div>
-                    <p id="animacionRuta" hidden></p>
+                    <p id="animacionRuta" class="ruta-nota" aria-live="polite"></p>
                 </section>
 
             </div>
 
-            <div class="paso" id="paso5" hidden>
+            <div class="paso" id="paso6" hidden>
 
                 <div class="resumen-encabezado">
                     <div>
@@ -306,10 +328,7 @@
 
             <div class="navegacion-centro">
 
-                <p class="total-barra" id="totalBarra">
-                    💰 Total hasta ahora: $0
-                </p>
-
+                <p class="itinerario-navegacion" id="itinerarioNavegacion">Itinerario: 0 lugares</p>
                 <p class="aviso-seleccion" id="avisoSeleccion"></p>
 
             </div>
@@ -333,7 +352,7 @@
     <script src="../../lib/leaflet.js"></script>
     <script src="../js/datos-estados.js?v=miravia-mun-24"></script>
     <script src="../../js/chatbot.js"></script>
-    <script src="armar-viaje.js?v=miravia-dashboard-6"></script>
+    <script src="armar-viaje.js?v=miravia-google-routes-7"></script>
 
 </body>
 

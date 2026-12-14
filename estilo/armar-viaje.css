@@ -859,7 +859,8 @@ body {
     min-width: 0;
 }
 
-.total-barra {
+.itinerario-navegacion {
+    margin: 0;
     font-weight: 800;
     font-size: 15px;
     color: #9ff3e0;
@@ -1160,7 +1161,7 @@ body {
     box-shadow: 0 -6px 20px rgba(8, 127, 91, 0.08);
 }
 
-.total-barra {
+.itinerario-navegacion {
     color: #0F9D9A;
     text-shadow: none;
 }
@@ -1796,12 +1797,7 @@ body {
 }
 
 /* Representación compacta de ruta inspirada en la tarjeta de mapa de referencia. */
-#paso4 > h2,
-#paso4 > .paso-descripcion {
-    display: none;
-}
-
-#paso4:not([hidden]) {
+#paso5:not([hidden]) {
     display: grid;
     place-items: start center;
 }
@@ -2136,7 +2132,7 @@ body {
     width: 100%;
 }
 
-#paso4 .ruta-panel-prototipo {
+#paso5 .ruta-panel-prototipo {
     max-width: 1180px;
     margin: 0 auto;
     padding: 14px;
@@ -2231,11 +2227,10 @@ body {
 
 .ruta-punto-prototipo strong {
     max-width: 220px;
-    overflow: hidden;
     color: #173e37;
     font-size: 12px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
 }
 
 .ruta-pin {
@@ -2297,6 +2292,21 @@ body {
     display: none;
 }
 
+.ruta-mapa-inicial--aviso {
+    z-index: 5;
+    inset: auto 12px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 5px 16px rgba(46, 105, 92, 0.16);
+    text-align: left;
+    pointer-events: none;
+}
+
 .ruta-mapa-inicial span {
     display: grid;
     width: 54px;
@@ -2308,6 +2318,10 @@ body {
     background: #fff;
     box-shadow: 0 7px 18px rgba(46, 105, 92, 0.14);
     font-size: 20px;
+}
+
+.ruta-mapa-inicial--aviso span {
+    display: none;
 }
 
 .ruta-mapa-inicial strong {
@@ -2408,6 +2422,16 @@ body {
     color: #22C55E;
 }
 
+.ruta-opciones-prototipo .opcion-transporte[data-modo="DRIVE"] span {
+    background: #DCFCE7;
+    color: #168B78;
+}
+
+.ruta-opciones-prototipo .opcion-transporte[data-modo="TRANSIT"] span {
+    background: #FEF3C7;
+    color: #D97706;
+}
+
 .ruta-opciones-prototipo .opcion-transporte[data-modo="urbano"] span,
 .ruta-opciones-prototipo .opcion-transporte[data-modo="camion"] span {
     background: #FEF3C7;
@@ -2448,6 +2472,16 @@ body {
 .ruta-opciones-prototipo .opcion-transporte[data-modo="avion"].seleccionada {
     border-color: #2563EB;
     background: #EFF6FF;
+}
+
+.ruta-opciones-prototipo .opcion-transporte[data-modo="DRIVE"].seleccionada {
+    border-color: #168B78;
+    background: #F0FDFA;
+}
+
+.ruta-opciones-prototipo .opcion-transporte[data-modo="TRANSIT"].seleccionada {
+    border-color: #D97706;
+    background: #FFFBEB;
 }
 
 .ruta-opciones-prototipo .opcion-transporte.recomendada,
@@ -2508,7 +2542,7 @@ body {
 }
 
 @media (max-width: 560px) {
-    #paso4 .ruta-panel-prototipo {
+    #paso5 .ruta-panel-prototipo {
         padding: 8px;
     }
 
@@ -3006,7 +3040,7 @@ body {
     box-shadow: 0 -6px 20px rgba(8, 127, 91, 0.08);
 }
 
-.total-barra {
+.itinerario-navegacion {
     color: #087f5b;
     text-shadow: none;
 }
@@ -3203,7 +3237,7 @@ body {
     background: #f0f8f5;
 }
 
-#paso5 .calculadora-viaje {
+#paso6 .calculadora-viaje {
     margin-top: 12px;
 }
 
@@ -3225,6 +3259,50 @@ body {
 
     .resumen-layout {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+#paso5:not([hidden]) {
+    display: block;
+}
+
+#paso5 .ruta-panel-prototipo {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px;
+    border: 1px solid #c8e9df;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(255, 217, 132, 0.22), transparent 34%),
+        linear-gradient(145deg, #f3fcf8, #fffaf0);
+    box-shadow: 0 14px 32px rgba(12, 90, 77, 0.09);
+}
+
+.ruta-opciones-prototipo .opcion-transporte {
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.ruta-opciones-prototipo .opcion-transporte:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(12, 90, 77, 0.1);
+}
+
+.ruta-opciones-prototipo .opcion-transporte:focus-visible,
+.ruta-ubicacion-btn:focus-visible,
+#btnCalcularRuta:focus-visible {
+    outline: 3px solid #f1b643;
+    outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+    #paso5 .ruta-panel-prototipo {
+        padding: 9px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ruta-opciones-prototipo .opcion-transporte {
+        transition: none;
     }
 }
 
@@ -3519,5 +3597,42 @@ body {
 
     .detalle-portada {
         max-height: 230px;
+    }
+}
+
+.datos-viaje-encabezado {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    color: #f7fffb;
+}
+
+.datos-viaje-encabezado p {
+    margin: 3px 0 0;
+    color: rgba(247, 244, 239, 0.72);
+    font-size: 13px;
+}
+
+.datos-viaje-insignia {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(159, 243, 224, 0.15);
+    color: #9ff3e0;
+    font-size: 20px;
+}
+
+.datos-viaje .calculadora-controles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 0;
+}
+
+@media (max-width: 560px) {
+    .datos-viaje .calculadora-controles {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

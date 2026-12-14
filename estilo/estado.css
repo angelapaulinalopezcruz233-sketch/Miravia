@@ -1372,6 +1372,32 @@ a { text-decoration: none; color: inherit; }
     overflow-y: auto;
 }
 
+.mapa-caja.mapa-principal.region-con-tarjeta {
+    display: block;
+}
+
+.mapa-caja.mapa-principal.region-con-tarjeta .card-region-mapa {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    bottom: auto;
+    left: auto;
+    width: min(350px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    border-radius: 15px;
+    transform: translateY(-50%);
+}
+
+@media (max-width: 760px) {
+    .mapa-caja.mapa-principal.region-con-tarjeta .card-region-mapa {
+        top: 50%;
+        right: 12px;
+        bottom: auto;
+        width: min(300px, calc(100% - 24px));
+        transform: translateY(-50%);
+    }
+}
+
 .hero-estado {
     min-height: 0;
     grid-template-columns: minmax(0, 1fr) 160px;

@@ -15,7 +15,7 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-      href="../../estilo/estado.css?v=miravia-mapa-principal-21">
+      href="../../estilo/estado.css?v=miravia-mapa-principal-23">
 
 </head>
 
@@ -945,29 +945,11 @@
         }
 
         const cardRegionMapa = document.getElementById("cardRegionMapa");
+        const cajaMapaEstado = document.querySelector(".mapa-caja");
         const imagenRegionMapa = document.getElementById("imagenRegionMapa");
         const btnExplorarRegion = document.getElementById("btnExplorarRegion");
         const btnExplorarRegionLista = document.getElementById("btnExplorarRegionLista");
-        let anclaCardRegion = null;
-
-        function posicionarCardRegion() {
-            if (cardRegionMapa.hidden || !anclaCardRegion) return;
-
-            const tamanoMapa = mapa.getSize();
-            const ancho = cardRegionMapa.offsetWidth;
-            const alto = cardRegionMapa.offsetHeight;
-            const punto = mapa.latLngToContainerPoint(anclaCardRegion);
-            const izquierda = Math.max(8, Math.min(
-                punto.x - ancho / 2,
-                tamanoMapa.x - ancho - 8
-            ));
-            const arriba = Math.max(8, punto.y - alto - 16);
-
-            cardRegionMapa.style.left = `${izquierda}px`;
-            cardRegionMapa.style.top = `${Math.max(8, arriba)}px`;
-        }
-
-        mapa.on("moveend zoomend resize", posicionarCardRegion);
+        const actualizarTamanoMapa = () => requestAnimationFrame(() => mapa.invalidateSize({ pan: false }));
 
         let establecimientosEstado = [];
 
@@ -1074,7 +1056,7 @@
             window.location.href = `../regiones/region.html?${parametros.toString()}`;
         }
 
-        function actualizarCardRegion(nombreRegion, anclaPreferida = null) {
+        function actualizarCardRegion(nombreRegion) {
             const esOaxaca = valorEstado === "oaxaca";
             const atractivos = esOaxaca
                 ? (lugaresPorRegion[nombreRegion] || [])
@@ -1108,21 +1090,9 @@
             );
             document.getElementById("btnExplorarRegion").innerHTML =
                 `${esOaxaca ? "Ver región" : "Ver municipio"} <span aria-hidden="true">→</span>`;
-            const capasRegion = capasPorRegion[nombreRegion] || [];
-            if (capasRegion.length) {
-                const limitesRegion = L.latLngBounds([]);
-                capasRegion.forEach((capa) => limitesRegion.extend(capa.getBounds()));
-                anclaCardRegion = anclaPreferida ||
-                    (limitesRegion.isValid() ? limitesRegion.getCenter() : null);
-            } else {
-                const municipio = municipiosMapa.find((item) =>
-                    normalizarTexto(item.nombre) === normalizarTexto(nombreRegion)
-                );
-                anclaCardRegion = anclaPreferida ||
-                    (municipio ? municipio.capa.getBounds().getCenter() : null);
-            }
+            cajaMapaEstado.classList.add("region-con-tarjeta");
             cardRegionMapa.hidden = false;
-            posicionarCardRegion();
+            actualizarTamanoMapa();
         }
 
         btnExplorarRegion.addEventListener("click", () => {
@@ -1132,7 +1102,8 @@
         btnExplorarRegionLista.addEventListener("click", () => navegarARegion(regionSeleccionadaMapa));
         document.getElementById("cerrarCardRegion").addEventListener("click", () => {
             cardRegionMapa.hidden = true;
-            anclaCardRegion = null;
+            cajaMapaEstado.classList.remove("region-con-tarjeta");
+            actualizarTamanoMapa();
         });
 
         function buscarLugarEnEstado(consulta, bounds, signal) {
@@ -1539,7 +1510,7 @@
             return regionesMunicipales;
         }
 
-        function seleccionarRegion(nombreRegion, anclaPreferida = null) {
+        function seleccionarRegion(nombreRegion) {
             if (valorEstado !== "oaxaca") return;
 
             if (capaMunicipioSeleccionada) {
@@ -1552,8 +1523,7 @@
             lugaresRegionActual = lugaresPorRegion[nombreRegion] || [];
             opcionesRegionExpandidas = false;
             actualizarLugaresRegion();
-            actualizarCardRegion(nombreRegion, anclaPreferida);
-            seccionRegiones.hidden = false;
+            actualizarCardRegion(nombreRegion);
             seccionLugaresEstado.hidden = true;
             Object.entries(capasPorRegion).forEach(([nombre, capas]) => {
                 capas.forEach((capa) => {
@@ -1761,7 +1731,6 @@
                             lugaresRegionActual = destinosMunicipio;
                             opcionesRegionExpandidas = false;
                             actualizarLugaresRegion();
-                            seccionRegiones.hidden = false;
                             seccionLugaresEstado.hidden = true;
                             document.querySelector(".ayuda-ubicacion").textContent =
                                 `📍 Destinos populares de ${nombre}.`;
@@ -1842,7 +1811,7 @@
                             capa.on("click", function (evento) {
                                 const nombreMunicipio = obtenerNombreMunicipio(caracteristica.properties);
                                 if (regionSeleccionadaMapa !== nombreRegion) {
-                                    seleccionarRegion(nombreRegion, evento.latlng);
+                                    seleccionarRegion(nombreRegion);
                                     return;
                                 }
                                 abrirMunicipio(nombreMunicipio, capa, nombreRegion);
@@ -1887,15 +1856,10 @@
                         return true;
                     }
                     municipioSeleccionado = municipio.nombre;
-<<<<<<< HEAD
-                    actualizarDatosMapa(municipio.nombre, nombreRegion);
                     if (valorEstado !== "oaxaca") {
                         actualizarCardRegion(municipio.nombre);
                         void mostrarEstablecimientosDeMunicipio(municipio.nombre);
                     }
-=======
-                    if (valorEstado !== "oaxaca") actualizarCardRegion(municipio.nombre);
->>>>>>> 84e26bf8da70b26222b2acbc5a4152146dcf422f
                     mapa.flyToBounds(municipio.capa.getBounds().pad(0.28), {
                         padding: [24, 24],
                         maxZoom: 12
@@ -1947,7 +1911,7 @@
                             title: `Explorar ${nombre}`,
                             keyboard: true
                         }).addTo(mapa).on("click", (evento) =>
-                            seleccionarRegion(nombre, evento.latlng)
+                            seleccionarRegion(nombre)
                         );
                     });
                     if (regionSeleccionadaMapa) {
