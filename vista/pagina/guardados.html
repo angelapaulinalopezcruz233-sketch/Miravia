@@ -12,13 +12,8 @@
     <header class="encabezado">
         <a href="../../inicio.html" class="logo">🌴 <span>MIRAVIA</span></a>
         <nav class="menu">
-            <a href="../../inicio.html?destinos=1">Destinos</a>
-            <a href="../../vista/pagina/hoteles.html">Hospedaje</a>
-            <a href="../../vista/pagina/comida.html">Comida</a>
             <a href="../../vista/pagina/guardados.html" class="activo" aria-current="page">Guardados</a>
-            <a href="#" id="navMisViajes">Mis viajes</a>
         </nav>
-        <button class="btn-usuario" type="button" aria-label="Mis viajes">👤</button>
     </header>
 
     <main class="contenedor guardados-pagina">
@@ -84,6 +79,11 @@
             const estado = document.getElementById("guardadosEstado");
             const planSubtexto = document.getElementById("planSubtexto");
             const lugaresOaxaca = DATOS_ESTADOS.obtener("oaxaca").lugares || [];
+            const normalizarTitulo = (titulo) => String(titulo || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim()
+                .toLocaleLowerCase("es");
 
             const imagenesDestinos = {
                 "Monte Albán": "../../img/lugares/monte-alban.png",
@@ -269,13 +269,37 @@
                 }
                 const boton = evento.target.closest(".guardado-quitar");
                 if (!boton) return;
+                let contenidoPlanAnterior = null;
+                let contenidoFavoritosAnterior = null;
+                let escrituraIniciada = false;
                 try {
+                    contenidoPlanAnterior = localStorage.getItem(clavePlan);
+                    contenidoFavoritosAnterior = localStorage.getItem("miravia_favoritos");
                     const plan = leerPlan();
                     const lugar = plan.splice(Number(boton.dataset.indice), 1)[0];
+                    const favoritos = contenidoFavoritosAnterior ? JSON.parse(contenidoFavoritosAnterior) : [];
+                    if (!Array.isArray(favoritos)) {
+                        throw new Error("El formato de la lista de favoritos no es válido.");
+                    }
+                    const favoritosActualizados = favoritos.filter((favorito) =>
+                        normalizarTitulo(favorito) !== normalizarTitulo(lugar && lugar.titulo)
+                    );
+                    escrituraIniciada = true;
                     localStorage.setItem(clavePlan, JSON.stringify(plan));
+                    localStorage.setItem("miravia_favoritos", JSON.stringify(favoritosActualizados));
                     renderizarPlan();
                     estado.textContent = `${lugar && lugar.titulo ? lugar.titulo : "El lugar"} se quitó de Guardados.`;
                 } catch (error) {
+                    if (escrituraIniciada) {
+                        try {
+                            if (contenidoPlanAnterior === null) localStorage.removeItem(clavePlan);
+                            else localStorage.setItem(clavePlan, contenidoPlanAnterior);
+                            if (contenidoFavoritosAnterior === null) localStorage.removeItem("miravia_favoritos");
+                            else localStorage.setItem("miravia_favoritos", contenidoFavoritosAnterior);
+                        } catch (errorRestauracion) {
+                            console.error("No se pudieron restaurar las listas tras el error.", errorRestauracion);
+                        }
+                    }
                     console.error("No se pudo actualizar la lista de lugares guardados.", error);
                     estado.textContent = "No se pudo quitar el lugar. Inténtalo de nuevo.";
                 }

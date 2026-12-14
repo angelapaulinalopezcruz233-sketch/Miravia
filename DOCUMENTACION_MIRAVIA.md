@@ -542,3 +542,39 @@ Si quieres, la siguiente fase puede ser esta:
 2. explicar línea por línea `animacion-inicio.js`,
 3. explicar línea por línea `auth.php`,
 4. o incluso convertir esta documentación en comentarios dentro del código para que cada archivo esté autoexplicado.
+
+---
+
+## 14) Configurar rutas con Google Maps
+
+El paso **Ruta** usa Google Routes API para calcular alternativas en auto con tráfico actual y consultar transporte público con salida ahora. El autobús solo se presenta cuando Google devuelve un tramo identificado como autobús. El mapa de rutas usa Google Maps JavaScript API; el mapa de resumen del itinerario continúa usando Leaflet/OpenStreetMap.
+
+### Requisitos de Google Cloud
+
+1. Crea o selecciona un proyecto de Google Cloud y configura una cuenta de facturación.
+2. Habilita **Routes API** y **Maps JavaScript API**.
+3. Crea dos claves distintas:
+   - Una para Routes API, usada únicamente desde PHP.
+   - Una para Maps JavaScript API, usada en el navegador. Esta clave es visible para el navegador, así que restríngela por referente HTTP y limita sus API a Maps JavaScript API.
+4. Restringe la clave de Routes API a Routes API y, cuando el servidor tenga una IP de salida fija, limita también las IP permitidas.
+
+### Configuración local con XAMPP
+
+En `C:\xampp\apache\conf\extra\httpd-xampp.conf`, agrega las siguientes líneas con tus propias claves:
+
+```apache
+SetEnv GOOGLE_MAPS_ROUTES_API_KEY "TU_CLAVE_RESTRINGIDA_DE_ROUTES_API"
+SetEnv GOOGLE_MAPS_BROWSER_API_KEY "TU_CLAVE_RESTRINGIDA_POR_REFERENTE"
+```
+
+Para desarrollo local, agrega `http://localhost/*` y `http://127.0.0.1/*` a los referentes permitidos de la clave del navegador. Agrega también el dominio de MIRAVIA cuando se publique. Reinicia Apache para que las variables de entorno tengan efecto. No guardes las claves en archivos versionados ni las compartas en el chat.
+
+El endpoint `api/google_routes.php` mantiene la clave de Routes API en el servidor. La clave de Maps JavaScript API se entrega al navegador porque Google Maps la necesita; debe tener restricciones por referente y por API. Sin la clave de Maps JavaScript API, el mapa usa OpenStreetMap y el botón calcula la ruta vial de auto con el servicio público OSRM. En ese modo no se consultan autobuses y origen/destinos se envían a OSRM.
+
+### Comportamiento y datos
+
+- Las rutas en auto pueden incluir alternativas; las estimaciones consideran tráfico y salida actual.
+- El transporte público se consulta por tramo si el itinerario tiene varias paradas, ya que la API de transporte no admite puntos intermedios.
+- Las distancias, duraciones, horarios y trazos de Google solo se usan durante la sesión actual; no se guardan en la lista de viajes. La ubicación del navegador se conserva localmente durante un máximo de 30 minutos.
+- Las solicitudes requieren conexión a Internet y pueden generar cargos según el uso y las condiciones vigentes de Google Maps Platform.
+- OSRM es solo una alternativa de desarrollo sin clave, ofrece rutas de auto y no tiene garantía de disponibilidad; para producción usa una instancia propia o un proveedor con condiciones de servicio adecuadas.
