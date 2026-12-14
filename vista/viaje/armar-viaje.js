@@ -309,8 +309,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const restaurantesDisponibles = restaurantesCatalogo.filter((opcion) =>
         coincideConZona(opcion, lugarSeleccionado || { nombre: zonaInicial, region: regionSeleccionada }, valorMunicipio)
     );
-    document.querySelector("#paso3 h2").textContent = `Paso 3 · Hospedaje para tu viaje por ${donde}`;
-    document.querySelector("#paso4 h2").textContent = `Paso 4 · Comida para tu viaje por ${donde}`;
+    document.querySelector("#paso2 h2").textContent = `Paso 2 · Hospedaje para tu viaje por ${donde}`;
+    document.querySelector("#paso3 h2").textContent = `Paso 3 · Comida para tu viaje por ${donde}`;
     const lugaresPrecargados = destinosIniciales.length
         ? destinosIniciales.map((nombre, indice) => {
             const lugar = lugaresDisponibles.find((opcion) =>
@@ -383,8 +383,8 @@ document.addEventListener("DOMContentLoaded", () => {
         pintarHoteles();
         pintarRestaurantes();
         const destinos = zonas.map((lugar) => lugar.nombre).join(", ");
-        document.querySelector("#paso3 h2").textContent = `Paso 3 · Hospedaje cerca de ${destinos}`;
-        document.querySelector("#paso4 h2").textContent = `Paso 4 · Comida cerca de ${destinos}`;
+        document.querySelector("#paso2 h2").textContent = `Paso 2 · Hospedaje cerca de ${destinos}`;
+        document.querySelector("#paso3 h2").textContent = `Paso 3 · Comida cerca de ${destinos}`;
         actualizarTotal();
     }
 
@@ -394,9 +394,9 @@ document.addEventListener("DOMContentLoaded", () => {
        PASOS
     ------------------------------------------ */
 
-    const TOTAL_PASOS = 6;
+    const TOTAL_PASOS = 5;
     const pasoSolicitado = Number(parametros.get("paso"));
-    let pasoActual = [1, 2, 3, 4, 5, 6].includes(pasoSolicitado) ? pasoSolicitado : 6;
+    let pasoActual = [1, 2, 3, 4, 5].includes(pasoSolicitado) ? pasoSolicitado : 5;
 
     const indicadores = Array.from(document.querySelectorAll(".paso-ind[data-paso]"));
     const pasos = indicadores.map((indicador) =>
@@ -409,7 +409,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function actualizarIndicadorItinerario() {
         const cantidad = plan.lugares.length;
-        itinerarioNavegacion.textContent =
+        if (itinerarioNavegacion) itinerarioNavegacion.textContent =
             `Itinerario: ${cantidad} lugar${cantidad === 1 ? "" : "es"}`;
     }
 
@@ -1120,7 +1120,8 @@ document.addEventListener("DOMContentLoaded", () => {
     function limpiarResumenRuta() {
         document.getElementById("rutaTiempoResumen").textContent = "Por calcular";
         document.getElementById("rutaDistanciaResumen").textContent = "Por calcular";
-        document.getElementById("rutaLlegadaResumen").textContent = "Por calcular";
+        const llegadaResumen = document.getElementById("rutaLlegadaResumen");
+        if (llegadaResumen) llegadaResumen.textContent = "Por calcular";
         document.getElementById("rutaDuracionCabecera").textContent = "Pendiente";
     }
 
@@ -1671,8 +1672,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 formatearDuracion(planRuta.duracionHoras);
             document.getElementById("rutaDistanciaResumen").textContent =
                 `${Math.round(planRuta.distanciaKm)} km`;
-            document.getElementById("rutaLlegadaResumen").textContent =
-                horaEstimadaLlegada(ruta.durationSeconds);
+            const llegadaResumen = document.getElementById("rutaLlegadaResumen");
+            if (llegadaResumen) {
+                llegadaResumen.textContent = horaEstimadaLlegada(ruta.durationSeconds);
+            }
             document.getElementById("rutaDuracionCabecera").textContent =
                 formatearDuracion(planRuta.duracionHoras);
 
@@ -2153,7 +2156,7 @@ document.addEventListener("DOMContentLoaded", () => {
         actualizarTotal();
     });
 
-    duracionViaje.addEventListener("input", () => {
+    duracionViaje?.addEventListener("input", () => {
         const cantidad = Number(duracionViaje.value);
         if (duracionViaje.value === "" || !Number.isFinite(cantidad)) return;
 
@@ -2164,7 +2167,7 @@ document.addEventListener("DOMContentLoaded", () => {
         actualizarTotal();
     });
 
-    viajerosDatosViaje.addEventListener("input", () => {
+    viajerosDatosViaje?.addEventListener("input", () => {
         const cantidad = Number(viajerosDatosViaje.value);
         if (viajerosDatosViaje.value === "" || !Number.isFinite(cantidad)) return;
 
@@ -2187,7 +2190,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             plan[propiedad] = Math.max(1, Math.min(maximo, Math.trunc(cantidad)));
             control.value = String(plan[propiedad]);
-            if (control === cantidadViajeros) viajerosDatosViaje.value = String(plan.viajeros);
+            if (control === cantidadViajeros && viajerosDatosViaje) {
+                viajerosDatosViaje.value = String(plan.viajeros);
+            }
             actualizarTotal();
         });
     });
@@ -2244,8 +2249,8 @@ document.addEventListener("DOMContentLoaded", () => {
     function pintarResumen() {
         resumenEstado.textContent = nombreDestino;
 
-        duracionViaje.value = String(plan.dias);
-        viajerosDatosViaje.value = String(plan.viajeros);
+        if (duracionViaje) duracionViaje.value = String(plan.dias);
+        if (viajerosDatosViaje) viajerosDatosViaje.value = String(plan.viajeros);
         cantidadViajeros.value = String(plan.viajeros);
         cantidadHabitaciones.value = String(plan.habitaciones);
         cantidadComidas.value = String(plan.comidas);
@@ -2307,11 +2312,10 @@ document.addEventListener("DOMContentLoaded", () => {
     ------------------------------------------ */
 
     const ETIQUETA_SIGUIENTE = {
-        1: "Siguiente · Datos del viaje",
-        2: "Siguiente · Elegir hospedaje",
-        3: "Siguiente · Elegir comida",
-        4: "Siguiente · Calcular ruta",
-        5: "Siguiente · Ver mi resumen"
+        1: "Siguiente · Elegir hospedaje",
+        2: "Siguiente · Elegir comida",
+        3: "Siguiente · Calcular ruta",
+        4: "Siguiente · Ver mi resumen"
     };
 
     function pintarPaso() {
@@ -2323,17 +2327,17 @@ document.addEventListener("DOMContentLoaded", () => {
             ind.classList.toggle("activo", seleccionado);
             ind.classList.toggle("actual", seleccionado);
         });
-        btnAtras.disabled = pasoActual === 1 || pasoActual === 6;
+        btnAtras.disabled = pasoActual === 1 || pasoActual === 5;
         btnSiguiente.textContent = ETIQUETA_SIGUIENTE[pasoActual];
         btnSiguiente.hidden = pasoActual === TOTAL_PASOS;
         if (pasoActual === 2) {
-            duracionViaje.value = String(plan.dias);
-            viajerosDatosViaje.value = String(plan.viajeros);
-        }
-        if (pasoActual === 6) {
-            pintarResumen();
+            if (duracionViaje) duracionViaje.value = String(plan.dias);
+            if (viajerosDatosViaje) viajerosDatosViaje.value = String(plan.viajeros);
         }
         if (pasoActual === 5) {
+            pintarResumen();
+        }
+        if (pasoActual === 4) {
             if (obtenerOrigenRecorrido()) {
                 recomendarTransporte();
             } else {
@@ -2341,7 +2345,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             window.setTimeout(inicializarMapaRuta, 100);
         }
-        if (pasoActual === 5 && mapaRuta) window.setTimeout(actualizarMarcadoresBaseRuta, 200);
+        if (pasoActual === 4 && mapaRuta) window.setTimeout(actualizarMarcadoresBaseRuta, 200);
         btnSiguiente.disabled = false;
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -2403,30 +2407,23 @@ document.addEventListener("DOMContentLoaded", () => {
             avisoSeleccion.textContent = "Elige al menos un destino para continuar";
             return false;
         }
-        if (pasoActual === 2 && (
-            !Number.isInteger(plan.dias) || plan.dias < 1 || plan.dias > 30 ||
-            !Number.isInteger(plan.viajeros) || plan.viajeros < 1 || plan.viajeros > 20
-        )) {
-            avisoSeleccion.textContent = "Indica una duración y una cantidad válida de viajeros para continuar.";
-            return false;
-        }
-        if (pasoActual === 3 && !plan.hotel) {
+        if (pasoActual === 2 && !plan.hotel) {
             if (hotelesDisponibles.length) {
                 avisoSeleccion.textContent = "Elige un hospedaje para continuar";
                 return false;
             }
         }
-        if (pasoActual === 4 && !plan.restaurante) {
+        if (pasoActual === 3 && !plan.restaurante) {
             if (restaurantesDisponibles.length) {
                 avisoSeleccion.textContent = "Elige un lugar para comer o continúa sin seleccionar uno";
                 return false;
             }
         }
-        if (pasoActual === 5 && !obtenerOrigenRecorrido()) {
+        if (pasoActual === 4 && !obtenerOrigenRecorrido()) {
             avisoSeleccion.textContent = "Activa la ubicación y calcula tu ruta antes de continuar.";
             return false;
         }
-        if (pasoActual === 5 && !planRuta.calculada) {
+        if (pasoActual === 4 && !planRuta.calculada) {
             avisoSeleccion.textContent = "Calcula la ruta antes de continuar";
             return false;
         }
