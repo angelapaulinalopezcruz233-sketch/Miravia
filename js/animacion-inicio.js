@@ -373,7 +373,7 @@ document.addEventListener("DOMContentLoaded", () => {
     /* ------------------------------------------
        SELECCIÓN DE ESTADO
        (js/selector-viaje.js emite "miravia:estado-elegido"
-        al tocar un círculo de colores)
+        al tocar un icono de estado)
     ------------------------------------------ */
 
     document.addEventListener("miravia:estado-elegido", (evento) => {
@@ -381,6 +381,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!valor) return;
         localStorage.setItem("miravia_estado", valor);
+        window.location.href = `vista/estados/estado.html?estado=${encodeURIComponent(valor)}`;
     });
 
     window.addEventListener("resize", () => {
