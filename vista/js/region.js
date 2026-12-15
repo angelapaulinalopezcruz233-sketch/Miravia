@@ -44,7 +44,16 @@
     const lugaresCatalogo = [
         ...catalogoGuardado,
         ...((estadoDatos && estadoDatos.lugares) || [])
-    ].filter((lugar) => claveRegion(lugar.region) === claveRegion(regionKey));
+    ].filter((lugar) => {
+        const tiposCatalogo = claveRegion([
+            lugar.tipoCodigo,
+            lugar.tipo,
+            lugar.categoria,
+            lugar.categoriaLugar
+        ].filter(Boolean).join(" "));
+        const esHospedajeOComida = /\b(hotel|hoteles|hospedaje|hospedajes|restaurante|restaurantes|comedor|comedores|comida)\b/.test(tiposCatalogo);
+        return !esHospedajeOComida && claveRegion(lugar.region) === claveRegion(regionKey);
+    });
     const lugaresUnicos = new Map();
     lugaresCatalogo.forEach((lugar) => {
         const clave = claveRegion(lugar.nombre);
@@ -504,12 +513,14 @@
                 }
             }
 
-            const establecimientosRegistrados = registrados.map((item) => ({
+            const atraccionesRegistradas = registrados
+                .filter((item) => item.tipo === "atraccion")
+                .map((item) => ({
                 id: item.id,
                 registrado: true,
-                tipoCodigo: item.tipo,
-                tipo: etiquetasTipo[item.tipo] || "Establecimiento",
-                categoria: categoriasTipo[item.tipo] || "cultura",
+                tipoCodigo: "atraccion",
+                tipo: etiquetasTipo.atraccion,
+                categoria: categoriasTipo.atraccion,
                 nombre: item.nombre,
                 descripcion: item.descripcion || "",
                 ubicacion: item.direccion || [item.municipio, item.estado].filter(Boolean).join(", "),
@@ -520,13 +531,13 @@
                 imagen: resolverImagenEstablecimiento(item),
                 lat: item.lat !== null && Number.isFinite(Number(item.lat)) ? Number(item.lat) : null,
                 lon: item.lng !== null && Number.isFinite(Number(item.lng)) ? Number(item.lng) : null
-            }));
+                }));
             lugares = [
                 ...atraccionesLocales.filter((lugar) =>
                     !municipioParam ||
                     claveRegion(lugar.municipio) === claveRegion(municipioParam)
                 ),
-                ...establecimientosRegistrados
+                ...atraccionesRegistradas
             ];
 
             reconstruirMarcadores();
