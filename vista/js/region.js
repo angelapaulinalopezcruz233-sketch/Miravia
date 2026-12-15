@@ -225,42 +225,31 @@
                 }
             }
 
-            const registrados = establecimientos.map((item) => {
-                const tipoCodigo = item.tipo === "hotel" || item.tipo === "restaurante"
-                    ? item.tipo
-                    : "atraccion";
-                const tipo = tipoCodigo === "hotel"
-                    ? "Hotel"
-                    : tipoCodigo === "restaurante"
-                        ? "Restaurante"
-                        : "Atracción";
-                const categoria = tipoCodigo === "hotel"
-                    ? "hospedaje"
-                    : tipoCodigo === "restaurante"
-                        ? "comida"
-                        : "actividades";
-                const imagen = item.imagen
-                    ? (/^https?:\/\//i.test(item.imagen) || item.imagen.startsWith("../")
-                        ? item.imagen
-                        : `../../${item.imagen}`)
-                    : imagenPorDefecto(tipoCodigo);
+            const registrados = establecimientos
+                .filter((item) => item.tipo === "atraccion")
+                .map((item) => {
+                    const imagen = item.imagen
+                        ? (/^https?:\/\//i.test(item.imagen) || item.imagen.startsWith("../")
+                            ? item.imagen
+                            : `../../${item.imagen}`)
+                        : imagenPorDefecto("atraccion");
 
-                return {
-                    nombre: item.nombre,
-                    descripcion: item.descripcion || "Establecimiento registrado en Miravia.",
-                    ubicacion: item.direccion || item.municipio || regionKey,
-                    municipio: item.municipio || "",
-                    region: regionKey,
-                    tipoCodigo,
-                    tipo,
-                    categoria,
-                    imagen,
-                    lat: Number(item.lat),
-                    lon: Number(item.lng),
-                    precio_desde: item.precio_desde,
-                    calificacion_promedio: item.calificacion_promedio
-                };
-            });
+                    return {
+                        nombre: item.nombre,
+                        descripcion: item.descripcion || "Establecimiento registrado en Miravia.",
+                        ubicacion: item.direccion || item.municipio || regionKey,
+                        municipio: item.municipio || "",
+                        region: regionKey,
+                        tipoCodigo: "atraccion",
+                        tipo: "Atracción",
+                        categoria: "actividades",
+                        imagen,
+                        lat: Number(item.lat),
+                        lon: Number(item.lng),
+                        precio_desde: item.precio_desde,
+                        calificacion_promedio: item.calificacion_promedio
+                    };
+                });
 
             const lugaresPorNombre = new Map(
                 lugares.map((lugar) => [claveRegion(lugar.nombre), lugar])
@@ -352,7 +341,7 @@
 
         sinResultados.hidden = visibles.length > 0;
         if (visibles.length === 0 && !buscador.value.trim() && municipioObjetivo) {
-            sinResultados.textContent = `Aún no hay hoteles, restaurantes o atracciones registrados por administradores en ${municipioObjetivo}.`;
+            sinResultados.textContent = `Aún no hay atracciones registradas por administradores en ${municipioObjetivo}.`;
         } else {
             sinResultados.textContent = "No encontramos lugares con esa búsqueda. Prueba con otro nombre.";
         }
@@ -377,7 +366,7 @@
         } else {
             document.getElementById("resumenNombre").textContent = municipioObjetivo || regionKey || nombreRegion;
             document.getElementById("resumenDescripcion").textContent = municipioObjetivo
-                ? `Hoteles, restaurantes y atracciones registrados específicamente en ${municipioObjetivo}.`
+                ? `Atracciones registradas específicamente en ${municipioObjetivo}.`
                 : "Lugares, experiencias y destinos para explorar.";
             document.getElementById("verTodosMapa").textContent = "Ver lugares →";
             document.getElementById("verTodosMapa").onclick = null;
