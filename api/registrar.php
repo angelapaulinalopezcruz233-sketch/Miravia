@@ -13,6 +13,20 @@ function responder(int $codigo, array $datos): void
     exit;
 }
 
+function generarNombreUsuario(string $correo): string
+{
+    $parteLocal = explode('@', $correo, 2)[0];
+    $base = preg_replace('/[^a-z0-9]+/', '-', strtolower($parteLocal));
+    $base = trim((string) $base, '-');
+    if ($base === '') {
+        $base = 'usuario';
+    }
+
+    $sufijo = bin2hex(random_bytes(4));
+    $base = mb_substr($base, 0, 50 - strlen($sufijo) - 1, 'UTF-8');
+    return $base . '-' . $sufijo;
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     responder(405, [
         'ok' => false,
@@ -109,15 +123,16 @@ try {
 
     $insertar = $pdo->prepare(
         'INSERT INTO usuarios
-            (rol_id, nombre, correo, contrasena)
+            (rol_id, nombre, nombre_usuario, correo, contrasena)
          VALUES
-            (:rol_id, :nombre, :correo, :contrasena)'
+            (:rol_id, :nombre, :nombre_usuario, :correo, :contrasena)'
     );
 
+    $nombreUsuario = generarNombreUsuario($correo);
     $insertar->execute([
         'rol_id' => $rolId,
         'nombre' => $nombre,
-
+        'nombre_usuario' => $nombreUsuario,
         'correo' => $correo,
         'contrasena' => $hash
     ]);

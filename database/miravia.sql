@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     rol_id TINYINT UNSIGNED NOT NULL,
     nombre VARCHAR(100) NOT NULL,
+    nombre_usuario VARCHAR(50) NOT NULL UNIQUE,
     correo VARCHAR(190) NOT NULL UNIQUE,
     contrasena VARCHAR(255) NOT NULL,
     activo TINYINT(1) NOT NULL DEFAULT 1,
@@ -71,7 +72,6 @@ CREATE TABLE IF NOT EXISTS establecimientos (
     imagen_principal VARCHAR(255) NULL,
     lat DECIMAL(9,6) NULL,
     lng DECIMAL(9,6) NULL,
-    imagen_principal VARCHAR(255) NULL,
     precio_desde DECIMAL(10,2) NULL,
     calificacion_promedio DECIMAL(3,2) NOT NULL DEFAULT 0.00,
     prioridad_manual TINYINT(1) NOT NULL DEFAULT 0,
@@ -226,11 +226,11 @@ INSERT INTO roles (id, nombre, descripcion) VALUES
 ON DUPLICATE KEY UPDATE descripcion = VALUES(descripcion);
 
 -- Cuentas iniciales. Contraseña: password. Cámbiala al iniciar el sistema.
-INSERT INTO usuarios (rol_id, nombre, correo, contrasena) VALUES
-    (1, 'Administrador MIRAVIA', 'admin@miravia.mx', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro7pY2gNw2cJ8D5c7xQ0cK7W'),
-    (3, 'Usuario de prueba', 'usuario@miravia.mx', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro7pY2gNw2cJ8D5c7xQ0cK7W'),
-    (2, 'Propietario de prueba', 'propietario@miravia.mx', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro7pY2gNw2cJ8D5c7xQ0cK7W')
-ON DUPLICATE KEY UPDATE correo = VALUES(correo);
+INSERT INTO usuarios (rol_id, nombre, nombre_usuario, correo, contrasena) VALUES
+    (1, 'Administrador MIRAVIA', 'admin', 'admin@miravia.mx', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro7pY2gNw2cJ8D5c7xQ0cK7W'),
+    (3, 'Usuario de prueba', 'usuario', 'usuario@miravia.mx', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro7pY2gNw2cJ8D5c7xQ0cK7W'),
+    (2, 'Propietario de prueba', 'propietario', 'propietario@miravia.mx', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro7pY2gNw2cJ8D5c7xQ0cK7W')
+ON DUPLICATE KEY UPDATE nombre_usuario = VALUES(nombre_usuario), correo = VALUES(correo);
 
 -- Catálogo de estados para el selector y el mapa.
 INSERT INTO estados (slug, nombre, capital, lat, lng) VALUES

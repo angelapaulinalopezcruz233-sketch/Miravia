@@ -19,7 +19,7 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-          href="../../estilo/armar-viaje.css?v=miravia-dashboard-5">
+          href="../../estilo/armar-viaje.css?v=miravia-dashboard-6">
 
 </head>
 
@@ -33,8 +33,10 @@
                 <a class="marca" href="../../inicio.html" aria-label="MIRAVIA, inicio">MIRAVIA</a>
                 <div class="cabecera-acciones">
                     <button class="btn-volver" type="button"
+                        aria-label="Volver a la página anterior"
                         onclick="history.length > 1 ? history.back() : (location.href = '../estados/estado.html?estado=' + encodeURIComponent(new URLSearchParams(location.search).get('estado') || ''))">
-                        ← Volver
+                        <span class="btn-volver-icono" aria-hidden="true">←</span>
+                        <span>Volver</span>
                     </button>
                 </div>
             </div>
