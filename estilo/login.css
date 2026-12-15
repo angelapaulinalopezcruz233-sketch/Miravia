@@ -156,15 +156,37 @@ input {
 .volver {
     display: inline-flex;
     align-items: center;
-    margin-bottom: clamp(42px, 7vh, 74px);
-    color: #475569;
+    min-height: 46px;
+    margin-bottom: 0;
+    padding: 10px 16px;
+    border: 2px solid #F59E0B;
+    border-radius: 14px;
+    background: #E8FBF6;
+    color: #0F766E;
     font-size: 0.92rem;
-    font-weight: 650;
+    font-weight: 800;
     text-decoration: none;
+    box-shadow: 0 4px 12px rgba(8, 127, 104, 0.12);
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
 }
 
 .volver:hover {
+    border-color: #0F9D9A;
+    background: #fff;
     color: #0f766e;
+    transform: translateY(-1px);
+}
+
+.volver:focus-visible {
+    outline: 3px solid #0F9D9A;
+    outline-offset: 3px;
+}
+
+.panel-visual > .volver {
+    position: relative;
+    z-index: 2;
+    align-self: flex-start;
+    margin: 16px 0 0;
 }
 
 .encabezado-formulario {

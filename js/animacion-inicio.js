@@ -87,9 +87,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const atmosfera = new THREE.Mesh(
         new THREE.SphereGeometry(15.55, 48, 48),
         new THREE.MeshBasicMaterial({
-            color: 0x7fd8d4,
+            color: 0x9feaff,
             transparent: true,
-            opacity: 0.14,
+            opacity: 0.21,
             side: THREE.BackSide
         })
     );
@@ -125,9 +125,9 @@ document.addEventListener("DOMContentLoaded", () => {
         geometriaEstrellas,
         new THREE.PointsMaterial({
             color: 0xf7fffb,
-            size: 0.12,
+            size: 0.14,
             transparent: true,
-            opacity: 0.78
+            opacity: 0.86
         })
     );
     escena.add(estrellas);

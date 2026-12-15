@@ -255,47 +255,34 @@ body {
 ========================================= */
 
 .volver {
-
-    display:
-        inline-flex;
-
-    align-items:
-        center;
-
-    gap:
-        8px;
-
-    color:
-        var(--green-dark);
-
-    text-decoration:
-        none;
-
-    font-size:
-        14px;
-
-    font-weight:
-        700;
-
-    margin-bottom:
-        28px;
-
-    transition:
-        0.3s;
-
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    margin-bottom: 14px;
+    padding: 10px 16px;
+    border: 2px solid #F59E0B;
+    border-radius: 14px;
+    background: #E8FBF6;
+    color: #0F766E;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(8, 127, 104, 0.12);
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
 }
-
 
 .volver:hover {
-
-    color:
-        var(--aqua);
-
-    transform:
-        translateX(-4px);
-
+    border-color: #0F9D9A;
+    background: #fff;
+    color: #0F766E;
+    transform: translateY(-1px);
 }
 
+.volver:focus-visible {
+    outline: 3px solid #0F9D9A;
+    outline-offset: 3px;
+}
 
 /* =========================================
    ENCABEZADO

@@ -2999,6 +2999,11 @@ body {
     margin: 0 0 8px;
 }
 
+.cabecera-acciones {
+    justify-content: flex-start;
+    margin: 0 0 8px;
+}
+
 .cabecera .marca {
     color: #FFFFFF;
     font-size: 15px;
@@ -3014,11 +3019,11 @@ body {
     min-width: 112px;
     min-height: 44px;
     padding: 10px 16px;
-    border: 2px solid #0F172A;
-    border-radius: 999px;
-    color: #0F172A;
-    background: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.24);
+    border: 2px solid #F59E0B;
+    border-radius: 14px;
+    color: #0F766E;
+    background: #E8FBF6;
+    box-shadow: 0 4px 12px rgba(8, 127, 104, 0.18);
     font-size: 16px;
     font-weight: 900;
     line-height: 1;
@@ -3026,13 +3031,32 @@ body {
 }
 
 .cabecera .btn-volver:hover {
-    color: #0F172A;
-    background: #E8FFFA;
-    border-color: #0F172A;
+    color: #0F766E;
+    background: #fff;
+    border-color: #0F9D9A;
 }
 
 .cabecera .btn-volver:focus-visible {
     outline: 3px solid #F59E0B;
+    outline-offset: 3px;
+}
+
+.btn-volver-final {
+    border: 2px solid #F59E0B;
+    border-radius: 14px;
+    background: #E8FBF6;
+    color: #0F766E;
+    font-weight: 800;
+}
+
+.btn-volver-final:hover {
+    border-color: #0F9D9A;
+    background: #fff;
+    color: #0F766E;
+}
+
+.btn-volver-final:focus-visible {
+    outline: 3px solid #0F9D9A;
     outline-offset: 3px;
 }
 

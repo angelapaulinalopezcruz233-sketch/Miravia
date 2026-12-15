@@ -19,7 +19,7 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-          href="../../estilo/armar-viaje.css?v=miravia-dashboard-7">
+          href="../../estilo/armar-viaje.css?v=miravia-dashboard-8">
 
 </head>
 
@@ -31,14 +31,14 @@
 
             <div class="cabecera-superior">
                 <a class="marca" href="../../inicio.html" aria-label="MIRAVIA, inicio">MIRAVIA</a>
-                <div class="cabecera-acciones">
-                    <button class="btn-volver" type="button"
-                        aria-label="Volver a la página anterior"
-                        onclick="history.length > 1 ? history.back() : (location.href = '../estados/estado.html?estado=' + encodeURIComponent(new URLSearchParams(location.search).get('estado') || ''))">
-                        <span class="btn-volver-icono" aria-hidden="true">←</span>
-                        <span>Volver</span>
-                    </button>
-                </div>
+            </div>
+            <div class="cabecera-acciones">
+                <button class="btn-volver" type="button"
+                    aria-label="Volver a la página anterior"
+                    onclick="history.length > 1 ? history.back() : (location.href = '../estados/estado.html?estado=' + encodeURIComponent(new URLSearchParams(location.search).get('estado') || ''))">
+                    <span class="btn-volver-icono" aria-hidden="true">←</span>
+                    <span>Volver</span>
+                </button>
             </div>
 
             <h1>Planea tu visita paso a paso</h1>
@@ -436,7 +436,7 @@
                         Guardar viaje
                     </button>
 
-                    <button class="btn btn-suave" id="btnVerEstado" type="button">
+                    <button class="btn btn-suave btn-volver-final" id="btnVerEstado" type="button">
                         Volver al estado
                     </button>
 

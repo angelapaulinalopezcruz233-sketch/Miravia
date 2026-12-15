@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Guardados | MIRAVIA</title>
-    <link rel="stylesheet" href="../../estilo/hoteles.css">
-    <link rel="stylesheet" href="../../estilo/guardados.css?v=viajes-guardados-3">
+    <link rel="stylesheet" href="../../estilo/hoteles.css?v=back-buttons-1">
+    <link rel="stylesheet" href="../../estilo/guardados.css?v=viajes-guardados-4">
 </head>
 <body>
     <header class="encabezado">
@@ -17,12 +17,11 @@
     </header>
 
     <main class="contenedor guardados-pagina">
-        <a class="volver" href="../../inicio.html?destinos=1">← Volver a destinos</a>
+        <a class="volver" href="../../inicio.html?destinos=1">← Volver al mapa</a>
         <section class="encabezado-pagina">
             <div>
-                <span class="etiqueta">📌 MIS GUARDADOS</span>
-                <h1>Favoritos y viajes</h1>
-                <p>Consulta tus lugares favoritos y revisa por separado los viajes que guardaste.</p>
+                <h1>Tu colección</h1>
+                <p>Lugares y planes, organizados en un solo sitio.</p>
             </div>
         </section>
         <p class="guardados-estado" id="guardadosEstado" role="status" aria-live="polite"></p>
@@ -30,29 +29,27 @@
             <div class="guardados-contenido">
                 <div class="guardados-tabs" role="tablist" aria-label="Contenido guardado">
                     <button class="guardados-tab activo" id="tabFavoritos" type="button" role="tab"
-                        aria-selected="true" aria-controls="panelFavoritos" data-panel="panelFavoritos">Mis favoritos</button>
+                        aria-selected="true" aria-controls="panelFavoritos" data-panel="panelFavoritos">Favoritos</button>
                     <button class="guardados-tab" id="tabViajes" type="button" role="tab"
-                        aria-selected="false" aria-controls="panelViajes" data-panel="panelViajes" tabindex="-1">Viajes guardados</button>
+                        aria-selected="false" aria-controls="panelViajes" data-panel="panelViajes" tabindex="-1">Viajes</button>
                 </div>
                 <section class="guardados-panel" id="panelFavoritos" role="tabpanel" aria-labelledby="tabFavoritos">
-                    <h2 class="guardados-seccion-titulo">Mis favoritos</h2>
-                    <h3 class="guardados-subtitulo" id="tituloLugaresGuardados">Lugares guardados</h3>
+                    <h3 class="guardados-subtitulo" id="tituloLugaresGuardados">Lugares en tu plan</h3>
                     <ul class="guardados-lista" id="guardadosLista"></ul>
-                    <h3 class="guardados-subtitulo" id="tituloFavoritosRapidos" hidden>Destinos favoritos</h3>
+                    <h3 class="guardados-subtitulo" id="tituloFavoritosRapidos" hidden>Otros destinos</h3>
                     <ul class="favoritos-rapidos-lista" id="favoritosRapidosLista" hidden></ul>
                     <div class="guardados-vacio" id="guardadosVacio" hidden>
-                        <h2>Aún no tienes favoritos</h2>
-                        <p>Explora un destino y guárdalo para encontrarlo aquí.</p>
+                        <h2>Todavía no hay lugares</h2>
+                        <p>Explora un destino y guárdalo para consultarlo aquí.</p>
                         <a class="guardados-explorar" href="../../inicio.html?destinos=1">Explorar destinos</a>
                     </div>
                 </section>
                 <section class="guardados-panel" id="panelViajes" role="tabpanel" aria-labelledby="tabViajes" hidden>
-                    <h2 class="guardados-seccion-titulo">Viajes guardados</h2>
-                    <p class="guardados-ayuda">Cada viaje conserva sus opciones y el presupuesto que calculaste al guardarlo.</p>
+                    <p class="guardados-ayuda">Consulta las opciones y el presupuesto de cada viaje.</p>
                     <ul class="viajes-guardados-lista" id="viajesGuardadosLista"></ul>
                     <div class="guardados-vacio" id="viajesVacio" hidden>
-                        <h2>Aún no has guardado viajes</h2>
-                        <p>Cuando guardes un viaje desde el planificador, aparecerá aquí con sus costos.</p>
+                        <h2>Todavía no hay planes</h2>
+                        <p>Guarda un viaje desde el planificador para consultar aquí sus detalles y costos.</p>
                         <a class="guardados-explorar" href="../../inicio.html?destinos=1">Planear un viaje</a>
                     </div>
                 </section>
@@ -256,7 +253,7 @@
                 favoritosRapidosLista.replaceChildren();
                 const totalFavoritos = plan.length + favoritosRapidos.length;
                 estado.textContent = totalFavoritos
-                    ? `${totalFavoritos} favorito${totalFavoritos === 1 ? "" : "s"} guardado${totalFavoritos === 1 ? "" : "s"}`
+                    ? `${totalFavoritos} favorito${totalFavoritos === 1 ? "" : "s"}`
                     : "";
                 vacio.hidden = totalFavoritos > 0;
                 lista.hidden = plan.length === 0;
@@ -373,13 +370,15 @@
                 viajesVacio.hidden = viajes.length > 0;
                 viajes.forEach((viaje, indice) => {
                     const registro = viaje && typeof viaje === "object" ? viaje : {};
+                    const lugares = Array.isArray(registro.lugares) ? registro.lugares : [];
                     const tarjeta = document.createElement("li");
                     tarjeta.className = "viaje-guardado";
 
                     const encabezado = document.createElement("div");
                     encabezado.className = "viaje-guardado-encabezado";
                     const titulo = document.createElement("h3");
-                    titulo.textContent = registro.nombre || registro.municipio || "Viaje guardado";
+                    titulo.textContent = registro.destinoRuta || lugares[lugares.length - 1] ||
+                        registro.municipio || registro.nombre || "Viaje guardado";
                     const ubicacion = document.createElement("p");
                     ubicacion.className = "viaje-guardado-meta";
                     ubicacion.textContent = [registro.municipio, registro.estado, registro.fecha].filter(Boolean).join(" · ");
@@ -428,7 +427,6 @@
                     detalles.className = "viaje-guardado-detalles";
                     detalles.id = idDetalles;
                     detalles.hidden = true;
-                    const lugares = Array.isArray(registro.lugares) ? registro.lugares : [];
                     const inicioRuta = registro.origenRuta || registro.origen || registro.puntoLlegada;
                     const destinoRuta = registro.destinoRuta || lugares[lugares.length - 1] ||
                         registro.municipio || registro.puntoLlegada;
