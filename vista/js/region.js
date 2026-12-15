@@ -140,7 +140,6 @@
     });
 
     const marcadores = new Map();
-    const marcadoresEstablecimientos = [];
     let lugares = municipioParam
         ? atraccionesLocales.filter((lugar) =>
             claveRegion(lugar.municipio) === claveRegion(municipioParam)
@@ -184,7 +183,7 @@
         });
     }
 
-    async function cargarMarcadoresEstablecimientos() {
+    async function cargarEstablecimientosReales() {
         try {
             let establecimientos = [];
             if (municipioObjetivo) {
@@ -226,34 +225,57 @@
                 }
             }
 
-            marcadoresEstablecimientos.forEach((marker) => mapa.removeLayer(marker));
-            marcadoresEstablecimientos.length = 0;
+            const registrados = establecimientos.map((item) => {
+                const tipoCodigo = item.tipo === "hotel" || item.tipo === "restaurante"
+                    ? item.tipo
+                    : "atraccion";
+                const tipo = tipoCodigo === "hotel"
+                    ? "Hotel"
+                    : tipoCodigo === "restaurante"
+                        ? "Restaurante"
+                        : "Atracción";
+                const categoria = tipoCodigo === "hotel"
+                    ? "hospedaje"
+                    : tipoCodigo === "restaurante"
+                        ? "comida"
+                        : "actividades";
+                const imagen = item.imagen
+                    ? (/^https?:\/\//i.test(item.imagen) || item.imagen.startsWith("../")
+                        ? item.imagen
+                        : `../../${item.imagen}`)
+                    : imagenPorDefecto(tipoCodigo);
 
-            establecimientos.forEach((item) => {
-                const lat = Number(item.lat);
-                const lon = Number(item.lng);
-                if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat === 0 || lon === 0) return;
-                const color = item.tipo === "hotel"
-                    ? "#0F9D9A"
-                    : item.tipo === "restaurante"
-                        ? "#E76F51"
-                        : "#457B9D";
-                const marker = L.circleMarker([lat, lon], {
-                    radius: 8,
-                    color: "#FFFFFF",
-                    weight: 2,
-                    fillColor: color,
-                    fillOpacity: 0.95
-                }).bindPopup(
-                    `<strong>${escapar(item.nombre)}</strong><br>` +
-                    `${escapar(item.tipo === "hotel" ? "Hotel" : item.tipo === "restaurante" ? "Restaurante" : "Atracción")}` +
-                    `${item.municipio ? `<br>${escapar(item.municipio)}` : ""}`
-                );
-                marker.addTo(mapa);
-                marcadoresEstablecimientos.push(marker);
+                return {
+                    nombre: item.nombre,
+                    descripcion: item.descripcion || "Establecimiento registrado en Miravia.",
+                    ubicacion: item.direccion || item.municipio || regionKey,
+                    municipio: item.municipio || "",
+                    region: regionKey,
+                    tipoCodigo,
+                    tipo,
+                    categoria,
+                    imagen,
+                    lat: Number(item.lat),
+                    lon: Number(item.lng),
+                    precio_desde: item.precio_desde,
+                    calificacion_promedio: item.calificacion_promedio
+                };
             });
+
+            const lugaresPorNombre = new Map(
+                lugares.map((lugar) => [claveRegion(lugar.nombre), lugar])
+            );
+            registrados.forEach((lugar) => {
+                const clave = claveRegion(lugar.nombre);
+                if (!clave) return;
+                const previo = lugaresPorNombre.get(clave);
+                lugaresPorNombre.set(clave, previo ? { ...previo, ...lugar } : lugar);
+            });
+            lugares = Array.from(lugaresPorNombre.values());
+            reconstruirMarcadores();
+            renderizar();
         } catch (error) {
-            console.warn("No se pudieron mostrar establecimientos en el mapa.", error);
+            console.warn("No se pudieron cargar los establecimientos registrados.", error);
         }
     }
 
@@ -448,6 +470,6 @@
     document.getElementById("resumenConteo").textContent = "Cargando lugares...";
     reconstruirMarcadores();
     renderizar();
-    void cargarMarcadoresEstablecimientos();
+    void cargarEstablecimientosReales();
     window.setTimeout(() => mapa.invalidateSize(), 100);
 })();
