@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- Página completa de lugares agregados al plan; permite consultarlos y quitarlos. -->
+<!-- Favoritos y viajes guardados del usuario. -->
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Guardados | MIRAVIA</title>
     <link rel="stylesheet" href="../../estilo/hoteles.css">
-    <link rel="stylesheet" href="../../estilo/guardados.css">
+    <link rel="stylesheet" href="../../estilo/guardados.css?v=viajes-guardados-3">
 </head>
 <body>
     <header class="encabezado">
@@ -20,51 +20,43 @@
         <a class="volver" href="../../inicio.html?destinos=1">← Volver a destinos</a>
         <section class="encabezado-pagina">
             <div>
-                <span class="etiqueta">📌 MI PLAN</span>
-                <h1>Lugares guardados</h1>
-                <p>Todos los lugares que agregaste a tu plan, reunidos en un solo sitio.</p>
+                <span class="etiqueta">📌 MIS GUARDADOS</span>
+                <h1>Favoritos y viajes</h1>
+                <p>Consulta tus lugares favoritos y revisa por separado los viajes que guardaste.</p>
             </div>
         </section>
         <p class="guardados-estado" id="guardadosEstado" role="status" aria-live="polite"></p>
         <div class="guardados-layout">
             <div class="guardados-contenido">
-                <ul class="guardados-lista" id="guardadosLista"></ul>
-                <div class="guardados-vacio" id="guardadosVacio" hidden>
-                    <h2>Aún no tienes lugares guardados</h2>
-                    <p>Explora un destino y pulsa “Agregar a mi plan” en sus detalles para verlo aquí.</p>
-                    <a class="guardados-explorar" href="../../inicio.html?destinos=1">Explorar destinos</a>
+                <div class="guardados-tabs" role="tablist" aria-label="Contenido guardado">
+                    <button class="guardados-tab activo" id="tabFavoritos" type="button" role="tab"
+                        aria-selected="true" aria-controls="panelFavoritos" data-panel="panelFavoritos">Mis favoritos</button>
+                    <button class="guardados-tab" id="tabViajes" type="button" role="tab"
+                        aria-selected="false" aria-controls="panelViajes" data-panel="panelViajes" tabindex="-1">Viajes guardados</button>
                 </div>
+                <section class="guardados-panel" id="panelFavoritos" role="tabpanel" aria-labelledby="tabFavoritos">
+                    <h2 class="guardados-seccion-titulo">Mis favoritos</h2>
+                    <h3 class="guardados-subtitulo" id="tituloLugaresGuardados">Lugares guardados</h3>
+                    <ul class="guardados-lista" id="guardadosLista"></ul>
+                    <h3 class="guardados-subtitulo" id="tituloFavoritosRapidos" hidden>Destinos favoritos</h3>
+                    <ul class="favoritos-rapidos-lista" id="favoritosRapidosLista" hidden></ul>
+                    <div class="guardados-vacio" id="guardadosVacio" hidden>
+                        <h2>Aún no tienes favoritos</h2>
+                        <p>Explora un destino y guárdalo para encontrarlo aquí.</p>
+                        <a class="guardados-explorar" href="../../inicio.html?destinos=1">Explorar destinos</a>
+                    </div>
+                </section>
+                <section class="guardados-panel" id="panelViajes" role="tabpanel" aria-labelledby="tabViajes" hidden>
+                    <h2 class="guardados-seccion-titulo">Viajes guardados</h2>
+                    <p class="guardados-ayuda">Cada viaje conserva sus opciones y el presupuesto que calculaste al guardarlo.</p>
+                    <ul class="viajes-guardados-lista" id="viajesGuardadosLista"></ul>
+                    <div class="guardados-vacio" id="viajesVacio" hidden>
+                        <h2>Aún no has guardado viajes</h2>
+                        <p>Cuando guardes un viaje desde el planificador, aparecerá aquí con sus costos.</p>
+                        <a class="guardados-explorar" href="../../inicio.html?destinos=1">Planear un viaje</a>
+                    </div>
+                </section>
             </div>
-
-            <aside class="plan-lateral" aria-label="Mi plan actual">
-                <div class="plan-decoracion plan-decoracion-izq">🌿</div>
-                <div class="plan-decoracion plan-decoracion-der">📍</div>
-                <h2>Mi Plan Actual</h2>
-                <div class="plan-timeline" aria-label="Progreso del plan">
-                    <span class="plan-punto plan-punto-verde"></span>
-                    <span class="plan-linea"></span>
-                    <span class="plan-punto plan-punto-verde"></span>
-                    <span class="plan-linea"></span>
-                    <span class="plan-punto plan-punto-rojo"></span>
-                </div>
-                <div class="plan-dias" role="tablist" aria-label="Días del plan">
-                    <button type="button" class="plan-dia activo" role="tab" aria-selected="true" data-dia="1">✓ Día 1</button>
-                    <button type="button" class="plan-dia" role="tab" aria-selected="false" data-dia="2">Día 2</button>
-                </div>
-                <div class="plan-mapa" aria-label="Minimapa del plan">
-                    <svg viewBox="0 0 230 155" role="img" aria-label="Ruta de los lugares seleccionados">
-                        <path class="plan-ruta-aguamarina" d="M18 116 C54 116, 54 48, 91 48 S128 118, 164 118 S188 82, 212 82"></path>
-                        <path class="plan-ruta" d="M18 116 C54 116, 54 48, 91 48 S128 118, 164 118 S188 82, 212 82"></path>
-                        <g class="plan-pines">
-                            <circle cx="18" cy="116" r="7"></circle>
-                            <circle cx="91" cy="48" r="7"></circle>
-                            <circle cx="164" cy="118" r="7"></circle>
-                            <circle cx="212" cy="82" r="7"></circle>
-                        </g>
-                    </svg>
-                </div>
-                <p class="plan-subtexto" id="planSubtexto">Tienes <strong>0 lugares</strong> listos para agendar</p>
-            </aside>
         </div>
     </main>
 
@@ -76,14 +68,21 @@
             const clavePlan = "miravia_plan";
             const lista = document.getElementById("guardadosLista");
             const vacio = document.getElementById("guardadosVacio");
+            const tituloLugaresGuardados = document.getElementById("tituloLugaresGuardados");
+            const favoritosRapidosLista = document.getElementById("favoritosRapidosLista");
+            const tituloFavoritosRapidos = document.getElementById("tituloFavoritosRapidos");
+            const viajesLista = document.getElementById("viajesGuardadosLista");
+            const viajesVacio = document.getElementById("viajesVacio");
             const estado = document.getElementById("guardadosEstado");
-            const planSubtexto = document.getElementById("planSubtexto");
             const lugaresOaxaca = DATOS_ESTADOS.obtener("oaxaca").lugares || [];
             const normalizarTitulo = (titulo) => String(titulo || "")
                 .normalize("NFD")
                 .replace(/[\u0300-\u036f]/g, "")
                 .trim()
                 .toLocaleLowerCase("es");
+            const nombreDeFavorito = (favorito) => typeof favorito === "string"
+                ? favorito
+                : favorito && (favorito.titulo || favorito.nombre) || "";
 
             const imagenesDestinos = {
                 "Monte Albán": "../../img/lugares/monte-alban.png",
@@ -119,12 +118,6 @@
                 return imagenesDestinos[titulo] || "../../img/lugares/atractivo.png";
             }
 
-            function actualizarPanel(plan) {
-                const cantidad = plan.length;
-                planSubtexto.innerHTML =
-                    `Tienes <strong>${cantidad} lugar${cantidad === 1 ? "" : "es"}</strong> listo${cantidad === 1 ? "" : "s"} para agendar`;
-            }
-
             // Valida el formato de almacenamiento antes de dibujar la lista.
             function leerPlan() {
                 const contenido = localStorage.getItem(clavePlan);
@@ -134,139 +127,165 @@
                 return plan;
             }
 
-            // Actualiza el contador, las tarjetas y el estado vacío de la página.
+            function leerFavoritosRapidos(plan) {
+                const contenido = localStorage.getItem("miravia_favoritos");
+                if (!contenido) return [];
+                const favoritos = JSON.parse(contenido);
+                if (!Array.isArray(favoritos)) throw new Error("El formato de la lista de favoritos no es válido.");
+                const titulosGuardados = new Set(plan.map((lugar) => normalizarTitulo(lugar && lugar.titulo)));
+                const vistos = new Set();
+                return favoritos
+                    .map((favorito, indice) => ({
+                        indice,
+                        nombre: nombreDeFavorito(favorito),
+                        datos: favorito && typeof favorito === "object" ? favorito : {}
+                    }))
+                    .filter((favorito) => {
+                        const clave = normalizarTitulo(favorito.nombre);
+                        if (!clave || titulosGuardados.has(clave) || vistos.has(clave)) return false;
+                        vistos.add(clave);
+                        return true;
+                    });
+            }
+
+            function crearTarjetaFavorito(lugar, nombre, indice) {
+                const datosLugar = lugar && typeof lugar === "object" ? lugar : {};
+                const favorito = { ...datosLugar, titulo: nombre };
+                const tarjeta = document.createElement("li");
+                tarjeta.className = "guardado-item";
+
+                const foto = document.createElement("img");
+                foto.className = "guardado-foto";
+                foto.src = imagenLugar(favorito);
+                foto.alt = `Fotografía de ${nombre}`;
+                foto.loading = "lazy";
+
+                const contenido = document.createElement("div");
+                contenido.className = "guardado-contenido";
+                const titulo = document.createElement("h2");
+                titulo.textContent = nombre;
+                contenido.appendChild(titulo);
+
+                const categoria = favorito.categoria === "hotel"
+                    ? "Hospedaje"
+                    : favorito.categoria === "restaurante"
+                        ? "Comida"
+                        : "Atracción";
+                const estadoLugar = String(favorito.estado || "Oaxaca");
+                const meta = document.createElement("p");
+                meta.className = "guardado-meta";
+                meta.textContent = `${categoria} · ${estadoLugar.charAt(0).toUpperCase()}${estadoLugar.slice(1)}`;
+                contenido.appendChild(meta);
+
+                if (favorito.calificacion) {
+                    const calificacion = document.createElement("span");
+                    calificacion.className = "guardado-calificacion";
+                    calificacion.textContent = `⭐ ${favorito.calificacion}`;
+                    contenido.appendChild(calificacion);
+                }
+
+                const descripcion = document.createElement("p");
+                descripcion.className = "guardado-descripcion";
+                descripcion.textContent = favorito.descripcion ||
+                    `${nombre} es uno de los lugares destacados de tu viaje.`;
+                contenido.appendChild(descripcion);
+
+                const estadoPlan = String(
+                    favorito.estado || localStorage.getItem("miravia_estado") || "oaxaca"
+                ).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                    .trim().toLocaleLowerCase("es").replace(/\s+/g, "-");
+                const parametrosPlan = new URLSearchParams({
+                    estado: estadoPlan,
+                    paso: "1"
+                });
+                if (favorito.region) parametrosPlan.set("region", favorito.region);
+                if (favorito.municipio) parametrosPlan.set("municipio", favorito.municipio);
+                if (nombre) parametrosPlan.set("lugar", nombre);
+                const valorLatitud = favorito.lat;
+                const valorLongitud = favorito.lon !== undefined ? favorito.lon : favorito.lng;
+                const latitud = Number(valorLatitud);
+                const longitud = Number(valorLongitud);
+                if (valorLatitud !== undefined && valorLatitud !== null && valorLatitud !== "" &&
+                    valorLongitud !== undefined && valorLongitud !== null && valorLongitud !== "" &&
+                    Number.isFinite(latitud) && Number.isFinite(longitud)) {
+                    parametrosPlan.set("lat", String(latitud));
+                    parametrosPlan.set("lon", String(longitud));
+                }
+
+                const planear = document.createElement("a");
+                planear.className = "guardado-planear";
+                planear.href = `../viaje/armar-viaje.html?${parametrosPlan.toString()}`;
+                planear.textContent = "Planear viaje";
+                planear.setAttribute("aria-label", `Planear un viaje a ${nombre}`);
+
+                const eliminar = document.createElement("button");
+                eliminar.type = "button";
+                eliminar.className = "guardado-quitar";
+                eliminar.dataset.indice = String(indice);
+                eliminar.textContent = "Eliminar";
+                eliminar.setAttribute("aria-label", `Eliminar ${nombre} de favoritos`);
+
+                const acciones = document.createElement("div");
+                acciones.className = "guardado-acciones";
+                acciones.append(planear, eliminar);
+                tarjeta.append(foto, contenido, acciones);
+                return tarjeta;
+            }
+
+            // Actualiza las tarjetas y los estados vacíos de la página.
             function renderizarPlan() {
                 let plan;
+                let favoritosRapidos;
                 try {
                     plan = leerPlan();
+                    favoritosRapidos = leerFavoritosRapidos(plan);
                 } catch (error) {
-                    console.error("No se pudo leer la lista de lugares guardados.", error);
-                    estado.textContent = "No se pudo cargar tu lista guardada. Revisa el almacenamiento del navegador.";
+                    console.error("No se pudieron leer tus lugares favoritos.", error);
+                    estado.textContent = "No se pudieron cargar tus favoritos. Revisa el almacenamiento del navegador.";
                     lista.replaceChildren();
+                    favoritosRapidosLista.replaceChildren();
+                    lista.hidden = true;
+                    favoritosRapidosLista.hidden = true;
+                    tituloFavoritosRapidos.hidden = true;
+                    tituloLugaresGuardados.hidden = true;
                     vacio.hidden = true;
                     return;
                 }
 
                 lista.replaceChildren();
-                estado.textContent = plan.length
-                    ? `${plan.length} lugar${plan.length === 1 ? "" : "es"} guardado${plan.length === 1 ? "" : "s"}`
+                favoritosRapidosLista.replaceChildren();
+                const totalFavoritos = plan.length + favoritosRapidos.length;
+                estado.textContent = totalFavoritos
+                    ? `${totalFavoritos} favorito${totalFavoritos === 1 ? "" : "s"} guardado${totalFavoritos === 1 ? "" : "s"}`
                     : "";
-                actualizarPanel(plan);
-                vacio.hidden = plan.length > 0;
+                vacio.hidden = totalFavoritos > 0;
                 lista.hidden = plan.length === 0;
+                tituloLugaresGuardados.hidden = plan.length === 0;
+                favoritosRapidosLista.hidden = favoritosRapidos.length === 0;
+                tituloFavoritosRapidos.hidden = favoritosRapidos.length === 0;
 
                 plan.forEach((lugar, indice) => {
-                    const tarjeta = document.createElement("li");
-                    tarjeta.className = "guardado-item";
+                    const nombre = nombreDeFavorito(lugar) || "Lugar guardado";
+                    lista.appendChild(crearTarjetaFavorito(lugar, nombre, indice));
+                });
 
-                    const foto = document.createElement("img");
-                    foto.className = "guardado-foto";
-                    foto.src = imagenLugar(lugar);
-                    foto.alt = lugar && lugar.titulo ? `Fotografía de ${lugar.titulo}` : "Lugar turístico";
-                    foto.loading = "lazy";
-
-                    const contenido = document.createElement("div");
-                    contenido.className = "guardado-contenido";
-                    const titulo = document.createElement("h2");
-                    titulo.textContent = lugar && lugar.titulo ? lugar.titulo : "Lugar guardado";
-                    contenido.appendChild(titulo);
-
-                    const categoria = lugar && lugar.categoria === "hotel"
-                        ? "Hospedaje"
-                        : lugar && lugar.categoria === "restaurante"
-                            ? "Comida"
-                            : "Atracción";
-                    const ubicacion = lugar && lugar.estado
-                        ? lugar.estado.charAt(0).toUpperCase() + lugar.estado.slice(1)
-                        : "Oaxaca";
-                    const meta = document.createElement("p");
-                    meta.className = "guardado-meta";
-                    meta.textContent = `${categoria} · ${ubicacion}`;
-                    contenido.appendChild(meta);
-
-                    if (lugar && lugar.calificacion) {
-                        const calificacion = document.createElement("span");
-                        calificacion.className = "guardado-calificacion";
-                        calificacion.textContent = `⭐ ${lugar.calificacion}`;
-                        contenido.appendChild(calificacion);
-                    }
-
-                    const descripcion = document.createElement("p");
-                    descripcion.className = "guardado-descripcion";
-                    descripcion.textContent =
-                        lugar && lugar.descripcion
-                            ? lugar.descripcion
-                            : `${titulo.textContent} es uno de los lugares destacados de tu viaje.`;
-                    contenido.appendChild(descripcion);
-
-                    const quitar = document.createElement("button");
-                    quitar.type = "button";
-                    quitar.className = "guardado-quitar";
-                    quitar.dataset.indice = String(indice);
-                    quitar.innerHTML = '<span aria-hidden="true">🗑</span> Quitar';
-                    quitar.setAttribute("aria-label", `Quitar ${titulo.textContent} de Guardados`);
-
-                    const agregar = document.createElement("button");
-                    agregar.type = "button";
-                    agregar.className = "guardado-agregar";
-                    agregar.dataset.indice = String(indice);
-                    agregar.innerHTML = '+ Agregar a mi plan <span aria-hidden="true">⊕</span>';
-                    agregar.setAttribute("aria-label", `Agregar ${titulo.textContent} al plan`);
-
-                    const visitar = document.createElement("button");
-                    visitar.type = "button";
-                    visitar.className = "guardado-visitar";
-                    visitar.dataset.indice = String(indice);
-                    visitar.innerHTML = '<span aria-hidden="true">📍</span> Visitar';
-                    visitar.setAttribute("aria-label", `Ver ${titulo.textContent} en el mapa`);
-
-                    const acciones = document.createElement("div");
-                    acciones.className = "guardado-acciones";
-                    acciones.append(agregar, quitar, visitar);
-                    tarjeta.append(foto, contenido, acciones);
-                    lista.appendChild(tarjeta);
+                favoritosRapidos.forEach((favorito) => {
+                    const catalogado = lugaresOaxaca.find((lugar) =>
+                        normalizarTitulo(lugar.nombre) === normalizarTitulo(favorito.nombre)
+                    );
+                    const datosFavorito = {
+                        ...(catalogado || {}),
+                        ...favorito.datos,
+                        titulo: favorito.nombre
+                    };
+                    favoritosRapidosLista.appendChild(
+                        crearTarjetaFavorito(datosFavorito, favorito.nombre, favorito.indice)
+                    );
                 });
             }
 
             // Elimina el lugar seleccionado y vuelve a pintar la lista persistida.
             lista.addEventListener("click", (evento) => {
-                const agregar = evento.target.closest(".guardado-agregar");
-                if (agregar) {
-                    try {
-                        const lugar = leerPlan()[Number(agregar.dataset.indice)];
-                        if (!lugar) throw new Error("No encontramos el lugar seleccionado.");
-                        agregar.textContent = "✓ Agregado";
-                        agregar.classList.add("guardado-agregado");
-                        actualizarPanel(leerPlan());
-                        estado.textContent = `${lugar.titulo} quedó listo en tu plan actual.`;
-                    } catch (error) {
-                        console.error("No se pudo agregar el lugar al plan.", error);
-                        estado.textContent = "No se pudo actualizar el plan. Inténtalo de nuevo.";
-                    }
-                    return;
-                }
-
-                const visitar = evento.target.closest(".guardado-visitar");
-                if (visitar) {
-                    try {
-                        const lugar = leerPlan()[Number(visitar.dataset.indice)];
-                        if (!lugar) throw new Error("No encontramos el lugar seleccionado.");
-                        const estadoLugar = lugar.estado || localStorage.getItem("miravia_estado") || "oaxaca";
-                        const parametros = new URLSearchParams({ estado: estadoLugar });
-                        if (lugar.region) parametros.set("region", lugar.region);
-                        if (lugar.municipio) parametros.set("municipio", lugar.municipio);
-                        if (typeof lugar.lat === "number" && typeof lugar.lon === "number") {
-                            parametros.set("lat", String(lugar.lat));
-                            parametros.set("lon", String(lugar.lon));
-                        }
-                        parametros.set("lugar", lugar.titulo || "");
-                        window.location.href = `../estados/estado.html?${parametros.toString()}`;
-                    } catch (error) {
-                        console.error("No se pudo abrir el lugar.", error);
-                        estado.textContent = "No se pudo abrir el lugar en el mapa.";
-                    }
-                    return;
-                }
                 const boton = evento.target.closest(".guardado-quitar");
                 if (!boton) return;
                 let contenidoPlanAnterior = null;
@@ -277,18 +296,19 @@
                     contenidoFavoritosAnterior = localStorage.getItem("miravia_favoritos");
                     const plan = leerPlan();
                     const lugar = plan.splice(Number(boton.dataset.indice), 1)[0];
+                    if (!lugar) throw new Error("No encontramos el favorito seleccionado.");
                     const favoritos = contenidoFavoritosAnterior ? JSON.parse(contenidoFavoritosAnterior) : [];
                     if (!Array.isArray(favoritos)) {
                         throw new Error("El formato de la lista de favoritos no es válido.");
                     }
                     const favoritosActualizados = favoritos.filter((favorito) =>
-                        normalizarTitulo(favorito) !== normalizarTitulo(lugar && lugar.titulo)
+                        normalizarTitulo(nombreDeFavorito(favorito)) !== normalizarTitulo(lugar && lugar.titulo)
                     );
                     escrituraIniciada = true;
                     localStorage.setItem(clavePlan, JSON.stringify(plan));
                     localStorage.setItem("miravia_favoritos", JSON.stringify(favoritosActualizados));
                     renderizarPlan();
-                    estado.textContent = `${lugar && lugar.titulo ? lugar.titulo : "El lugar"} se quitó de Guardados.`;
+                    estado.textContent = `${nombreDeFavorito(lugar) || "El lugar"} se eliminó de tus favoritos.`;
                 } catch (error) {
                     if (escrituraIniciada) {
                         try {
@@ -305,20 +325,194 @@
                 }
             });
 
-            document.querySelectorAll(".plan-dia").forEach((boton) => {
-                boton.addEventListener("click", () => {
-                    document.querySelectorAll(".plan-dia").forEach((dia) => {
-                        dia.classList.remove("activo");
-                        dia.setAttribute("aria-selected", "false");
-                        dia.textContent = dia.dataset.dia === "1" ? "Día 1" : "Día 2";
+            favoritosRapidosLista.addEventListener("click", (evento) => {
+                const boton = evento.target.closest(".guardado-quitar");
+                if (!boton) return;
+                try {
+                    const contenido = localStorage.getItem("miravia_favoritos");
+                    const favoritos = contenido ? JSON.parse(contenido) : [];
+                    if (!Array.isArray(favoritos)) throw new Error("El formato de la lista de favoritos no es válido.");
+                    const favorito = favoritos.splice(Number(boton.dataset.indice), 1)[0];
+                    if (favorito === undefined) throw new Error("No encontramos el favorito seleccionado.");
+                    localStorage.setItem("miravia_favoritos", JSON.stringify(favoritos));
+                    renderizarPlan();
+                    estado.textContent = `${nombreDeFavorito(favorito)} se eliminó de tus favoritos.`;
+                } catch (error) {
+                    console.error("No se pudo quitar el favorito.", error);
+                    estado.textContent = "No se pudo quitar el favorito. Inténtalo de nuevo.";
+                }
+            });
+
+            function agregarDetalle(detalles, etiqueta, valor) {
+                if (valor === undefined || valor === null || valor === "") return;
+                if (Array.isArray(valor) && valor.length === 0) return;
+                const fila = document.createElement("div");
+                fila.className = "viaje-detalle";
+                const nombre = document.createElement("dt");
+                nombre.textContent = etiqueta;
+                const contenido = document.createElement("dd");
+                contenido.textContent = Array.isArray(valor) ? valor.join(", ") : String(valor);
+                fila.append(nombre, contenido);
+                detalles.appendChild(fila);
+            }
+
+            function renderizarViajes() {
+                viajesLista.replaceChildren();
+                let viajes;
+                try {
+                    const contenido = localStorage.getItem("miravia_viajes");
+                    viajes = contenido ? JSON.parse(contenido) : [];
+                    if (!Array.isArray(viajes)) throw new Error("El formato de la lista de viajes no es válido.");
+                } catch (error) {
+                    console.error("No se pudieron leer los viajes guardados.", error);
+                    viajesVacio.hidden = true;
+                    estado.textContent = "No se pudieron cargar tus viajes guardados. Revisa el almacenamiento del navegador.";
+                    return;
+                }
+
+                viajesVacio.hidden = viajes.length > 0;
+                viajes.forEach((viaje, indice) => {
+                    const registro = viaje && typeof viaje === "object" ? viaje : {};
+                    const tarjeta = document.createElement("li");
+                    tarjeta.className = "viaje-guardado";
+
+                    const encabezado = document.createElement("div");
+                    encabezado.className = "viaje-guardado-encabezado";
+                    const titulo = document.createElement("h3");
+                    titulo.textContent = registro.nombre || registro.municipio || "Viaje guardado";
+                    const ubicacion = document.createElement("p");
+                    ubicacion.className = "viaje-guardado-meta";
+                    ubicacion.textContent = [registro.municipio, registro.estado, registro.fecha].filter(Boolean).join(" · ");
+                    encabezado.append(titulo, ubicacion);
+
+                    const total = document.createElement("p");
+                    total.className = "viaje-guardado-total";
+                    const etiquetaTotal = document.createElement("span");
+                    etiquetaTotal.textContent = "Total estimado";
+                    const montoTotal = document.createElement("strong");
+                    montoTotal.textContent = registro.total || "Sin total guardado";
+                    total.append(etiquetaTotal, montoTotal);
+
+                    const botonDetalle = document.createElement("button");
+                    botonDetalle.type = "button";
+                    botonDetalle.className = "viaje-guardado-detalle-boton";
+                    botonDetalle.textContent = "Ver más información";
+                    botonDetalle.setAttribute("aria-expanded", "false");
+                    const idDetalles = `viajeDetalles${indice}`;
+                    botonDetalle.setAttribute("aria-controls", idDetalles);
+
+                    const tieneIdentificador = registro.id !== undefined && registro.id !== null &&
+                        String(registro.id).trim() !== "";
+                    const parametrosEdicion = new URLSearchParams({
+                        editarViaje: tieneIdentificador ? String(registro.id) : `indice:${indice}`,
+                        paso: "1"
                     });
-                    boton.classList.add("activo");
-                    boton.setAttribute("aria-selected", "true");
-                    boton.textContent = `✓ Día ${boton.dataset.dia}`;
+                    const editar = document.createElement("a");
+                    editar.className = "viaje-guardado-editar";
+                    editar.href = `../viaje/armar-viaje.html?${parametrosEdicion.toString()}`;
+                    editar.textContent = "Editar";
+                    editar.setAttribute("aria-label", `Editar el viaje a ${titulo.textContent}`);
+
+                    const eliminar = document.createElement("button");
+                    eliminar.type = "button";
+                    eliminar.className = "viaje-guardado-eliminar";
+                    eliminar.dataset.indice = String(indice);
+                    eliminar.textContent = "Eliminar";
+                    eliminar.setAttribute("aria-label", `Eliminar el viaje a ${titulo.textContent}`);
+
+                    const acciones = document.createElement("div");
+                    acciones.className = "viaje-guardado-acciones";
+                    acciones.append(editar, botonDetalle, eliminar);
+
+                    const detalles = document.createElement("dl");
+                    detalles.className = "viaje-guardado-detalles";
+                    detalles.id = idDetalles;
+                    detalles.hidden = true;
+                    const lugares = Array.isArray(registro.lugares) ? registro.lugares : [];
+                    const inicioRuta = registro.origenRuta || registro.origen || registro.puntoLlegada;
+                    const destinoRuta = registro.destinoRuta || lugares[lugares.length - 1] ||
+                        registro.municipio || registro.puntoLlegada;
+                    agregarDetalle(detalles, "Inicio del viaje", inicioRuta);
+                    agregarDetalle(detalles, "Destino del viaje", destinoRuta);
+                    agregarDetalle(detalles, "Transporte", registro.transporte);
+                    agregarDetalle(detalles, "Duración", registro.dias ? `${registro.dias} día${registro.dias === 1 ? "" : "s"}` : "");
+                    agregarDetalle(detalles, "Viajeros", registro.viajeros);
+                    agregarDetalle(detalles, "Comidas por viajero", registro.comidas);
+                    agregarDetalle(detalles, "Hospedaje", registro.hotel);
+                    agregarDetalle(detalles, "Noches / habitaciones", registro.noches ? `${registro.noches} / ${registro.habitaciones || 1}` : "");
+                    agregarDetalle(detalles, "Precio por noche", registro.precioPorNoche);
+                    agregarDetalle(detalles, "Costo de hospedaje", registro.costoHospedaje);
+                    agregarDetalle(detalles, "Restaurante", registro.restaurante);
+                    agregarDetalle(detalles, "Costo de comidas", registro.costoComidas);
+                    const esAutoPropio = registro.modo === "DRIVE" ||
+                        registro.transporte === "Auto propio" || registro.transporte === "Auto";
+                    agregarDetalle(detalles, "Costo de traslado", esAutoPropio ? "" : registro.costoTraslado);
+                    const gasolina = Number(registro.costoGasolina);
+                    const costoGasolina = Number.isFinite(gasolina)
+                        ? gasolina > 0 ? `$${gasolina.toLocaleString("es-MX")} MXN` : ""
+                        : registro.costoGasolina;
+                    agregarDetalle(detalles, "Costo de gasolina", costoGasolina);
+                    agregarDetalle(detalles, "Lugares incluidos", registro.lugares);
+
+                    botonDetalle.addEventListener("click", () => {
+                        const abierto = botonDetalle.getAttribute("aria-expanded") === "true";
+                        botonDetalle.setAttribute("aria-expanded", String(!abierto));
+                        botonDetalle.textContent = abierto ? "Ver más información" : "Ocultar información";
+                        detalles.hidden = abierto;
+                    });
+
+                    tarjeta.append(encabezado, total, acciones, detalles);
+                    viajesLista.appendChild(tarjeta);
+                });
+            }
+
+            viajesLista.addEventListener("click", (evento) => {
+                const boton = evento.target.closest(".viaje-guardado-eliminar");
+                if (!boton) return;
+                const indice = Number(boton.dataset.indice);
+                const titulo = boton.getAttribute("aria-label").replace(/^Eliminar el viaje a /, "");
+                if (!window.confirm(`¿Quieres eliminar el viaje a ${titulo}?`)) return;
+                try {
+                    const contenido = localStorage.getItem("miravia_viajes");
+                    const viajes = contenido ? JSON.parse(contenido) : [];
+                    if (!Array.isArray(viajes)) throw new Error("El formato de la lista de viajes no es válido.");
+                    const eliminado = viajes.splice(indice, 1)[0];
+                    if (eliminado === undefined) throw new Error("No encontramos el viaje seleccionado.");
+                    localStorage.setItem("miravia_viajes", JSON.stringify(viajes));
+                    renderizarViajes();
+                    estado.textContent = "El viaje se eliminó de tus guardados.";
+                } catch (error) {
+                    console.error("No se pudo eliminar el viaje guardado.", error);
+                    estado.textContent = "No se pudo eliminar el viaje. Inténtalo de nuevo.";
+                }
+            });
+
+            document.querySelectorAll(".guardados-tab").forEach((tab, indice, tabs) => {
+                tab.addEventListener("click", () => {
+                    tabs.forEach((elemento) => {
+                        const seleccionado = elemento === tab;
+                        elemento.setAttribute("aria-selected", String(seleccionado));
+                        elemento.tabIndex = seleccionado ? 0 : -1;
+                        elemento.classList.toggle("activo", seleccionado);
+                        document.getElementById(elemento.dataset.panel).hidden = !seleccionado;
+                    });
+                });
+                tab.addEventListener("keydown", (evento) => {
+                    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(evento.key)) return;
+                    evento.preventDefault();
+                    const actual = Array.from(tabs).indexOf(tab);
+                    const siguiente = evento.key === "Home"
+                        ? 0
+                        : evento.key === "End"
+                            ? tabs.length - 1
+                            : (actual + (evento.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+                    tabs[siguiente].focus();
+                    tabs[siguiente].click();
                 });
             });
 
             renderizarPlan();
+            renderizarViajes();
         })();
     </script>
 </body>

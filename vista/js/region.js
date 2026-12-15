@@ -66,10 +66,31 @@
         imagen: lugar.imagen || "../../img/lugares/atractivo.png"
     }));
 
+    const etiquetasTipo = {
+        hotel: "Hotel",
+        restaurante: "Restaurante",
+        atraccion: "Atracción"
+    };
+    const categoriasTipo = {
+        hotel: "hospedaje",
+        restaurante: "comida",
+        atraccion: "actividades"
+    };
+
     function imagenPorDefecto(tipo) {
         if (tipo === "hotel") return "../../img/lugares/hotel.png";
         if (tipo === "restaurante") return "../../img/lugares/comedor.png";
         return "../../img/lugares/atractivo.png";
+    }
+
+    function resolverImagenEstablecimiento(item) {
+        if (item.imagen) {
+            if (/^https?:\/\//i.test(item.imagen) || item.imagen.startsWith("../")) {
+                return item.imagen;
+            }
+            return `../../${item.imagen}`;
+        }
+        return imagenPorDefecto(item.tipo);
     }
 
     function escapar(texto) {
@@ -172,11 +193,27 @@
         marcadores.clear();
 
         lugares.forEach((lugar) => {
+            if (lugar.lat === null || lugar.lat === undefined || lugar.lon === null || lugar.lon === undefined) return;
             const lat = Number(lugar.lat);
             const lon = Number(lugar.lon);
             if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-            const marker = L.marker([lat, lon], { icon: iconoMarcador });
-            marker.bindPopup(`<strong>${escapar(lugar.nombre)}</strong><br>${escapar(lugar.tipo || "")}`);
+            const marker = lugar.registrado
+                ? L.circleMarker([lat, lon], {
+                    radius: 8,
+                    color: "#FFFFFF",
+                    weight: 2,
+                    fillColor: lugar.tipoCodigo === "hotel"
+                        ? "#0F9D9A"
+                        : lugar.tipoCodigo === "restaurante"
+                            ? "#E76F51"
+                            : "#457B9D",
+                    fillOpacity: 0.95
+                })
+                : L.marker([lat, lon], { icon: iconoMarcador });
+            marker.bindPopup(
+                `<strong>${escapar(lugar.nombre)}</strong><br>${escapar(lugar.tipo || "")}` +
+                `${lugar.municipio ? `<br>${escapar(lugar.municipio)}` : ""}`
+            );
             marker.addTo(mapa);
             marker.on("click", () => seleccionarLugar(lugar, false));
             marcadores.set(lugar, marker);
@@ -393,7 +430,7 @@
             lugar: lugar.tipoCodigo === "hotel" || lugar.tipoCodigo === "restaurante" ? munDestino || lugar.nombre : lugar.nombre,
             lat: String(lugar.lat || centroInicial[0]),
             lon: String(lugar.lon || centroInicial[1]),
-            paso: lugar.tipoCodigo === "hotel" ? "2" : (lugar.tipoCodigo === "restaurante" ? "3" : "1")
+            paso: lugar.tipoCodigo === "hotel" ? "3" : (lugar.tipoCodigo === "restaurante" ? "4" : "1")
         });
         if (lugar.tipoCodigo === "hotel") params.set("hotel", lugar.nombre);
         if (lugar.tipoCodigo === "restaurante") params.set("restaurante", lugar.nombre);
@@ -423,6 +460,86 @@
             });
             location.href = `../viaje/armar-viaje.html?${params.toString()}`;
         };
+    }
+
+    async function cargarEstablecimientosReales() {
+        try {
+            let registrados = [];
+            if (municipioObjetivo) {
+                const paramsApi = new URLSearchParams({
+                    estado,
+                    municipio: municipioObjetivo
+                });
+                const respuesta = await fetch(`../../api/establecimientos_municipio.php?${paramsApi}`);
+                if (respuesta.ok) {
+                    const datosApi = await respuesta.json();
+                    if (datosApi.ok && Array.isArray(datosApi.establecimientos)) {
+                        registrados = datosApi.establecimientos;
+                    }
+                }
+            } else {
+                const [respApi, respIndice] = await Promise.all([
+                    fetch(`../../api/establecimientos_municipio.php?estado=${encodeURIComponent(estado)}&todos=1`),
+                    estado === "oaxaca" ? fetch("../../datos/municipios/oaxaca-regiones.json") : Promise.resolve(null)
+                ]);
+                let municipiosDeRegion = null;
+                if (respIndice && respIndice.ok) {
+                    const indice = await respIndice.json();
+                    if (indice && indice.namesByCvegeo && indice.regionsByCvegeo) {
+                        municipiosDeRegion = new Set();
+                        Object.entries(indice.regionsByCvegeo).forEach(([cvegeo, reg]) => {
+                            if (claveRegion(reg) === claveRegion(regionKey)) {
+                                municipiosDeRegion.add(claveRegion(indice.namesByCvegeo[cvegeo]));
+                            }
+                        });
+                    }
+                }
+                if (respApi.ok) {
+                    const datosApi = await respApi.json();
+                    if (datosApi.ok && Array.isArray(datosApi.establecimientos)) {
+                        registrados = municipiosDeRegion
+                            ? datosApi.establecimientos.filter((item) => municipiosDeRegion.has(claveRegion(item.municipio)))
+                            : datosApi.establecimientos;
+                    }
+                }
+            }
+
+            const establecimientosRegistrados = registrados.map((item) => ({
+                id: item.id,
+                registrado: true,
+                tipoCodigo: item.tipo,
+                tipo: etiquetasTipo[item.tipo] || "Establecimiento",
+                categoria: categoriasTipo[item.tipo] || "cultura",
+                nombre: item.nombre,
+                descripcion: item.descripcion || "",
+                ubicacion: item.direccion || [item.municipio, item.estado].filter(Boolean).join(", "),
+                municipio: item.municipio || municipioObjetivo,
+                precio_desde: item.precio_desde,
+                calificacion_promedio: item.calificacion_promedio,
+                cantidad_resenas: item.cantidad_resenas,
+                imagen: resolverImagenEstablecimiento(item),
+                lat: item.lat !== null && Number.isFinite(Number(item.lat)) ? Number(item.lat) : null,
+                lon: item.lng !== null && Number.isFinite(Number(item.lng)) ? Number(item.lng) : null
+            }));
+            lugares = [
+                ...atraccionesLocales.filter((lugar) =>
+                    !municipioParam ||
+                    claveRegion(lugar.municipio) === claveRegion(municipioParam)
+                ),
+                ...establecimientosRegistrados
+            ];
+
+            reconstruirMarcadores();
+            renderizar();
+            if (marcadores.size > 0) {
+                const bounds = L.latLngBounds([]);
+                marcadores.forEach((marker) => bounds.extend(marker.getLatLng()));
+                if (bounds.isValid()) mapa.fitBounds(bounds.pad(0.22), { maxZoom: 14 });
+            }
+        } catch (error) {
+            console.error("No se pudieron cargar los establecimientos registrados:", error);
+            renderizar();
+        }
     }
 
     buscador.addEventListener("input", renderizar);

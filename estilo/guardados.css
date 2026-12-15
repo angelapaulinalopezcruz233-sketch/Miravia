@@ -49,7 +49,7 @@ body {
 
 .guardados-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: 24px;
 }
@@ -58,12 +58,173 @@ body {
     min-width: 0;
 }
 
+.guardados-pagina [hidden] {
+    display: none !important;
+}
+
+.guardados-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #dcebe6;
+}
+
+.guardados-tab {
+    min-height: 42px;
+    padding: 9px 16px;
+    border: 1px solid #dcebe6;
+    border-radius: 999px;
+    background: #fff;
+    color: #35645a;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.guardados-tab.activo {
+    border-color: #087f68;
+    background: #087f68;
+    color: #fff;
+}
+
+.guardados-seccion-titulo {
+    margin: 0 0 14px;
+    color: #123b36;
+    font-size: 24px;
+}
+
+.guardados-subtitulo {
+    margin: 22px 0 10px;
+    color: #35645a;
+    font-size: 17px;
+}
+
+.guardados-ayuda {
+    margin: -4px 0 18px;
+    color: #647a74;
+}
+
 .guardados-lista {
     display: grid;
     gap: 14px;
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+.favoritos-rapidos-lista,
+.viajes-guardados-lista {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.viaje-guardado {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px 20px;
+    align-items: center;
+    padding: 20px;
+    border: 1px solid #deebe6;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 12px 34px rgba(28, 93, 75, 0.08);
+}
+
+.viaje-guardado-encabezado h3 {
+    margin: 0 0 5px;
+    color: #123b36;
+    font-size: 20px;
+}
+
+.viaje-guardado-meta {
+    margin: 0;
+    color: #647a74;
+    font-size: 13px;
+}
+
+.viaje-guardado-total {
+    display: grid;
+    gap: 3px;
+    margin: 0;
+    color: #647a74;
+    font-size: 13px;
+    text-align: right;
+}
+
+.viaje-guardado-total strong {
+    color: #087f68;
+    font-size: 20px;
+}
+
+.viaje-guardado-acciones {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.viaje-guardado-editar,
+.viaje-guardado-detalle-boton,
+.viaje-guardado-eliminar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid #b9ddd1;
+    border-radius: 11px;
+    background: #effaf5;
+    color: #087f68;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.viaje-guardado-editar {
+    text-decoration: none;
+}
+
+.viaje-guardado-eliminar {
+    border-color: #f0cbc7;
+    background: #fff3f1;
+    color: #a63e36;
+}
+
+.viaje-guardado-detalles {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 12px 0 0;
+    border-top: 1px solid #e6f0ec;
+}
+
+.viaje-detalle {
+    display: grid;
+    grid-template-columns: minmax(145px, 0.4fr) minmax(0, 1fr);
+    gap: 14px;
+    padding: 9px 0;
+    border-bottom: 1px solid #eef4f1;
+}
+
+.viaje-detalle:last-child {
+    border-bottom: 0;
+}
+
+.viaje-detalle dt {
+    color: #647a74;
+    font-weight: 700;
+}
+
+.viaje-detalle dd {
+    margin: 0;
+    color: #123b36;
+    font-weight: 700;
 }
 
 .guardado-item {
@@ -128,12 +289,11 @@ body {
 
 .guardado-acciones {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 8px;
 }
 
-.guardado-agregar,
-.guardado-visitar,
+.guardado-planear,
 .guardado-quitar,
 .guardados-explorar {
     min-height: 42px;
@@ -144,145 +304,20 @@ body {
     cursor: pointer;
 }
 
-.guardado-agregar {
-    grid-column: 1 / -1;
+.guardado-planear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
     background: #087f68;
     color: #fff;
+    text-decoration: none;
     box-shadow: 0 8px 18px rgba(8, 127, 104, 0.16);
-}
-
-.guardado-agregar.guardado-agregado {
-    background: #2da77f;
-}
-
-.guardado-visitar {
-    background: #edf4f1;
-    color: #35645a;
 }
 
 .guardado-quitar {
     background: #fff0ef;
     color: #b94a42;
-}
-
-.plan-lateral {
-    position: sticky;
-    top: 96px;
-    overflow: hidden;
-    padding: 22px 18px 18px;
-    border: 1px solid #dcebe6;
-    border-radius: 24px;
-    background:
-        radial-gradient(circle at 88% 20%, rgba(246, 166, 138, 0.12) 0 18px, transparent 19px),
-        rgba(255, 255, 255, 0.96);
-    box-shadow: 0 20px 48px rgba(27, 92, 73, 0.13);
-}
-
-.plan-lateral h2 {
-    margin: 0 0 14px;
-    color: #123b36;
-    font-size: 20px;
-}
-
-.plan-decoracion {
-    position: absolute;
-    font-size: 18px;
-    opacity: 0.68;
-}
-
-.plan-decoracion-izq { left: 18px; bottom: 18px; }
-.plan-decoracion-der { right: 14px; top: 12px; }
-
-.plan-timeline {
-    display: flex;
-    align-items: center;
-    height: 18px;
-    margin-bottom: 10px;
-}
-
-.plan-punto {
-    width: 9px;
-    height: 9px;
-    flex: 0 0 9px;
-    border-radius: 50%;
-}
-
-.plan-punto-verde { background: #3dbb87; }
-.plan-punto-rojo { background: #ef8d73; }
-
-.plan-linea {
-    width: 44px;
-    height: 3px;
-    background: #55c79a;
-}
-
-.plan-dias {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-
-.plan-dia {
-    flex: 1;
-    min-height: 38px;
-    border: 1px solid #9fd7c3;
-    border-radius: 10px;
-    background: #fff;
-    color: #4d7067;
-    font: inherit;
-    font-weight: 900;
-    cursor: pointer;
-}
-
-.plan-dia.activo {
-    border-color: #087f68;
-    background: #dff7ed;
-    color: #087f68;
-}
-
-.plan-mapa {
-    overflow: hidden;
-    height: 155px;
-    border-radius: 14px;
-    background:
-        linear-gradient(135deg, rgba(226, 241, 235, 0.78), rgba(255, 255, 255, 0.95)),
-        repeating-radial-gradient(circle at 30% 40%, #cfe4dd 0 2px, transparent 3px 20px);
-}
-
-.plan-mapa svg {
-    width: 100%;
-    height: 100%;
-}
-
-.plan-ruta {
-    fill: none;
-    stroke: #1c9b79;
-    stroke-width: 4;
-    stroke-linecap: round;
-    stroke-dasharray: 6 5;
-}
-
-.plan-ruta-aguamarina {
-    fill: none;
-    stroke: #bde5dc;
-    stroke-width: 10;
-}
-
-.plan-pines circle {
-    fill: #ef9a7d;
-    stroke: #fff;
-    stroke-width: 3;
-}
-
-.plan-subtexto {
-    margin: 12px 4px 0;
-    color: #536d68;
-    font-size: 13.5px;
-    line-height: 1.35;
-}
-
-.plan-subtexto strong {
-    color: #087f68;
 }
 
 .guardados-vacio {
@@ -306,18 +341,6 @@ body {
     text-decoration: none;
 }
 
-@media (max-width: 980px) {
-    .guardados-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .plan-lateral {
-        position: relative;
-        top: auto;
-        width: 100%;
-    }
-}
-
 @media (max-width: 650px) {
     .guardados-pagina {
         padding-inline: 14px;
@@ -334,5 +357,39 @@ body {
 
     .guardado-acciones {
         width: 100%;
+    }
+
+    .guardados-tabs {
+        gap: 7px;
+    }
+
+    .guardados-tab {
+        flex: 1;
+        padding-inline: 9px;
+        font-size: 14px;
+    }
+
+    .viaje-guardado {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .viaje-guardado-total {
+        text-align: left;
+    }
+
+    .viaje-guardado-acciones,
+    .viaje-guardado-detalles {
+        grid-column: 1;
+    }
+
+    .viaje-guardado-acciones > * {
+        flex: 1 1 30%;
+    }
+
+    .viaje-detalle {
+        grid-template-columns: 1fr;
+        gap: 3px;
     }
 }

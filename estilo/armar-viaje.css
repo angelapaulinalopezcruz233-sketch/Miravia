@@ -2276,6 +2276,11 @@ body {
     border-radius: 12px;
 }
 
+.ruta-marcador-vehiculo {
+    border: 0;
+    background: transparent;
+}
+
 .ruta-mapa-inicial {
     position: absolute;
     z-index: 2;
@@ -2392,6 +2397,94 @@ body {
 .ruta-opciones-prototipo {
     display: grid;
     gap: 7px;
+}
+
+.ruta-tipos-transporte {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.ruta-tipo-transporte {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 7px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 7px;
+    border: 1px solid #dce9e5;
+    border-radius: 11px;
+    color: #173e37;
+    background: #fff;
+    font-family: "Nunito", sans-serif;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.ruta-tipo-transporte > span {
+    display: grid;
+    grid-row: 1 / span 2;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 9px;
+    background: #e7f7f1;
+    font-size: 17px;
+}
+
+.ruta-tipo-transporte strong {
+    align-self: end;
+    overflow: hidden;
+    font-size: 10px;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+}
+
+.ruta-tipo-transporte small {
+    align-self: start;
+    overflow: hidden;
+    color: #71877f;
+    font-size: 8px;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+}
+
+.ruta-tipo-transporte:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: #9bd6c7;
+    box-shadow: 0 5px 12px rgba(12, 90, 77, 0.09);
+}
+
+.ruta-tipo-transporte.seleccionado {
+    border: 2px solid #168b78;
+    background: #effaf6;
+    box-shadow: 0 0 0 2px rgba(22, 139, 120, 0.1);
+}
+
+.ruta-tipo-transporte:disabled {
+    color: #7b8985;
+    background: #f5f7f6;
+    cursor: not-allowed;
+    opacity: 0.76;
+}
+
+.ruta-tipo-transporte:focus-visible {
+    outline: 3px solid #f1b643;
+    outline-offset: 2px;
+}
+
+.ruta-cobertura-aviso {
+    margin: -2px 0 0;
+    padding: 8px 9px;
+    border-left: 3px solid #e8ad3d;
+    border-radius: 0 8px 8px 0;
+    color: #6b6251;
+    background: #fff8e9;
+    font-size: 9px;
+    line-height: 1.45;
 }
 
 .ruta-opciones-prototipo .opcion-transporte {
@@ -3325,9 +3418,156 @@ body {
     outline-offset: 3px;
 }
 
+#paso5 .gasolina-panel {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #b8e3d6;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #e8f8f2, #fff8e9);
+    box-shadow: 0 8px 20px rgba(12, 90, 77, 0.08);
+}
+
+#paso5 .gasolina-panel[hidden] {
+    display: none;
+}
+
+.gasolina-panel-encabezado {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+}
+
+.gasolina-panel-icono {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 13px;
+    background: #d3f2e7;
+    font-size: 21px;
+}
+
+.gasolina-panel-encabezado h3 {
+    color: #155e52;
+    font-size: 15px;
+}
+
+.gasolina-panel-encabezado p,
+.gasolina-aclaracion {
+    color: #55766c;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.gasolina-campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.gasolina-campos > label {
+    display: grid;
+    gap: 5px;
+    color: #315e54;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.gasolina-campos.gasolina-campo-unico {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.gasolina-campo-unico > label {
+    max-width: 360px;
+}
+
+.gasolina-campo-unidad {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.gasolina-campo-unidad input {
+    min-width: 0;
+    min-height: 38px;
+    padding: 7px 9px;
+    border: 1px solid #c5ded5;
+    border-radius: 9px;
+    background: #fff;
+    color: #173e37;
+    font: 800 13px "Nunito", sans-serif;
+}
+
+.gasolina-campo-unidad small {
+    flex: 0 0 auto;
+    color: #71877f;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+#paso5 .gasolina-regreso {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #315e54;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.gasolina-regreso input {
+    width: 16px;
+    height: 16px;
+    accent-color: #168b78;
+}
+
+.gasolina-total-estimado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #c9e8d9;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.88);
+}
+
+.gasolina-total-estimado span {
+    color: #315e54;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.gasolina-total-estimado strong {
+    color: #0b8174;
+    font-size: clamp(22px, 3vw, 29px);
+    line-height: 1;
+}
+
+#paso5 .gasolina-panel .gasolina-resultado {
+    margin: 0;
+    color: #176c5c;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.gasolina-aclaracion {
+    display: block;
+}
+
 @media (max-width: 560px) {
     #paso5 .ruta-panel-prototipo {
         padding: 9px;
+    }
+
+    .gasolina-campos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ruta-tipos-transporte {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -3666,4 +3906,377 @@ body {
     .datos-viaje .calculadora-controles {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+body.ruta-inmersiva {
+    overflow: hidden;
+}
+
+body.ruta-inmersiva #paso5:not([hidden]) {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    background: #e7f0ec;
+}
+
+body.ruta-inmersiva #paso5 > h2,
+body.ruta-inmersiva #paso5 > .paso-descripcion {
+    display: none;
+}
+
+body.ruta-inmersiva #paso5 .ruta-panel-prototipo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.ruta-inmersiva #paso5 .ruta-layout-prototipo,
+body.ruta-inmersiva #paso5 .ruta-mapa-columna {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+body.ruta-inmersiva #paso5 .ruta-mapa-caja-prototipo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+}
+
+body.ruta-inmersiva #paso5 .ruta-mapa-caja-prototipo .mini-mapa {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+}
+
+body.ruta-inmersiva #paso5 .ruta-mapa-controles {
+    display: none;
+}
+
+body.ruta-inmersiva #paso5 .ruta-cabecera {
+    position: absolute;
+    z-index: 15;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: min(380px, calc(100vw - 390px));
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid rgba(202, 226, 216, 0.9);
+    border-radius: 16px;
+    background: rgba(250, 255, 252, 0.94);
+    box-shadow: 0 8px 26px rgba(16, 55, 45, 0.16);
+}
+
+body.ruta-inmersiva #paso5 .ruta-cabecera > div {
+    min-width: 0;
+}
+
+body.ruta-inmersiva #paso5 .ruta-cabecera strong {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+body.ruta-inmersiva #paso5 .ruta-puntos-prototipo {
+    position: absolute;
+    z-index: 14;
+    top: 16px;
+    left: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    width: min(350px, calc(100vw - 32px));
+    margin: 0;
+    pointer-events: none;
+}
+
+body.ruta-inmersiva #paso5 .ruta-punto-prototipo {
+    min-width: 0;
+    border: 1px solid rgba(210, 230, 221, 0.95);
+    border-radius: 12px;
+    background: rgba(250, 255, 252, 0.94);
+    box-shadow: 0 5px 16px rgba(16, 55, 45, 0.12);
+}
+
+body.ruta-inmersiva #paso5 .ruta-detalles-columna {
+    position: absolute;
+    z-index: 14;
+    top: 150px;
+    bottom: 16px;
+    left: 16px;
+    display: grid;
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: 12px;
+    width: min(350px, calc(100vw - 32px));
+    max-height: none;
+    margin: 0;
+    padding: 14px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 1px solid rgba(202, 226, 216, 0.95);
+    border-radius: 18px;
+    background: rgba(250, 255, 252, 0.96);
+    box-shadow: 0 10px 30px rgba(16, 55, 45, 0.18);
+    scrollbar-color: #9dc9b9 transparent;
+    scrollbar-width: thin;
+}
+
+body.ruta-inmersiva #paso5 .ruta-resumen-prototipo {
+    position: fixed;
+    z-index: 16;
+    right: 350px;
+    bottom: 16px;
+    left: clamp(370px, 30vw, 430px);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid rgba(202, 226, 216, 0.95);
+    border-radius: 16px;
+    background: rgba(250, 255, 252, 0.94);
+    box-shadow: 0 8px 24px rgba(16, 55, 45, 0.16);
+}
+
+body.ruta-inmersiva #paso5 .ruta-resumen-prototipo h3 {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 13px;
+}
+
+body.ruta-inmersiva #paso5 .ruta-resumen-prototipo > div {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 8px;
+    border-radius: 10px;
+    background: rgba(231, 247, 239, 0.86);
+}
+
+body.ruta-inmersiva #paso5 .ruta-resumen-prototipo span {
+    font-size: 10px;
+}
+
+body.ruta-inmersiva #paso5 .ruta-resumen-prototipo strong {
+    font-size: 14px;
+}
+
+body.ruta-inmersiva .navegacion {
+    z-index: 1100;
+    right: 16px;
+    bottom: 16px;
+    left: auto;
+    width: 318px;
+    max-width: calc(100vw - 32px);
+    margin: 0;
+    padding: 8px;
+    border: 1px solid rgba(202, 226, 216, 0.95);
+    border-radius: 16px;
+    background: rgba(250, 255, 252, 0.96);
+    box-shadow: 0 8px 24px rgba(16, 55, 45, 0.18);
+}
+
+body.ruta-inmersiva .navegacion-centro {
+    display: none;
+}
+
+body.ruta-inmersiva #btnAtras,
+body.ruta-inmersiva #btnSiguiente {
+    min-height: 42px;
+    padding: 8px 12px;
+    font-size: 12px;
+}
+
+body.ruta-inmersiva #btnSiguiente {
+    flex: 1;
+}
+
+@media (max-width: 1100px) and (min-width: 701px) {
+    body.ruta-inmersiva #paso5 .ruta-detalles-columna {
+        width: min(320px, calc(100vw - 32px));
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-resumen-prototipo {
+        right: 16px;
+        bottom: 82px;
+        left: clamp(340px, 38vw, 410px);
+    }
+}
+
+@media (max-width: 700px) {
+    body.ruta-inmersiva #paso5 .ruta-cabecera {
+        top: 8px;
+        right: 8px;
+        left: 8px;
+        width: auto;
+        min-height: 58px;
+        padding: 8px 10px;
+        border-radius: 13px;
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-cabecera strong {
+        font-size: 12px;
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-aviso-privacidad {
+        display: none;
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-ubicacion-btn {
+        flex: 0 0 auto;
+        padding: 8px 9px;
+        font-size: 11px;
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-puntos-prototipo {
+        top: 76px;
+        right: 8px;
+        left: 8px;
+        grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr);
+        align-items: center;
+        gap: 4px;
+        width: auto;
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-punto-conector {
+        width: 12px;
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-punto-prototipo {
+        min-height: 54px;
+        padding: 7px;
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-punto-prototipo small {
+        font-size: 9px;
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-punto-prototipo strong {
+        font-size: 11px;
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-detalles-columna {
+        top: auto;
+        right: 8px;
+        bottom: 78px;
+        left: 8px;
+        width: auto;
+        max-height: 42vh;
+        max-height: 42dvh;
+        gap: 9px;
+        padding: 10px;
+        border-radius: 15px;
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-resumen-prototipo {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 0;
+        padding: 9px;
+        box-shadow: none;
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-resumen-prototipo h3 {
+        font-size: 12px;
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-resumen-prototipo > div {
+        padding: 6px;
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-resumen-prototipo span {
+        font-size: 9px;
+    }
+
+    body.ruta-inmersiva #paso5 .ruta-resumen-prototipo strong {
+        font-size: 12px;
+    }
+
+    body.ruta-inmersiva .navegacion {
+        right: 8px;
+        bottom: 8px;
+        left: 8px;
+        width: auto;
+        max-width: none;
+        padding: 6px;
+        border-radius: 13px;
+    }
+
+    body.ruta-inmersiva #btnAtras,
+    body.ruta-inmersiva #btnSiguiente {
+        min-height: 40px;
+        padding: 7px 10px;
+        font-size: 11px;
+    }
+}
+
+body.ruta-inmersiva.ruta-ubicacion-detectada #paso5 .ruta-cabecera {
+    display: none;
+}
+
+body.ruta-inmersiva #paso5 #btnCalcularRuta {
+    position: sticky;
+    z-index: 5;
+    bottom: 0;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 4px;
+    box-shadow: 0 6px 16px rgba(11, 129, 116, 0.24);
+}
+
+@media (max-width: 700px) {
+    body.ruta-inmersiva.ruta-ubicacion-detectada #paso5 .ruta-puntos-prototipo {
+        top: 16px;
+    }
+}
+
+body.ruta-inmersiva .chat-flotante,
+body.ruta-inmersiva .chat-panel {
+    display: none;
+}
+
+body.ruta-inmersiva #paso5 .ruta-resultado.ruta-resultado-error {
+    max-height: none;
+    margin: 0;
+    padding: 12px 14px;
+    overflow: visible;
+    border: 1px solid #efcc7b;
+    border-left: 5px solid #b7791f;
+    border-radius: 12px;
+    color: #573b0a;
+    background: #fff6df;
+    box-shadow: 0 6px 16px rgba(111, 77, 12, 0.12);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }

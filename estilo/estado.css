@@ -1544,3 +1544,97 @@ a { text-decoration: none; color: inherit; }
         padding: 14px 12px;
     }
 }
+
+body.mapa-oaxaca-inmersivo {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+body.mapa-oaxaca-inmersivo .barra {
+    position: fixed;
+    z-index: 1200;
+    top: clamp(8px, 2vh, 20px);
+    left: clamp(8px, 2vw, 24px);
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    padding: 9px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 6px 22px rgba(12, 41, 54, 0.2);
+    backdrop-filter: blur(12px);
+}
+
+body.mapa-oaxaca-inmersivo .migas-estado,
+body.mapa-oaxaca-inmersivo .hero-estado,
+body.mapa-oaxaca-inmersivo .mapa-caja .datos-mapa,
+body.mapa-oaxaca-inmersivo .regiones-oaxaca,
+body.mapa-oaxaca-inmersivo #seccionZona,
+body.mapa-oaxaca-inmersivo #seccionInfoLugar,
+body.mapa-oaxaca-inmersivo #seccionLugares,
+body.mapa-oaxaca-inmersivo .pie,
+body.mapa-oaxaca-inmersivo .chat-flotante,
+body.mapa-oaxaca-inmersivo .chat-panel {
+    display: none !important;
+}
+
+body.mapa-oaxaca-inmersivo .mapa-caja.mapa-principal {
+    position: fixed;
+    z-index: 1;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+body.mapa-oaxaca-inmersivo #mapaEstado {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+body.mapa-oaxaca-inmersivo #mapaEstado .leaflet-top.leaflet-left {
+    top: 76px;
+    left: 12px;
+}
+
+body.mapa-oaxaca-inmersivo .mapa-caja.mapa-principal > .ayuda-ubicacion {
+    position: absolute;
+    z-index: 1150;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    left: 50%;
+    display: block !important;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    margin: 0;
+    padding: 12px 18px;
+    transform: translateX(-50%);
+    border: 1px solid rgba(255, 255, 255, 0.96);
+    border-radius: 999px;
+    color: #123b36;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 8px 26px rgba(12, 41, 54, 0.22);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.4;
+    text-align: center;
+    pointer-events: none;
+}
+
+@media (max-width: 600px) {
+    body.mapa-oaxaca-inmersivo .mapa-caja.mapa-principal > .ayuda-ubicacion {
+        bottom: max(14px, env(safe-area-inset-bottom));
+        width: calc(100vw - 28px);
+        padding: 10px 12px;
+        border-radius: 14px;
+        font-size: 12px;
+    }
+}

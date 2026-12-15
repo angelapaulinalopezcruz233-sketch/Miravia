@@ -19,7 +19,7 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-          href="../../estilo/armar-viaje.css?v=miravia-dashboard-6">
+          href="../../estilo/armar-viaje.css?v=miravia-dashboard-7">
 
 </head>
 
@@ -49,20 +49,23 @@
         </header>
 
         <nav class="pasos-indicador" aria-label="Secciones del plan de viaje">
-            <button class="paso-ind" type="button" data-paso="5">
-                <span class="paso-num">▦</span><span class="paso-nombre">Resumen</span>
-            </button>
             <button class="paso-ind" type="button" data-paso="1">
                 <span class="paso-num">⌖</span><span class="paso-nombre">Itinerario</span>
             </button>
             <button class="paso-ind" type="button" data-paso="2">
-                <span class="paso-num">▰</span><span class="paso-nombre">Hospedaje</span>
+                <span class="paso-num">ⓘ</span><span class="paso-nombre">Datos del viaje</span>
             </button>
             <button class="paso-ind" type="button" data-paso="3">
-                <span class="paso-num">♨</span><span class="paso-nombre">Comida</span>
+                <span class="paso-num">▰</span><span class="paso-nombre">Hospedaje</span>
             </button>
             <button class="paso-ind" type="button" data-paso="4">
+                <span class="paso-num">♨</span><span class="paso-nombre">Comida</span>
+            </button>
+            <button class="paso-ind" type="button" data-paso="5">
                 <span class="paso-num">↗</span><span class="paso-nombre">Ruta</span>
+            </button>
+            <button class="paso-ind" type="button" data-paso="6">
+                <span class="paso-num">▦</span><span class="paso-nombre">Resumen</span>
             </button>
             <a class="paso-ind" href="../pagina/guardados.html">
                 <span class="paso-num">♡</span><span class="paso-nombre">Guardados</span>
@@ -73,7 +76,35 @@
 
             <div class="paso" id="paso2" hidden>
 
-                <h2>Paso 2 · ¿En dónde te vas a hospedar?</h2>
+                <h2>Paso 2 · Cuéntanos sobre tu viaje</h2>
+
+                <p class="paso-descripcion">Indica cuántas personas viajarán y cuánto tiempo estarán para calcular mejor tus opciones antes de elegir hospedaje.</p>
+
+                <section class="calculadora-viaje datos-viaje" aria-label="Datos del viaje">
+                    <div class="datos-viaje-encabezado">
+                        <span class="datos-viaje-insignia" aria-hidden="true">✦</span>
+                        <div>
+                            <strong>Tu viaje, a tu medida</strong>
+                            <p>Personaliza estos datos para organizar mejor tu experiencia.</p>
+                        </div>
+                    </div>
+                    <div class="calculadora-controles">
+                        <label>
+                            Días de viaje
+                            <input id="duracionViaje" type="number" min="1" max="30" value="1" inputmode="numeric">
+                        </label>
+                        <label>
+                            Viajeros
+                            <input id="viajerosDatosViaje" type="number" min="1" max="20" value="1" inputmode="numeric">
+                        </label>
+                    </div>
+                </section>
+
+            </div>
+
+            <div class="paso" id="paso3" hidden>
+
+                <h2>Paso 3 · ¿En dónde te vas a hospedar?</h2>
 
                 <p class="paso-descripcion">Elige un hospedaje registrado cerca de tu destino.</p>
 
@@ -91,9 +122,9 @@
 
             </div>
 
-            <div class="paso" id="paso3" hidden>
+            <div class="paso" id="paso4" hidden>
 
-                <h2>Paso 3 · ¿En dónde quieres comer?</h2>
+                <h2>Paso 4 · ¿En dónde quieres comer?</h2>
 
                 <p class="paso-descripcion">Elige dónde comer cerca de tu destino.</p>
 
@@ -112,9 +143,9 @@
 
             </div>
 
-            <div class="paso" id="paso4" hidden>
-                <h2>Ruta en sitio</h2>
-                <p class="paso-descripcion">Compara opciones y elige el recorrido que mejor se adapta a tu viaje.</p>
+            <div class="paso" id="paso5" hidden>
+                <h2>Paso 5 · Tu ruta de viaje</h2>
+                <p class="paso-descripcion">Calcula el recorrido desde tu ubicación hasta los lugares elegidos.</p>
 
                 <section class="ruta-panel ruta-panel-prototipo" aria-label="Planificador de ruta">
                     <div class="ruta-cabecera">
@@ -122,8 +153,8 @@
                             <small>Mi viaje</small>
                             <strong id="rutaTituloRecorrido">Detectando ubicación → destino</strong>
                             <p class="ruta-aviso-privacidad">
-                                Al detectar tu ubicación, el nombre de la localidad se consulta con
-                                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>.
+                                Al calcular, se comparte tu ubicación y destino con el servicio de mapas.
+                                La ubicación se guarda en este dispositivo hasta 30 minutos.
                             </p>
                         </div>
                         <button type="button" id="btnUsarUbicacion" class="ruta-ubicacion-btn" aria-label="Detectar ubicación actual">
@@ -149,8 +180,8 @@
                                 <div class="mini-mapa" id="miniMapa" hidden></div>
                                 <div class="ruta-mapa-inicial" id="rutaMapaInicial" role="status">
                                     <span aria-hidden="true">⌖</span>
-                                    <strong>Ubica tu punto de salida</strong>
-                                    <small>El recorrido se trazará sobre el mapa</small>
+                                    <strong>Preparando el mapa</strong>
+                                    <small>La trayectoria aparecerá aquí al calcular la ruta</small>
                                 </div>
                                 <div class="ruta-mapa-controles" aria-label="Controles del mapa">
                                     <button type="button" aria-label="Buscar"><span aria-hidden="true">⌕</span></button>
@@ -164,12 +195,37 @@
                             <div class="ruta-seccion-titulo">
                                 <div>
                                     <small>Desde tu ubicación</small>
-                                    <h3>Elige cómo viajar</h3>
+                                    <h3>Elige cómo llegar</h3>
                                 </div>
                                 <span id="rutaDuracionCabecera" class="ruta-chip">Calculando</span>
                             </div>
 
+                            <div class="ruta-tipos-transporte" id="tiposTransporte" role="group" aria-label="Tipos de transporte">
+                                <button class="ruta-tipo-transporte seleccionado" type="button" data-modo="DRIVE" aria-pressed="true">
+                                    <span aria-hidden="true">🚘</span><strong>Auto propio</strong><small>Ruta y gasolina</small>
+                                </button>
+                                <button class="ruta-tipo-transporte" type="button" data-modo="TAXI" aria-pressed="false">
+                                    <span aria-hidden="true">🚕</span><strong>Taxi</strong><small>Tarifa por consultar</small>
+                                </button>
+                                <button class="ruta-tipo-transporte" type="button" data-modo="TRANSIT" aria-pressed="false">
+                                    <span aria-hidden="true">🚌</span><strong>Colectivo / urbano</strong><small>Si hay recorrido disponible</small>
+                                </button>
+                                <button class="ruta-tipo-transporte" type="button" data-modo="BICYCLE" aria-pressed="false">
+                                    <span aria-hidden="true">🚲</span><strong>Bicicleta</strong><small>Ruta ciclista</small>
+                                </button>
+                                <button class="ruta-tipo-transporte" type="button" data-modo="WALK" aria-pressed="false">
+                                    <span aria-hidden="true">🚶</span><strong>Caminar</strong><small>Ruta peatonal</small>
+                                </button>
+                                <button class="ruta-tipo-transporte" type="button" disabled aria-disabled="true" title="No podemos confirmar vuelos para este trayecto">
+                                    <span aria-hidden="true">✈️</span><strong>Avión</strong><small>No podemos verificar vuelos</small>
+                                </button>
+                            </div>
+
                             <div class="ruta-opciones-prototipo" id="alcancesTransporte" aria-label="Opciones disponibles"></div>
+                            <p class="ruta-cobertura-aviso" id="rutaCoberturaAviso">
+                                Antes de salir, confirma la tarifa y que el transporte llegue hasta tu destino. Las opciones de colectivo dependen de la información disponible para tu zona.
+                            </p>
+                            <p class="ruta-resultado" id="rutaResultado" role="status" aria-live="polite"></p>
 
                             <div class="ruta-resumen-prototipo" aria-labelledby="tituloResumenRuta">
                                 <h3 id="tituloResumenRuta">Resumen del recorrido</h3>
@@ -181,32 +237,133 @@
                                     <span>Distancia</span>
                                     <strong id="rutaDistanciaResumen">Por calcular</strong>
                                 </div>
+                                <div>
+                                    <span>Llegada estimada</span>
+                                    <strong id="rutaLlegadaResumen">Por calcular</strong>
+                                </div>
+                                <div>
+                                    <span>Costo estimado del viaje</span>
+                                    <strong id="rutaCostoResumen">Por calcular</strong>
+                                </div>
                             </div>
 
+                            <label class="gasolina-regreso" for="viajeRedondo">
+                                <input id="viajeRedondo" type="checkbox" checked>
+                                <span>Incluir el regreso (ida y vuelta)</span>
+                            </label>
+
                             <section class="gasolina-panel" id="panelGasolina" aria-labelledby="tituloGasolina" hidden>
-                                <h3 id="tituloGasolina">Estimado de gasolina</h3>
-                                <label for="rendimientoVehiculo">Rendimiento (km por litro)</label>
-                                <input id="rendimientoVehiculo" type="number" min="4" max="40" step="0.5" value="12" inputmode="decimal">
+                                <div class="gasolina-panel-encabezado">
+                                    <span class="gasolina-panel-icono" aria-hidden="true">⛽</span>
+                                    <div>
+                                        <h3 id="tituloGasolina">¿Cuánto gastarías en gasolina?</h3>
+                                        <p>Estimación con la distancia de la ruta y los datos de tu auto.</p>
+                                    </div>
+                                </div>
+                                <div class="gasolina-campos">
+                                    <label for="rendimientoVehiculo">
+                                        Rendimiento de tu auto
+                                        <span class="gasolina-campo-unidad">
+                                            <input id="rendimientoVehiculo" type="number" min="4" max="40" step="0.5" value="12" inputmode="decimal">
+                                            <small>km/L</small>
+                                        </span>
+                                    </label>
+                                    <label for="precioGasolinaLitro">
+                                        Precio de gasolina
+                                        <span class="gasolina-campo-unidad">
+                                            <input id="precioGasolinaLitro" type="number" min="1" max="100" step="0.5" value="24.5" inputmode="decimal">
+                                            <small>MXN/L</small>
+                                        </span>
+                                    </label>
+                                </div>
+                                <div class="gasolina-total-estimado">
+                                    <span id="gasolinaAlcance">Estimado de ida y vuelta</span>
+                                    <strong id="gasolinaCostoTotal">$—</strong>
+                                </div>
                                 <p id="costoGasolina" class="gasolina-resultado" aria-live="polite"></p>
+                                <small class="gasolina-aclaracion">Es un aproximado: ajusta el rendimiento y el precio por litro según tu vehículo y la gasolinera.</small>
                             </section>
 
-                            <button class="btn btn-grad" id="btnCalcularRuta" type="button">Calcular ruta</button>
-                            <p class="ruta-resultado" id="rutaResultado" role="status" aria-live="polite"></p>
+                            <section class="gasolina-panel" id="panelTaxi" aria-labelledby="tituloTaxi" hidden>
+                                <div class="gasolina-panel-encabezado">
+                                    <span class="gasolina-panel-icono" aria-hidden="true">🚕</span>
+                                    <div>
+                                        <h3 id="tituloTaxi">Estimado de taxi</h3>
+                                        <p>Referencia editable: tarifa base más costo por kilómetro.</p>
+                                    </div>
+                                </div>
+                                <div class="gasolina-campos">
+                                    <label for="tarifaTaxiBase">
+                                        Bajada de bandera
+                                        <span class="gasolina-campo-unidad">
+                                            <input id="tarifaTaxiBase" type="number" min="0" max="1000" step="1" value="40" inputmode="decimal">
+                                            <small>MXN</small>
+                                        </span>
+                                    </label>
+                                    <label for="tarifaTaxiKm">
+                                        Costo por kilómetro
+                                        <span class="gasolina-campo-unidad">
+                                            <input id="tarifaTaxiKm" type="number" min="0" max="200" step="1" value="15" inputmode="decimal">
+                                            <small>MXN/km</small>
+                                        </span>
+                                    </label>
+                                </div>
+                                <div class="gasolina-total-estimado">
+                                    <span>Presupuesto aproximado</span>
+                                    <strong id="costoTaxiTotal">$—</strong>
+                                </div>
+                                <p id="costoTaxi" class="gasolina-resultado" aria-live="polite"></p>
+                                <small class="gasolina-aclaracion">No es una tarifa oficial; puede variar por ciudad, horario, tráfico y proveedor.</small>
+                            </section>
+
+                            <section class="gasolina-panel" id="panelColectivo" aria-labelledby="tituloColectivo" hidden>
+                                <div class="gasolina-panel-encabezado">
+                                    <span class="gasolina-panel-icono" aria-hidden="true">🚌</span>
+                                    <div>
+                                        <h3 id="tituloColectivo">Estimado de colectivo / urbano</h3>
+                                        <p>Referencia editable por pasajero y distancia del trayecto.</p>
+                                    </div>
+                                </div>
+                                <div class="gasolina-campos gasolina-campo-unico">
+                                    <label for="tarifaColectivo">
+                                        Base aproximada por pasajero y tramo
+                                        <span class="gasolina-campo-unidad">
+                                            <input id="tarifaColectivo" type="number" min="1" max="1000" step="1" value="15" inputmode="decimal">
+                                            <small>MXN</small>
+                                        </span>
+                                    </label>
+                                    <label for="tarifaColectivoKm">
+                                        Costo aproximado por kilómetro
+                                        <span class="gasolina-campo-unidad">
+                                            <input id="tarifaColectivoKm" type="number" min="0" max="200" step="0.5" value="1" inputmode="decimal">
+                                            <small>MXN/km</small>
+                                        </span>
+                                    </label>
+                                </div>
+                                <div class="gasolina-total-estimado">
+                                    <span>Presupuesto aproximado</span>
+                                    <strong id="costoColectivoTotal">$—</strong>
+                                </div>
+                                <p id="costoColectivo" class="gasolina-resultado" aria-live="polite"></p>
+                                <small class="gasolina-aclaracion">Tarifa de referencia editable; no confirma servicio, transbordos ni precio local.</small>
+                            </section>
+
                             <p id="recomendacionTransporte" class="ruta-nota" aria-live="polite"></p>
                             <div id="opcionesRuta" class="opciones-ruta" aria-live="polite"></div>
+                            <button class="btn btn-grad" id="btnCalcularRuta" type="button">Calcular ruta</button>
                         </aside>
                     </div>
 
                     <div class="ruta-controles-ocultos" hidden>
                         <select id="inicioRecorrido"><option value="llegada">Desde donde llegué</option></select>
                         <select id="aeropuertoLlegada"><option value="">Elige ciudad o aeropuerto</option></select>
-                        <select id="modoTransporte">
-                            <option value="urbano">Combi / microbús local</option>
-                            <option value="app">Uber / app de movilidad</option>
-                            <option value="camion">Autobús / líneas foráneas</option>
-                            <option value="taxi">Taxi local</option>
-                            <option value="avion">Avión + traslado local</option>
-                            <option value="carro">Auto propio</option>
+                        <select id="modoTransporte" aria-hidden="true" tabindex="-1">
+                            <option value="DRIVE">Auto propio</option>
+                            <option value="TAXI">Taxi</option>
+                            <option value="TRANSIT">Colectivo / urbano</option>
+                            <option value="BICYCLE">Bicicleta</option>
+                            <option value="WALK">Caminar</option>
+                            <option value="AIRPLANE" disabled>Avión (no podemos verificar vuelos)</option>
                         </select>
                     </div>
                     <p id="animacionRuta" hidden></p>
@@ -214,7 +371,7 @@
 
             </div>
 
-            <div class="paso" id="paso5" hidden>
+            <div class="paso" id="paso6" hidden>
 
                 <div class="resumen-encabezado">
                     <div>
@@ -250,10 +407,10 @@
                     </aside>
                 </section>
 
-                <section class="calculadora-viaje" id="calculadoraViaje" aria-labelledby="tituloCalculadora">
+                <section class="calculadora-viaje" aria-labelledby="tituloCalculadora">
                     <div class="calculadora-encabezado">
-                        <h3 id="tituloCalculadora">Calculadora de viaje</h3>
-                        <p>El estimado incluye hospedaje y comidas seleccionados; el traslado es aproximado y no incluye entradas.</p>
+                        <h3 id="tituloCalculadora">Detalles para tu presupuesto</h3>
+                        <p>Ajusta viajeros, habitaciones y comidas. El total actualizado aparecerá en tu itinerario final.</p>
                     </div>
 
                     <div class="calculadora-controles">
@@ -271,12 +428,6 @@
                         </label>
                     </div>
 
-                    <div class="calculadora-resultado" aria-live="polite">
-                        <p><span>Hospedaje</span><strong id="costoCalculadoHotel">$0</strong></p>
-                        <p><span>Comidas</span><strong id="costoCalculadoComidas">$0</strong></p>
-                        <p id="filaGasolina" hidden><span>Gasolina aproximada</span><strong id="costoCalculadoGasolina">$0</strong></p>
-                        <p class="calculadora-total"><span>Total estimado</span><strong id="costoCalculadoTotal">$0</strong></p>
-                    </div>
                 </section>
 
                 <div class="acciones-finales">
@@ -304,10 +455,7 @@
 
             <div class="navegacion-centro">
 
-                <p class="total-barra" id="totalBarra">
-                    💰 Total hasta ahora: $0
-                </p>
-
+                <p class="itinerario-navegacion" id="itinerarioNavegacion">Itinerario: 0 lugares</p>
                 <p class="aviso-seleccion" id="avisoSeleccion"></p>
 
             </div>
@@ -331,7 +479,7 @@
     <script src="../../lib/leaflet.js"></script>
     <script src="../js/datos-estados.js?v=miravia-mun-24"></script>
     <script src="../../js/chatbot.js"></script>
-    <script src="armar-viaje.js?v=miravia-dashboard-10"></script>
+    <script src="armar-viaje.js?v=miravia-costo-viaje-5"></script>
 
 </body>
 

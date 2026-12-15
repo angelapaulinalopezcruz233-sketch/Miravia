@@ -37,12 +37,14 @@ function llamarRutasGoogle(string $clave, array $solicitud, string $mascara): ar
 {
     $cuerpo = json_encode($solicitud, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if ($cuerpo === false) {
-        responderRutasGoogle(500, ['error' => 'No se pudo preparar la consulta de rutas.']);
+        error_log('Google Routes API: no se pudo preparar la solicitud.');
+        responderRutasGoogle(500, ['error' => 'No pudimos consultar la ruta en este momento. Inténtalo más tarde.']);
     }
 
     $curl = curl_init('https://routes.googleapis.com/directions/v2:computeRoutes');
     if ($curl === false) {
-        responderRutasGoogle(500, ['error' => 'No se pudo iniciar la consulta de rutas.']);
+        error_log('Google Routes API: no se pudo iniciar cURL.');
+        responderRutasGoogle(500, ['error' => 'No pudimos consultar la ruta en este momento. Inténtalo más tarde.']);
     }
     curl_setopt_array($curl, [
         CURLOPT_POST => true,
@@ -64,13 +66,13 @@ function llamarRutasGoogle(string $clave, array $solicitud, string $mascara): ar
 
     if (!is_string($contenido)) {
         error_log('Google Routes API no respondió: ' . $errorCurl);
-        responderRutasGoogle(502, ['error' => 'Google Maps no respondió. Comprueba tu conexión e inténtalo de nuevo.']);
+        responderRutasGoogle(502, ['error' => 'No pudimos consultar la ruta en este momento. Inténtalo más tarde.']);
     }
 
     $datos = json_decode($contenido, true);
     if (!is_array($datos)) {
         error_log('Google Routes API devolvió JSON inválido.');
-        responderRutasGoogle(502, ['error' => 'Google Maps devolvió una respuesta inválida.']);
+        responderRutasGoogle(502, ['error' => 'No pudimos consultar la ruta en este momento. Inténtalo más tarde.']);
     }
 
     if ($estadoHttp < 200 || $estadoHttp >= 300) {
@@ -80,8 +82,7 @@ function llamarRutasGoogle(string $clave, array $solicitud, string $mascara): ar
         }
         error_log('Google Routes API rechazó la solicitud: ' . ($codigo !== '' ? $codigo : $estadoHttp));
         responderRutasGoogle(502, [
-            'error' => 'Google Maps no pudo calcular esta opción. Revisa la clave, Routes API y la facturación.',
-            'code' => $codigo,
+            'error' => 'No pudimos calcular esta ruta en este momento. Inténtalo más tarde o elige otro transporte.',
         ]);
     }
 
@@ -134,19 +135,42 @@ function autobusesDeRuta(array $ruta): array
     return $lineas;
 }
 
-function consultarRutasConduccion(string $clave, array $puntos): array
+function paradasDeRuta(array $ruta): array
+{
+    $paradas = [];
+    foreach (($ruta['legs'] ?? []) as $tramo) {
+        foreach (($tramo['steps'] ?? []) as $paso) {
+            $detalle = $paso['transitDetails']['stopDetails'] ?? null;
+            if (!is_array($detalle)) {
+                continue;
+            }
+            foreach (['departureStop', 'arrivalStop'] as $tipoParada) {
+                $nombre = trim((string) ($detalle[$tipoParada]['name'] ?? ''));
+                if ($nombre !== '' && !in_array($nombre, $paradas, true)) {
+                    $paradas[] = $nombre;
+                }
+            }
+        }
+    }
+    return $paradas;
+}
+
+function consultarRutasConduccion(string $clave, array $puntos, string $modo): array
 {
     $solicitud = [
         'origin' => puntoGoogle($puntos[0]),
         'destination' => puntoGoogle($puntos[count($puntos) - 1]),
-        'travelMode' => 'DRIVE',
-        'routingPreference' => 'TRAFFIC_AWARE',
-        'departureTime' => gmdate('Y-m-d\TH:i:s\Z'),
-        'computeAlternativeRoutes' => count($puntos) === 2,
+        'travelMode' => $modo,
+        'computeAlternativeRoutes' => $modo === 'DRIVE' && count($puntos) === 2,
         'languageCode' => 'es-MX',
         'units' => 'METRIC',
         'polylineQuality' => 'OVERVIEW',
     ];
+
+    if ($modo === 'DRIVE') {
+        $solicitud['routingPreference'] = 'TRAFFIC_AWARE';
+        $solicitud['departureTime'] = gmdate('Y-m-d\TH:i:s\Z');
+    }
 
     if (count($puntos) > 2) {
         $solicitud['intermediates'] = array_map('puntoGoogle', array_slice($puntos, 1, -1));
@@ -210,6 +234,7 @@ function consultarTramoAutobus(string $clave, array $origen, array $destino, int
             'durationSeconds' => $duracion,
             'encodedPolylines' => [$polilinea],
             'busLines' => $lineas,
+            'stops' => paradasDeRuta($ruta),
         ];
     }
 
@@ -220,58 +245,60 @@ function consultarTramoAutobus(string $clave, array $origen, array $destino, int
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['config'] ?? '') === 'map') {
     $claveMapa = obtenerClaveGoogle('GOOGLE_MAPS_BROWSER_API_KEY');
     if ($claveMapa === '') {
-        responderRutasGoogle(503, ['error' => 'Falta configurar la clave pública restringida de Google Maps JavaScript API.']);
+        error_log('Google Maps JavaScript API: falta configurar la clave del mapa.');
+        responderRutasGoogle(503, ['error' => 'El mapa no está disponible en este momento. Inténtalo más tarde.']);
     }
     responderRutasGoogle(200, ['mapKey' => $claveMapa]);
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: GET, POST');
-    responderRutasGoogle(405, ['error' => 'Método no permitido.']);
+    responderRutasGoogle(405, ['error' => 'No pudimos procesar esta solicitud. Recarga la página e inténtalo de nuevo.']);
 }
 
 if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'XMLHttpRequest') {
-    responderRutasGoogle(403, ['error' => 'La consulta de rutas debe enviarse desde MIRAVIA.']);
+    responderRutasGoogle(403, ['error' => 'No pudimos procesar la solicitud. Recarga la página e inténtalo de nuevo.']);
 }
 
 $claveRutas = obtenerClaveGoogle('GOOGLE_MAPS_ROUTES_API_KEY');
 if ($claveRutas === '') {
-    responderRutasGoogle(503, ['error' => 'Falta configurar GOOGLE_MAPS_ROUTES_API_KEY en Apache.']);
+    error_log('Google Routes API: falta configurar la clave del servicio de rutas.');
+    responderRutasGoogle(503, ['error' => 'La consulta de rutas no está disponible en este momento. Inténtalo más tarde o elige otro transporte.']);
 }
 
 $cuerpo = file_get_contents('php://input');
 if (!is_string($cuerpo) || strlen($cuerpo) > 16384) {
-    responderRutasGoogle(413, ['error' => 'La consulta de rutas es demasiado grande.']);
+    responderRutasGoogle(413, ['error' => 'El recorrido tiene demasiada información. Reduce las paradas e inténtalo de nuevo.']);
 }
 $entrada = json_decode($cuerpo, true);
 if (!is_array($entrada)) {
-    responderRutasGoogle(400, ['error' => 'La consulta de rutas no es válida.']);
+    responderRutasGoogle(400, ['error' => 'No pudimos leer el recorrido. Revisa el origen y el destino e inténtalo de nuevo.']);
 }
 
 $modo = (string) ($entrada['mode'] ?? '');
 $puntosEntrada = $entrada['points'] ?? null;
-if (!in_array($modo, ['DRIVE', 'TRANSIT'], true) || !is_array($puntosEntrada) ||
+if (!in_array($modo, ['DRIVE', 'TRANSIT', 'BICYCLE', 'WALK'], true) || !is_array($puntosEntrada) ||
     count($puntosEntrada) < 2 || count($puntosEntrada) > 11) {
-    responderRutasGoogle(400, ['error' => 'Se requieren entre 2 y 11 puntos y un modo de ruta válido.']);
+    responderRutasGoogle(400, ['error' => 'Elige un origen, un destino y un medio de transporte válido.']);
 }
 
 $puntos = [];
 foreach ($puntosEntrada as $punto) {
     if (!is_array($punto) || !isset($punto[0], $punto[1]) ||
         !is_numeric($punto[0]) || !is_numeric($punto[1])) {
-        responderRutasGoogle(400, ['error' => 'Las coordenadas de la ruta no son válidas.']);
+        responderRutasGoogle(400, ['error' => 'No pudimos identificar una ubicación del recorrido. Elige otro punto e inténtalo de nuevo.']);
     }
     $latitud = (float) $punto[0];
     $longitud = (float) $punto[1];
     if (!is_finite($latitud) || !is_finite($longitud) ||
         $latitud < 14 || $latitud > 33 || $longitud < -119 || $longitud > -86) {
-        responderRutasGoogle(400, ['error' => 'Las rutas de MIRAVIA deben estar dentro de México.']);
+        responderRutasGoogle(400, ['error' => 'Por ahora solo podemos calcular rutas dentro de México.']);
     }
     $puntos[] = [$latitud, $longitud];
 }
 
-if ($modo === 'DRIVE') {
-    responderRutasGoogle(200, ['routes' => consultarRutasConduccion($claveRutas, $puntos)]);
+if (in_array($modo, ['DRIVE', 'BICYCLE', 'WALK'], true)) {
+    responderRutasGoogle(200, ['routes' => consultarRutasConduccion($claveRutas, $puntos, $modo)]);
 }
 
 $segmentos = [];
@@ -289,6 +316,7 @@ $cantidadAlternativas = count($puntos) === 2 ? count($segmentos[0]) : 1;
 $rutasAutobus = [];
 for ($indiceAlternativa = 0; $indiceAlternativa < $cantidadAlternativas; $indiceAlternativa++) {
     $lineas = [];
+    $paradas = [];
     $polilineas = [];
     $distanciaTotal = 0;
     $duracionTotal = 0;
@@ -302,12 +330,18 @@ for ($indiceAlternativa = 0; $indiceAlternativa < $cantidadAlternativas; $indice
                 $lineas[] = $linea;
             }
         }
+        foreach ($tramo['stops'] as $parada) {
+            if (!in_array($parada, $paradas, true)) {
+                $paradas[] = $parada;
+            }
+        }
     }
     $rutasAutobus[] = [
         'distanceMeters' => $distanciaTotal,
         'durationSeconds' => $duracionTotal,
         'encodedPolylines' => $polilineas,
         'busLines' => $lineas,
+        'stops' => $paradas,
         'label' => $indiceAlternativa === 0 ? 'Ruta principal' : 'Ruta alternativa ' . $indiceAlternativa,
     ];
 }

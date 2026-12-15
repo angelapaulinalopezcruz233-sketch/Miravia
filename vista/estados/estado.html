@@ -15,7 +15,7 @@
           href="../../lib/leaflet.css">
 
     <link rel="stylesheet"
-      href="../../estilo/estado.css?v=miravia-mapa-principal-22">
+      href="../../estilo/estado.css?v=miravia-oaxaca-inmersivo-24">
 
 </head>
 
@@ -28,7 +28,7 @@
     <header class="barra">
 
         <div class="barra-marca">
-            <a class="logo" href="../../index.html">
+            <a class="logo" href="../../inicio.html?destinos=1" aria-label="MIRAVIA: volver al mapa de México">
                 <span class="logo-icono">🌴</span>
                 MIRAVIA
             </a>
@@ -95,7 +95,7 @@
             </div>
         </aside>
 
-        <p class="ayuda-ubicacion">
+        <p class="ayuda-ubicacion" role="status" aria-live="polite">
             🗺️ Los nombres de los municipios aparecen en el mapa. Haz clic en uno para explorar.
         </p>
 
@@ -211,6 +211,8 @@
             location.replace("../../inicio.html?destinos=1");
             throw new Error("Estado desconocido: " + valorEstado);
         }
+
+        document.body.classList.toggle("mapa-oaxaca-inmersivo", valorEstado === "oaxaca");
 
         if (valorEstado === "oaxaca") {
             document.getElementById("seccionLugares").hidden = true;
@@ -1796,7 +1798,7 @@
             });
 
             document.querySelector(".ayuda-ubicacion").textContent =
-                `🗺️ ${nombreRegion}: haz clic en el municipio para explorar sus lugares.`;
+                `🗺️ ${nombreRegion}: pulsa «Ver región» para explorar sus atracciones.`;
         }
 
         function actualizarLugaresRegion() {
@@ -1838,7 +1840,7 @@
         if (valorEstado === "oaxaca") {
             mapa.setView([17.0, -96.5], 7);
             document.querySelector(".ayuda-ubicacion").textContent =
-                "🗺️ Selecciona una región del mapa para ver sus municipios.";
+                "🗺️ Selecciona una región del mapa para explorar sus atracciones.";
         }
 
         const cargarGeojsonMunicipios = function () {
